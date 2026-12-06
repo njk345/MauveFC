@@ -4355,6 +4355,74 @@ footer {
 .home-match-grid .fixture-time {
   margin-top: 23px;
 }
+.home-season-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fcfbf7;
+}
+.home-season-field:not(:has(.season-field-map)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.season-field-info h2 {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+}
+.season-field-info h3 {
+  margin-top: .5rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+.season-field-info p {
+  margin: .4rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.season-map-link {
+  margin-top: .6rem;
+  min-height: 36px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.season-field-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ece9e6;
+}
+.season-calendar-action { margin-top: 1.15rem; }
+.season-calendar-action .button,
+.season-calendar-options .button {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+}
+.season-calendar-action svg,
+.season-calendar-options svg { flex-shrink: 0; }
+.season-calendar-dialog { width: min(100%, 32rem); }
+.season-calendar-dialog > h2 { padding-right: 1.75rem; }
+.season-calendar-dialog > p { line-height: 1.55; }
+.season-calendar-dialog .form-field { margin: .95rem 0; }
+.season-calendar-dialog input { min-width: 0; width: 100%; }
+.season-calendar-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1rem;
+}
+@media (max-width: 620px) {
+  .home-season-field { grid-template-columns: minmax(0, 1fr); }
+  .season-field-map { max-width: 22rem; }
+}
 .home-standings {
   border: 1px solid var(--line);
   border-radius: 4px;

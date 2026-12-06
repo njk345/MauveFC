@@ -33,6 +33,7 @@
     "node_modules",
     "supabase/functions/leagueapps-sync",
     "supabase/functions/player-invite",
-    "supabase/functions/season-import"
+    "supabase/functions/season-import",
+    "supabase/functions/season-calendar/index.ts"
   ]
 }

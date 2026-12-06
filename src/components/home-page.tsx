@@ -14,6 +14,7 @@ import { Crest, Jersey, OpponentBadge } from "./brand";
 import { FixtureCard } from "./matches";
 import { HomeStandings } from "./home-standings";
 import { HomeSeasonFinish } from "./season-finish";
+import { HomeSeasonField } from "./home-season-field";
 import { ResultDecision } from "./result-decision";
 import {
   championshipWin,
@@ -21,7 +22,7 @@ import {
 } from "@/features/matches/playoffs";
 import { PlayoffBadge, FinalsVictory } from "./playoff-celebration";
 export function HomePage() {
-  const { matches, seasonId, seasons, players, live } = usePrototype(),
+  const { matches, seasonId, seasons, players, live, league } = usePrototype(),
     season = seasons.find((s) => s.id === seasonId)!;
   const fixtures = matches.filter((m) => m.seasonId === seasonId),
     regular = regularSeasonMatches(fixtures),
@@ -136,6 +137,13 @@ export function HomePage() {
             live={live}
           />
         </div>
+        <HomeSeasonField
+          key={season.id}
+          season={season}
+          fixtures={fixtures}
+          next={next || undefined}
+          scheduleUrl={league?.scheduleUrl}
+        />
       </section>
       <div className="club-ribbon">
         <span>ONE CLUB.</span>

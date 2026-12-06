@@ -30,3 +30,7 @@ verify_jwt = true
 
 [functions.season-import]
 verify_jwt = true
+
+[functions.season-calendar]
+# Calendar apps subscribe with a URL and read only the public schedule.
+verify_jwt = false

@@ -99,3 +99,12 @@ Public freshness is in `get_public_club(...).league`; source conflicts are only
 included in the captain projection. Requests within five minutes of the latest
 job are coalesced. Stuck jobs expire after ten minutes. The next refresh can
 recover; prior successful data remains visible.
+
+## Season calendar subscriptions
+
+Deploy `supabase/functions/season-calendar` with its calendar renderer and
+`verify_jwt=false` so calendar clients can refresh the Home page feed URL.
+The function reads `get_public_club` with the project’s publishable key and
+returns only dated fixtures for the requested season. Fixture IDs are stable
+across reschedules. Calendar entries use the same one-hour duration as the
+individual match download. Postponed fixtures leave the feed until rescheduled.
