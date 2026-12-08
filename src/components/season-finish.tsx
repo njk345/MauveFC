@@ -49,7 +49,7 @@ export function HomeSeasonFinish({
             )}
         </div>
         <Link className="button secondary" href="/results/">
-          The season in results
+          Season results
         </Link>
       </div>
     </section>

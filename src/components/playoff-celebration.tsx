@@ -85,8 +85,8 @@ export function HomeChampions({
           <Trophy size={42} aria-hidden="true" />
         </span>
         <div className="championship-copy">
-          <span className="eyebrow">{season} · LEAGUE CHAMPIONS</span>
-          <h2>The league is ours.</h2>
+          <span className="eyebrow">{season}</span>
+          <h2>League champions</h2>
           <p>
             Finals · {teamName} {match.result!.home}–{match.result!.away}{" "}
             {match.opponent}
@@ -94,7 +94,7 @@ export function HomeChampions({
           <ResultDecision result={match.result!} />
         </div>
         <Link className="button" href="/results/">
-          Relive the final
+          Final result
         </Link>
       </div>
     </section>

@@ -67,7 +67,12 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
     for width in [1440,390,320]:
         context,page,state,_=setup(browser,width=width);directory(page);layout(page,width)
-        expect(card(page,names[0])).to_contain_text(CONTACT);expect(card(page,names[0])).to_contain_text(NOTE)
+        profile = card(page, names[0])
+        expect(profile.locator('.directory-contact-content')).to_be_hidden()
+        profile.locator('.directory-contact summary').click()
+        expect(profile.get_by_role('link', name=CONTACT, exact=True)).to_be_visible()
+        expect(profile).to_contain_text(NOTE)
+        profile.locator('.directory-contact summary').click()
         page.get_by_role('combobox',name='Filter preferred position',exact=True).select_option('Goalkeeper');expect(page.locator('.directory-player-card')).to_have_count(1)
         card(page,'Returning Guest').get_by_role('button',name='Edit player details',exact=True).click()
         editor=page.locator('.directory-details-editor');expect(editor).to_be_visible();expect(editor.get_by_role('checkbox',name='Goalkeeper',exact=True)).to_be_checked();expect(editor.get_by_role('checkbox',name='Right back',exact=True)).to_be_checked()

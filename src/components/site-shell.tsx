@@ -55,22 +55,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
     (!selectedSeason?.source ? "https://www.nycsoccer.com/" : "");
   return (
     <>
-      <div className="sample-strip">
-        <span>
-          <FlaskConical size={13} /> THE CLUB, IN PROGRESS{" "}
-          <span className="strip-divider">/</span>{" "}
-          <span>
-            {live
-              ? "Mauve FC · Club football"
-              : "Interactive prototype · fictional sample data"}
-          </span>
-        </span>
-        {!live && (
+      {!live && (
+        <div className="sample-strip">
+          <span><FlaskConical size={13} /> Interactive prototype · fictional sample data</span>
           <button onClick={() => setConfirm(true)}>
             <RotateCcw size={12} /> Reset demo
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <header className="site-header">
         <div className="header-inner">
           <Link href="/" className="wordmark" onClick={() => setMenu(false)}>
@@ -207,17 +199,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="footer-main">
           <Link href="/" className="footer-brand">
             <Crest small />
-            <span>
-              THURSDAY NIGHTS.
-              <br />
-              MAUVE FOREVER.
-            </span>
+            <span>Mauve FC</span>
           </Link>
-          <p>
-            A club for the love of the game.
-            <br />
-            Made in Brooklyn. Best enjoyed together.
-          </p>
           <div className="footer-links">
             {leagueWebsite && (
               <a href={leagueWebsite} target="_blank" rel="noreferrer">
@@ -236,14 +219,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         <div className="footer-bottom">
           <span>© 2026 Mauve FC{!live && " · Sample-data prototype"}</span>
-          <span>
-            {live
-              ? "For the love of the game."
-              : "All players, fixtures & statistics are fictional."}
-          </span>
-          <span className="footer-dot">
-            BROOKLYN, NY <span>●</span>
-          </span>
+          <span>Brooklyn, NY</span>
         </div>
       </footer>
       {notice && (

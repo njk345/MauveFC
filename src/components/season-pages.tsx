@@ -453,11 +453,7 @@ export function PlayersPage() {
     );
   return (
     <div className="section page-section">
-      <PageHeading
-        eyebrow="OUR COLOURS. OUR PEOPLE."
-        title="Meet the Mauve."
-        description="The players behind the club, season after season."
-      />
+      <div className="players-page-title"><h1>Players</h1></div>
       <div className="tabs player-directory-tabs" aria-label="Player views">
         <button
           type="button"
@@ -487,7 +483,7 @@ export function PlayersPage() {
         )}
       </div>
       {profiles.teamView && view === "directory" ? (
-        <PlayerDirectory key={auth.user?.id} />
+        <PlayerDirectory key={auth.user?.id} matches={matches} />
       ) : profiles.loading ? (
         <p role="status">Loading player profiles…</p>
       ) : profiles.error ? (

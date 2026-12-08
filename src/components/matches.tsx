@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { playerHref } from "@/lib/player-link";
 import { matchdayHref } from "@/lib/matchday-link";
-import { ArrowUpRight, CalendarPlus, MapPin } from "lucide-react";
-import { Crest, OpponentBadge } from "./brand";
+import { ArrowUpRight, CalendarDays, CalendarPlus, MapPin } from "lucide-react";
+import { OpponentBadge } from "./brand";
 import { date, day, month, time } from "@/lib/format";
-import type { Match } from "@/lib/types";
+import type { Match, Season } from "@/lib/types";
 import { usePrototype } from "./prototype-provider";
 import { outcome } from "@/features/stats/queries";
 import { isFinalsWin } from "@/features/matches/playoffs";
+import { seasonFieldLocation } from "@/features/seasons/field-location";
 import { PlayoffBadge, FinalsVictory } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { useSeasonTeamName } from "./use-season-team-name";
@@ -174,48 +175,42 @@ export function CalendarButton({
       onClick={download}
     >
       <CalendarPlus size={16} />
-      {compact ? "Add to calendar" : "Add to calendar"}
+      {compact ? "Add to calendar" : "Add this match"}
     </button>
   );
 }
-export function FixtureCard({ match }: { match: Match }) {
-  const teamName = useSeasonTeamName(match.seasonId);
+export function FixtureCard({ match, season, scheduleUrl }: {
+  match: Match;
+  season: Season;
+  scheduleUrl?: string;
+}) {
   const auth = useAuth();
+  const field = seasonFieldLocation(season.location, [match], match, scheduleUrl);
+  const venue = field ? [field.name, field.detail].filter(Boolean).join(" · ") : match.venue;
   return (
-    <article className="fixture-card">
-      <div className="card-eyebrow">
-        <span className="live-dot" /> NEXT UP{" "}
-        <span>MATCHDAY {String(match.round).padStart(2, "0")}</span>
+    <article className="fixture-card home-next-match">
+      <div className="home-card-heading">
+        <h2>Next match</h2>
+        <span>Matchday {match.round}</span>
       </div>
       <PlayoffBadge match={match} />
-      <div className="fixture-teams">
-        <div>
-          <Crest />
-          <strong>{teamName}</strong>
-        </div>
-        <span className="versus">VS</span>
-        <div>
-          <OpponentBadge code={match.opponentCode} color={match.color} />
-          <strong>{match.opponent}</strong>
-        </div>
+      <div className="home-next-opponent">
+        <OpponentBadge small code={match.opponentCode} color={match.color} />
+        <strong>vs {match.opponent}</strong>
       </div>
-      <div className="fixture-time">
-        <strong>{date(match.kickoff, "long")}</strong>
-        <span>
-          {time(match.kickoff)} <span>·</span> {match.home ? "Home" : "Away"}
-        </span>
-      </div>
-      <p className="fixture-venue">
-        <MapPin size={14} />
-        {match.venue}
-      </p>
+      <ul className="home-next-details">
+        <li>
+          <CalendarDays size={16} aria-hidden="true" />
+          {date(match.kickoff, "long", season.timeZone)}
+          {match.kickoff && ` · ${time(match.kickoff, season.timeZone)}`}
+        </li>
+        {venue && <li><MapPin size={16} aria-hidden="true" /> {venue}</li>}
+      </ul>
       <div className="matchday-fixture-actions">
+        <Link className="button light" href={auth.member ? matchdayHref(match.id) : "/schedule/"}>
+          {auth.member ? "Matchday hub" : "View schedule"}
+        </Link>
         <CalendarButton match={match} />
-        {auth.member && (
-          <Link className="button light" href={matchdayHref(match.id)}>
-            Matchday hub
-          </Link>
-        )}
       </div>
     </article>
   );

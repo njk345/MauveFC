@@ -44,9 +44,9 @@ def edit_phase(page,phase):
     expect(page.get_by_role('heading',name='Edit fixture',exact=True)).to_have_count(0)
 def home_record(page):
     record=page.get_by_label('Current club record')
-    expect(record.locator('strong').nth(0)).to_have_text('6')
-    expect(record.locator('strong').nth(1)).to_have_text('2')
-    expect(record.locator('strong').nth(4)).to_have_text('+6')
+    expect(record.locator('div:has(abbr[title="Points"]) dd')).to_have_text('6')
+    expect(record.locator('div:has(abbr[title="Won"]) dd')).to_have_text('2')
+    expect(record.locator('div:has(abbr[title="Goal difference"]) dd')).to_have_text('+6')
 def check_layout(page,width):
     page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
     assert page.evaluate('document.documentElement.scrollWidth')<=width
@@ -67,7 +67,7 @@ with sync_playwright() as p:
         for width in [1440,390,320]:
             page.set_viewport_size(dict(width=width,height=1000))
             page.goto(BASE+'/',wait_until='networkidle');home_record(page)
-            expect(page.locator('.home-champions')).to_contain_text('LEAGUE CHAMPIONS')
+            expect(page.locator('.home-champions')).to_contain_text('League champions')
             expect(page.locator('.home-champions')).to_contain_text('4–1')
             expect(page.locator('.championship-confetti').first).to_be_attached()
             expect(page.locator('.home-standings .form-group .form-badge')).to_have_count(2)
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         final['result'].update(home=home,away=away,onFieldHome=home,onFieldAway=away)
         page.reload(wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(1 if home>away else 0)
     edit_phase(page,None)
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Current club record').locator('strong').first).to_have_text('9')
+    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('9')
     edit_phase(page,'finals')
     page.emulate_media(reduced_motion='reduce')
     page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_be_visible();expect(page.locator('.championship-confetti')).to_have_count(0)

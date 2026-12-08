@@ -73,9 +73,9 @@ with sync_playwright() as p:
     publish(page);assert final['result']['home']==1 and final['result']['away']==1 and final['result']['penaltyOutcome']=='W'
     page.goto(BASE+'/captain/season/',wait_until='networkidle')
     page.get_by_role('checkbox',name='Season complete',exact=True).check()
-    expect(page.locator('.season-finish-preview')).to_contain_text('LEAGUE CHAMPIONS')
+    expect(page.locator('.season-finish-preview').get_by_role('heading', name='League champions', exact=True)).to_be_visible()
     page.get_by_role('button',name='Save season status',exact=True).click()
-    expect(page.locator('.season-status-form .pill')).to_have_text('Complete')
+    expect(page.locator('.season-status-heading').get_by_text('Complete', exact=True)).to_be_visible()
     assert season['completed'] and season['finalPosition']==5
     page.screenshot(path='artifacts/season-captain-390.png',full_page=True)
     context.close()
@@ -85,8 +85,8 @@ with sync_playwright() as p:
             page.set_viewport_size(dict(width=width,height=1000))
             page.goto(BASE+'/',wait_until='networkidle')
             expect(page.locator('.home-champions')).to_contain_text('1–1');expect(page.locator('.home-champions')).to_contain_text('Won on penalties')
-            expect(page.locator('.fixture-card')).not_to_contain_text('NEXT UP')
-            expect(page.get_by_label('Current club record').locator('strong').first).to_have_text('6')
+            expect(page.get_by_role('heading',name='Next match',exact=True)).to_have_count(0)
+            expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('6')
             layout(page,width);page.screenshot(path=f'artifacts/season-champions-{kind or "public"}-{width}.png',full_page=True)
             page.goto(BASE+'/results/',wait_until='networkidle')
             winner=page.locator('.match-row.championship-result');expect(winner).to_contain_text('Champions!');expect(winner).to_contain_text('Won on penalties');expect(winner.locator('.form-badge')).to_have_text('W')
@@ -112,10 +112,10 @@ with sync_playwright() as p:
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000));page.reload(wait_until='networkidle')
         expect(page.get_by_label('Season finish')).to_contain_text('5th place.');layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
-    page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-form .pill')).to_have_text('In progress')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.locator('.fixture-card')).to_contain_text('NEXT UP')
+    page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('In progress', exact=True)).to_be_visible()
+    page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.get_by_role('heading',name='Next match',exact=True)).to_be_visible()
     # Completing again captures the latest league position.
-    page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).check();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-form .pill')).to_have_text('Complete');assert season['finalPosition']==2
+    page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).check();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('Complete', exact=True)).to_be_visible();assert season['finalPosition']==2
     context.close()
     for kind in ['player',None]:
         context,page,_,_=new_context(browser,kind,390);page.goto(BASE+'/captain/season/',wait_until='networkidle');expect(page.get_by_role('checkbox',name='Season complete',exact=True)).to_have_count(0);context.close()

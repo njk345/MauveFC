@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
+import { publishedMatches } from "@/features/stats/queries";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";
 import { PositionGroupFields } from "./position-group-fields";
-import { useEffect, useState } from "react";
-import { LockKeyhole, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, LockKeyhole, Search } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
 import {
@@ -14,6 +15,7 @@ import {
 import {
   preferredPositions,
   type DirectoryPlayer,
+  type Match,
   type Player,
 } from "@/lib/types";
 import {
@@ -54,8 +56,7 @@ function DirectoryDetailsEditor({
   }
   return (
     <form className="management-form directory-details-editor" onSubmit={save}>
-      <span className="eyebrow">CAPTAIN / PLAYER DETAILS</span>
-      <h2>{player.name}</h2>
+      <h2>Edit {player.name}</h2>
       <p className="help-text">
         Update this player’s club record across every season and guest
         appearance.
@@ -91,7 +92,7 @@ function DirectoryDetailsEditor({
   );
 }
 
-export function PlayerDirectory() {
+export function PlayerDirectory({ matches }: { matches: Match[] }) {
   const auth = useAuth(),
     { seasons, seasonId, refresh, setNotice } = usePrototype();
   const [response, setResponse] = useState<{
@@ -105,6 +106,17 @@ export function PlayerDirectory() {
     [editingId, setEditingId] = useState(""),
     [reload, setReload] = useState(0);
   const owner = `${auth.user?.id}:${auth.member}:${auth.captain}:${auth.loading}:${reload}`;
+  const latestAppearances = useMemo(() => {
+    const appearances = new Map<string, Match>();
+    for (const match of publishedMatches(matches, "newest-first")) {
+      if (!match.kickoff || !Number.isFinite(Date.parse(match.kickoff))) continue;
+      for (const stat of match.result?.stats || []) {
+        if (stat.appeared && !appearances.has(stat.playerId))
+          appearances.set(stat.playerId, match);
+      }
+    }
+    return appearances;
+  }, [matches]);
   useEffect(() => {
     setResponse(undefined);
     setEditingId("");
@@ -130,16 +142,17 @@ export function PlayerDirectory() {
   const players = current?.players,
     error = current?.error;
   const editing = players?.find((p) => p.id === editingId);
+  const search = query.trim().toLocaleLowerCase();
   const filtered = (players || []).filter(
     (p) =>
-      (p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) ||
+      (p.name.toLocaleLowerCase().includes(search) ||
         (auth.captain &&
           [
             p.captainDetails?.email,
             p.captainDetails?.phone,
             p.captainDetails?.relationshipNote,
           ].some((v) =>
-            v?.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+            v?.toLocaleLowerCase().includes(search),
           ))) &&
       (position === "all" ||
         (position === "unknown"
@@ -155,14 +168,7 @@ export function PlayerDirectory() {
   return (
     <section className="player-directory" aria-label="Club player directory">
       <div className="directory-heading">
-        <div>
-          <span className="eyebrow">ONE CLUB / SHARED HISTORY</span>
-          <h2>Club player directory</h2>
-          <p>
-            Season players and game guests share one player history, even when
-            their role changes between seasons.
-          </p>
-        </div>
+        <h2>Club player directory</h2>
         <span className="directory-private">
           <LockKeyhole size={16} />
           Team members only
@@ -170,7 +176,7 @@ export function PlayerDirectory() {
       </div>
       <div className="directory-controls">
         <label className="form-field">
-          <span>Find a player</span>
+          <span>Search</span>
           <div className="guest-search-input">
             <Search size={17} />
             <input
@@ -180,8 +186,8 @@ export function PlayerDirectory() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 auth.captain
-                  ? "Name, contact details or captain notes"
-                  : "Search all known players"
+                  ? "Name, contact details or notes"
+                  : "Player name"
               }
             />
           </div>
@@ -201,13 +207,13 @@ export function PlayerDirectory() {
           </select>
         </label>
         <label className="form-field">
-          <span>Player history</span>
+          <span>Roster history</span>
           <select
             aria-label="Filter player directory"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           >
-            <option value="all">All known players</option>
+            <option value="all">All players</option>
             <option value="roster">This season’s roster</option>
             <option value="guests">Guest assignments</option>
             <option value="past">Past roster players</option>
@@ -248,107 +254,105 @@ export function PlayerDirectory() {
               }}
             />
           )}
-          <p className="directory-count">
-            {filtered.length} of {players.length} known players
+          <p className="directory-count" aria-live="polite">
+            {filtered.length}{filtered.length !== players.length && ` of ${players.length}`}{" "}
+            {players.length === 1 ? "player" : "players"}
           </p>
           <div className="directory-grid">
-            {filtered.map((p) => (
-              <article key={p.id} className="directory-player-card">
-                <div className="directory-player-heading">
-                  <span className="initial-avatar">{p.initials}</span>
-                  <div>
-                    <h3>
-                      <Link href={playerHref(p.id)}>{p.name}</Link>
-                    </h3>
-                    <p>
-                      #{p.number} · {positionGroupLabel(p)}
-                    </p>
+            {filtered.map((p) => {
+              const currentRoster = p.rosterSeasonIds.includes(seasonId);
+              const rosterStatus = currentRoster
+                ? "Current roster"
+                : p.rosterSeasonIds.length
+                  ? "Past roster"
+                  : p.guestGames > 0 ? "Guest" : "";
+              const rosterSeasons = seasons.filter((season) => p.rosterSeasonIds.includes(season.id));
+              const latest = latestAppearances.get(p.id);
+              const lastPlayed = latest?.kickoff
+                ? new Intl.DateTimeFormat("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                    timeZone: seasons.find((season) => season.id === latest.seasonId)?.timeZone ?? "America/New_York",
+                  }).format(new Date(latest.kickoff))
+                : undefined;
+              const details = auth.captain ? p.captainDetails : undefined;
+              return (
+                <article key={p.id} className="directory-player-card">
+                  <div className="directory-player-heading">
+                    <span className="directory-number" aria-label={`Jersey number ${p.number}`}>{p.number}</span>
+                    <div>
+                      <h3><Link href={playerHref(p.id)}>{p.name}</Link></h3>
+                      <p>{positionGroupLabel(p)}</p>
+                    </div>
+                    {rosterStatus && (
+                      <span className={`directory-roster-status${currentRoster ? " current" : ""}`}>
+                        {rosterStatus}
+                      </span>
+                    )}
                   </div>
-                </div>
-                <div
-                  className="directory-positions"
-                  aria-label="Preferred positions"
-                >
-                  {p.preferredPositions?.length ? (
-                    p.preferredPositions.map((position) => (
-                      <span key={position}>{position}</span>
-                    ))
-                  ) : (
-                    <p>Preferred positions not recorded</p>
+                  <dl className="directory-history">
+                    {!!p.preferredPositions?.length && (
+                      <div>
+                        <dt>Prefers</dt>
+                        <dd>{p.preferredPositions.join(" · ")}</dd>
+                      </div>
+                    )}
+                    {rosterSeasons.length > 0 && (
+                      <div>
+                        <dt>Seasons</dt>
+                        <dd>{rosterSeasons.map((season) => season.name).join(" · ")}</dd>
+                      </div>
+                    )}
+                    {lastPlayed && (
+                      <div>
+                        <dt>Last played</dt>
+                        <dd>{lastPlayed}</dd>
+                      </div>
+                    )}
+                    {(p.appearances > 0 || p.guestGames > 0) && (
+                      <div>
+                        <dt>Games</dt>
+                        <dd>
+                          {p.appearances > 0 && `${p.appearances} recorded ${p.appearances === 1 ? "appearance" : "appearances"}`}
+                          {p.appearances > 0 && p.guestGames > 0 && " · "}
+                          {p.guestGames > 0 && `${p.guestGames} guest game ${p.guestGames === 1 ? "assignment" : "assignments"}`}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                  {auth.captain && (
+                    <div className="directory-captain-details">
+                      <div className="directory-contact-actions">
+                        {(details?.email || details?.phone || details?.relationshipNote) && (
+                          <details className="directory-contact">
+                            <summary>Contact & notes <ChevronDown size={14} aria-hidden="true" /></summary>
+                            <div className="directory-contact-content">
+                              {details.email && <a href={`mailto:${encodeURIComponent(details.email)}`}>{details.email}</a>}
+                              {details.phone && <a href={`tel:${details.phone.replace(/[^+\d]/g, "")}`}>{details.phone}</a>}
+                              {details.relationshipNote && <p className="directory-relationship-note">{details.relationshipNote}</p>}
+                            </div>
+                          </details>
+                        )}
+                        <button
+                          type="button"
+                          className="text-link directory-edit"
+                          onClick={() => {
+                            setEditingId(p.id);
+                            requestAnimationFrame(() =>
+                              document.querySelector(".directory-details-editor")
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                            );
+                          }}
+                        >
+                          Edit player details
+                        </button>
+                      </div>
+                    </div>
                   )}
-                </div>
-                <div className="directory-history">
-                  <span>
-                    {p.rosterSeasonIds.includes(seasonId)
-                      ? "Current roster"
-                      : p.rosterSeasonIds.length
-                        ? "Past roster player"
-                        : "Guest player"}
-                  </span>
-                  <p>
-                    {p.rosterSeasonIds.length
-                      ? p.rosterSeasonIds
-                          .map(
-                            (id) =>
-                              seasons.find((s) => s.id === id)?.name ||
-                              "Earlier season",
-                          )
-                          .join(" · ")
-                      : "No season-roster membership"}
-                  </p>
-                  <p>
-                    {p.guestGames} guest game assignments · {p.appearances}{" "}
-                    recorded appearances
-                  </p>
-                </div>
-                <small>
-                  {p.isPublic ? "Public profile approved" : "Private profile"}
-                </small>
-                {auth.captain && (
-                  <div className="directory-captain-details">
-                    <span className="directory-notebook-label">
-                      <LockKeyhole size={13} /> Captain’s notebook
-                    </span>
-                    {p.captainDetails?.email && (
-                      <a
-                        href={`mailto:${encodeURIComponent(p.captainDetails.email)}`}
-                      >
-                        {p.captainDetails.email}
-                      </a>
-                    )}
-                    {p.captainDetails?.phone && (
-                      <a
-                        href={`tel:${p.captainDetails.phone.replace(/[^+\d]/g, "")}`}
-                      >
-                        {p.captainDetails.phone}
-                      </a>
-                    )}
-                    {p.captainDetails?.relationshipNote && (
-                      <p className="directory-relationship-note">
-                        {p.captainDetails.relationshipNote}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      className="button secondary small"
-                      onClick={() => {
-                        setEditingId(p.id);
-                        requestAnimationFrame(() =>
-                          document
-                            .querySelector(".directory-details-editor")
-                            ?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "start",
-                            }),
-                        );
-                      }}
-                    >
-                      Edit player details
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
           {!filtered.length && (
             <p className="empty-state">No players match this search.</p>

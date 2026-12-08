@@ -32,7 +32,7 @@ def new_context(browser, kind, width=1440):
         encode = lambda value: base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip('=')
         token = encode(dict(alg='HS256',typ='JWT'))+'.'+encode(dict(sub=user['id'],exp=int(time.time())+3600,aud='authenticated',role='authenticated'))+'.contract-only'
         session = dict(access_token=token, refresh_token='contract-only', expires_in=3600, expires_at=int(time.time())+3600, token_type='bearer', user=user)
-        context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session))+')')
+        context.add_init_script('if (window.top === window) localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session))+')')
     def public():
         value = copy.deepcopy(data)
         value['players'] = [] if state['all_private'] else [players[0]]

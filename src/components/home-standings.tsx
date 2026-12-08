@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import type { Match } from "@/lib/types";
 import { outcome } from "@/features/stats/queries";
 import { FormBadge } from "./matches";
@@ -89,10 +88,9 @@ export function HomeStandings({
       <article className="home-standings">
         <div className="standings-heading">
           <div>
-            <h3>League standings</h3>
+            <h2>League standings</h2>
             <p>
-              {league.leagueName || season?.competition || "League"} ·{" "}
-              {league.teamName}
+              {league.leagueName || season?.competition || "League"}
               {league.standings[0]?.divisionName
                 ? ` · ${league.standings[0].divisionName}`
                 : ""}
@@ -165,32 +163,36 @@ export function HomeStandings({
             </tbody>
           </table>
         </div>
-        <div className="standings-form">
-          <div>
-            <span className="eyebrow">CLUB FORM</span>
-            <div className="form-group">
-              {completed
-                .slice(0, 5)
-                .reverse()
-                .map((m) => (
-                  <FormBadge key={m.id} value={outcome(m)} />
-                ))}
-            </div>
+        {(completed.length > 0 || league.kind !== "manual") && (
+          <div className="standings-form">
+            {completed.length > 0 && (
+              <div>
+                <span className="eyebrow">Recent form</span>
+                <div className="form-group">
+                  {completed
+                    .slice(0, 5)
+                    .reverse()
+                    .map((m) => (
+                      <FormBadge key={m.id} value={outcome(m)} />
+                    ))}
+                </div>
+              </div>
+            )}
+            {league.kind !== "manual" && (
+              <a
+                className="text-link"
+                href={
+                  league.standingsUrl ||
+                  "https://nycsoccer.leagueapps.com/leagues/5162244/standings"
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                League table
+              </a>
+            )}
           </div>
-          {league.kind !== "manual" && (
-            <a
-              className="text-link"
-              href={
-                league.standingsUrl ||
-                "https://nycsoccer.leagueapps.com/leagues/5162244/standings"
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              League table <ArrowUpRight size={15} />
-            </a>
-          )}
-        </div>
+        )}
         <LeagueUpdated league={league} />
       </article>
     );
@@ -198,41 +200,36 @@ export function HomeStandings({
     return (
       <article className="home-standings">
         <div className="standings-heading">
-          <h3>Our season</h3>
+          <h2>League standings</h2>
         </div>
         <div className="friendly-summary">
-          <h3>Every point earned.</h3>
-          <p>
-            {season?.source === "manual"
-              ? "The club record reflects published regular-season results. League standings are optional for this manually entered season."
-              : "The club record reflects published regular-season results. League standings will appear once a verified source is connected."}
-          </p>
+          <p>No league table for this season yet.</p>
           <Link className="text-link" href="/stats/">
-            Explore club statistics <ArrowUpRight size={15} />
+            Season stats
           </Link>
         </div>
-        <div className="standings-form">
-          <div>
-            <span className="eyebrow">CLUB FORM</span>
-            <div className="form-group">
-              {completed
-                .slice(0, 5)
-                .reverse()
-                .map((m) => (
-                  <FormBadge key={m.id} value={outcome(m)} />
-                ))}
+        {completed.length > 0 && (
+          <div className="standings-form">
+            <div>
+              <span className="eyebrow">Recent form</span>
+              <div className="form-group">
+                {completed
+                  .slice(0, 5)
+                  .reverse()
+                  .map((m) => (
+                    <FormBadge key={m.id} value={outcome(m)} />
+                  ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </article>
     );
   return (
     <article className="home-standings">
       <div className="standings-heading">
         <div>
-          <h3>
-            {seasonId === "fall-2026" ? "League snapshot" : "Summer in mauve"}
-          </h3>
+          <h2>{seasonId === "fall-2026" ? "League standings" : "Friendly fixtures"}</h2>
           <p>
             {seasonId === "fall-2026"
               ? "Fictional standings · Matchday 6"
@@ -307,23 +304,15 @@ export function HomeStandings({
         </div>
       ) : (
         <div className="friendly-summary">
-          <h3>
-            Good games.
-            <br />
-            Great company.
-          </h3>
-          <p>
-            Four sample friendlies, one club. Friendly seasons don’t have a
-            league table.
-          </p>
+          <p>This season contains friendly matches.</p>
           <Link className="text-link" href="/results/">
-            Revisit the summer <ArrowUpRight size={15} />
+            All results
           </Link>
         </div>
       )}
       <div className="standings-form">
         <div>
-          <span className="eyebrow">CLUB FORM</span>
+          <span className="eyebrow">Recent form</span>
           <div className="form-group">
             {completed
               .slice(0, 5)
@@ -334,7 +323,7 @@ export function HomeStandings({
           </div>
         </div>
         <Link className="text-link" href="/stats/">
-          Season stats <ArrowUpRight size={15} />
+          Season stats
         </Link>
       </div>
       {seasonId === "fall-2026" && (

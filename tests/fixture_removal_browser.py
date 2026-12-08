@@ -101,7 +101,7 @@ with sync_playwright() as p:
         context.close()
     # Regular-season deletion updates Home record and Stats while the imported table stays fixed.
     context,page,_=context_for(browser);fixtures(page);remove(page,'Past United')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Current club record').locator('strong').first).to_have_text('3');expect(page.locator('.mauve-standing td').first).to_have_text('5');expect(page.locator('.mauve-standing td').last).to_have_text('6')
+    page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('3');expect(page.locator('.mauve-standing td').first).to_have_text('5');expect(page.locator('.mauve-standing td').last).to_have_text('6')
     page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'MATCHES PLAYED')).to_have_text('1');expect(card(page,'GOALS SCORED')).to_have_text('3');expect(card(page,'ASSISTS RECORDED')).to_have_text('—')
     fixtures(page);page.get_by_role('button',name='Add back fixture against Past United',exact=True).click();page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'GOALS SCORED')).to_have_text('8')
     context.close();assert not errors,errors
