@@ -9,7 +9,7 @@ settings=dict(line.split('=',1) for line in Path('.env.production.local').read_t
 API=settings['NEXT_PUBLIC_SUPABASE_URL'];CLUB=settings['NEXT_PUBLIC_MAUVE_CLUB_ID'];S='66666666-6666-4666-8666-666666666666';M='77777777-7777-4777-8777-777777777777'
 ids=[f'00000000-0000-4000-8000-{i+1:012}' for i in range(8)]
 players=[{'id':pid,'name':f'Private Member {i}','number':i+1,'position':'Midfielder','initials':'PM','hometown':'Brooklyn','bio':'Team-only biography','isPublic':False} for i,pid in enumerate(ids)]
-public={'players':[],'seasons':[{'id':S,'name':'Test season','competition':'Test league','format':'7v7'}],'roster':[],'matches':[{'id':M,'seasonId':S,'opponent':'Future FC','opponentCode':'FFC','color':'#657293','kickoff':'2099-01-01T20:00:00Z','venue':'Test pitch','round':1,'home':True,'status':'scheduled','revision':0}]}
+public={'players':[],'seasons':[{'id':S,'name':'Test season','teamName':"It's Coming Home",'competition':'Test league','format':'7v7'}],'roster':[],'matches':[{'id':M,'seasonId':S,'opponent':'Future FC','opponentCode':'FFC','color':'#657293','kickoff':'2099-01-01T20:00:00Z','venue':'Test pitch','round':1,'home':True,'status':'scheduled','revision':0}]}
 team={**copy.deepcopy(public),'players':players,'roster':[{'seasonId':S,'playerId':pid} for pid in ids],'rsvps':[]}
 published={'formation':'2-3-1','starters':ids[:7],'bench':[ids[7]]};draft=None;revision=1;accounts=[{'playerId':pid,'status':'unlinked','email':None,'role':None,'expiresAt':None} for pid in ids]
 posts=[{'id':'official-initial','matchId':M,'kind':'official','payload':copy.deepcopy(published),'authorName':'Test Captain','createdAt':'2026-11-13T12:00:00Z','canDelete':False}]
@@ -109,7 +109,7 @@ with sync_playwright() as p:
  page.goto(BASE+'/team/',wait_until='networkidle');page.get_by_role('button',name='Create a lineup from this',exact=True).click();page.get_by_role('combobox',name='Formation',exact=True).select_option('3-2-1');page.get_by_role('button',name='Save lineup draft',exact=True).click();expect(page.get_by_text('PRIVATE DRAFT',exact=True)).to_be_visible()
  assert published['formation']=='2-3-1' and draft['formation']=='3-2-1'
  page.get_by_role('button',name='Preview image',exact=True).click();expect(page.get_by_role('dialog')).to_be_visible()
- expect(page.locator('.lineup-export-image')).to_have_attribute('alt','Captain draft: 3-2-1 formation for Mauve FC versus Future FC')
+ expect(page.locator('.lineup-export-image')).to_have_attribute('alt',"Captain draft: 3-2-1 formation for It's Coming Home versus Future FC")
  page.get_by_role('button',name='Close image export',exact=True).click()
  page.get_by_role('button',name='Publish official lineup',exact=True).click();expect(page.get_by_text('OFFICIAL',exact=True)).to_be_visible();assert published['formation']=='3-2-1' and draft is None
  assert page.evaluate('document.documentElement.scrollWidth')<=390

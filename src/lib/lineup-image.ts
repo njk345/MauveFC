@@ -11,6 +11,7 @@ import { positionPitchBoxes } from "./lineup-layout";
 // Render in the signed-in browser only. Row heights include every position sub.
 export async function createLineupImage(
   match: Match,
+  teamName: string,
   payload: LineupPayload,
   players: Player[],
   label: string,
@@ -109,6 +110,11 @@ export async function createLineupImage(
     ctx.font = `600 ${size}px Arial, sans-serif`;
     ctx.fillText(value, x, y);
   };
+  const fitText = (value: string, y: number, size: number, color: string) => {
+    ctx.font = `600 ${size}px Arial, sans-serif`;
+    const width = ctx.measureText(value).width;
+    text(value, px, y, width > pw ? (size * pw) / width : size, color);
+  };
   const box = (
     x: number,
     y: number,
@@ -124,16 +130,10 @@ export async function createLineupImage(
   };
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  text("MAUVE FC", 60, 75, 40, "#38273f");
+  const heading = teamName.toUpperCase();
+  fitText(heading, 75, 40, "#38273f");
   text(label.toUpperCase(), 60, 118, 19, "#806481");
-  const opponent = `vs ${match.opponent}`;
-  let opponentSize = 36;
-  ctx.font = `600 ${opponentSize}px Arial, sans-serif`;
-  while (ctx.measureText(opponent).width > 1080 && opponentSize > 14) {
-    opponentSize--;
-    ctx.font = `600 ${opponentSize}px Arial, sans-serif`;
-  }
-  text(opponent, 60, 180, opponentSize, "#38273f");
+  fitText(`vs ${match.opponent}`, 180, 36, "#38273f");
   text(
     `MD ${match.round} · ${date(match.kickoff, "long")} · ${time(match.kickoff)}`,
     60,
@@ -220,7 +220,7 @@ export async function createLineupImage(
   benchLines.forEach((line, i) =>
     text(line, 60, py + ph + 144 + i * 36, 24, "#38273f"),
   );
-  text("TEAM LINEUP · MAUVE FC", 60, canvas.height - 40, 17, "#806481");
+  fitText(`TEAM LINEUP · ${heading}`, canvas.height - 40, 17, "#806481");
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>

@@ -262,6 +262,7 @@ function TeamWorkspace() {
     ),
     eligible = matchPlayers(data.players, data.roster, match);
   const season = data.seasons.find((s) => s.id === seasonId);
+  const teamName = season?.teamName || "Mauve FC";
   const posts = data.lineupPosts.filter((p) => p.matchId === match?.id);
   const latestOfficial = posts.find((p) => p.kind === "official");
   const captainMatch = auth.captain ? clubMatches.find((m) => m.id === match?.id) : undefined;
@@ -397,7 +398,7 @@ function TeamWorkspace() {
                   <div className="matchday-teams">
                     <Crest small />
                     <h3 id="matchday-fixture-title">
-                      {season?.teamName || "Mauve FC"}
+                      {teamName}
                       <span className="matchday-score">
                         {match.result?.published ? `${match.result.home} – ${match.result.away}` : "vs"}
                       </span>
@@ -485,6 +486,7 @@ function TeamWorkspace() {
                     <LineupBoard
                       key={match.id}
                       match={match}
+                      teamName={teamName}
                       seasonFormat={season?.format}
                       lineup={data.lineups.find((l) => l.matchId === match.id)}
                       players={eligible}

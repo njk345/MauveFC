@@ -7,6 +7,7 @@ import { useInstall } from "./install-provider";
 
 type ImageInput = {
   match: Match;
+  teamName: string;
   payload: LineupPayload;
   players: Player[];
   label: string;
@@ -43,9 +44,9 @@ function cancelled(error: unknown) {
   );
 }
 
-export function LineupExport({ match, payload, players, label }: ImageInput) {
+export function LineupExport({ match, teamName, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
-  const input = JSON.stringify({ match, payload, players, label });
+  const input = JSON.stringify({ match, teamName, payload, players, label });
   const [prepared, setPrepared] = useState<{
       input: string;
       file: File;
@@ -71,6 +72,7 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
         const snapshot = JSON.parse(input) as ImageInput;
         const blob = await createLineupImage(
           snapshot.match,
+          snapshot.teamName,
           snapshot.payload,
           snapshot.players,
           snapshot.label,
@@ -303,7 +305,7 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
           <img
             className="lineup-export-image"
             src={url}
-            alt={`${label}: ${payload.formation} formation for Mauve FC versus ${match.opponent}`}
+            alt={`${label}: ${payload.formation} formation for ${teamName} versus ${match.opponent}`}
           />
         )}
         <p className="help-text">

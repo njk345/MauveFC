@@ -51,6 +51,7 @@ const optionLabel = (post: LineupPost, index: number) =>
 
 export function LineupBoard({
   match,
+  teamName,
   seasonFormat,
   lineup,
   posts,
@@ -59,6 +60,7 @@ export function LineupBoard({
   onDirty,
 }: {
   match: Match;
+  teamName: string;
   seasonFormat?: string;
   lineup?: MatchLineup;
   posts: LineupPost[];
@@ -584,6 +586,7 @@ export function LineupBoard({
         <LineupExport
           key={`${match.id}:${view}:${editing}`}
           match={match}
+          teamName={teamName}
           payload={{ ...payload, firstNamesOnly: firstNames, hideNumbers }}
           players={players}
           label={label}

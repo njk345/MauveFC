@@ -79,8 +79,9 @@ with sync_playwright() as p:
     normal.value.save_as('artifacts/team-sheet-export.png')
     numbered_text=page.evaluate('window.sheetText')
     assert '#8 Jordan' in numbered_text
-    assert 'MAUVE FC' in numbered_text and 'vs Future FC' in numbered_text
-    assert 'SUBSTITUTES' in numbered_text and 'TEAM LINEUP · MAUVE FC' in numbered_text
+    assert "IT'S COMING HOME" in numbered_text and 'vs Future FC' in numbered_text
+    assert 'SUBSTITUTES' in numbered_text and "TEAM LINEUP · IT'S COMING HOME" in numbered_text
+    assert not any('MAUVE FC' in line for line in numbered_text)
     assert any('Casey' in text for text in numbered_text)
     assert not any(t=='SUB' or t.startswith('SUB ·') for t in numbered_text)
     page.get_by_role('button',name='Close image export',exact=True).click()
@@ -192,6 +193,21 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Post suggestion',exact=True).click()
     expect(page.get_by_text('SUGGESTION',exact=True)).to_be_visible()
     assert g['posts'][0]['payload']['pitchOffsets']['6']['x']<0
+    context.close()
+
+    archive_season='66666666-6666-4666-8666-666666666667'
+    archive_match='77777777-7777-4777-8777-777777777778'
+    archived={**g['team']['matches'][0],'id':archive_match,'seasonId':archive_season,'opponent':'Archive FC'}
+    for snapshot in [g['public'],g['team']]:
+        snapshot['seasons'].append({'id':archive_season,'name':'Past season','teamName':'Thursday Athletic','competition':'Test league','format':'7v7'})
+        snapshot['matches'].append(archived)
+    g['team']['roster'] += [{'seasonId':archive_season,'playerId':pid} for pid in ids]
+    g['posts'].append({**g['posts'][-1],'id':'archive-lineup','matchId':archive_match})
+    context,page,_=g['new_context'](browser,'player')
+    page.goto(BASE+'/team/?match='+archive_match,wait_until='networkidle')
+    expect(page.locator('#matchday-fixture-title')).to_contain_text('Thursday Athletic')
+    page.get_by_role('button',name='Preview image',exact=True).click()
+    expect(page.locator('.lineup-export-image')).to_have_attribute('alt','Official lineup: 2-3-1 formation for Thursday Athletic versus Archive FC')
     context.close()
     browser.close()
 print('PASS positional/general subs, all formation layouts at 320/390/1440, first names, stale assignment cleanup, draft/official/suggestion persistence and number-free/numbered PNG export',flush=True)
