@@ -4,15 +4,12 @@ import {
   sheetName,
   slotPosition,
 } from "./lineup-sheet";
-import type { LineupPayload, Match, Player } from "./types";
-import { date, time } from "./format";
+import type { LineupPayload, Player } from "./types";
 
 // Render in the signed-in browser only. Row heights include every position sub.
 export async function createLineupImage(
-  match: Match,
   payload: LineupPayload,
   players: Player[],
-  label: string,
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
@@ -21,7 +18,8 @@ export async function createLineupImage(
   const firstNames = payload.firstNamesOnly ?? false;
   const hideNumbers = payload.hideNumbers ?? false;
   const nameTop = hideNumbers ? 36 : 110;
-  const pitchWidth = 1080;
+  const inset = 24;
+  const fieldWidth = canvas.width - inset * 2;
   function wrap(value: string, size: number, width: number) {
     ctx!.font = `600 ${size}px Arial, sans-serif`;
     const lines: string[] = [];
@@ -47,7 +45,7 @@ export async function createLineupImage(
     return lines.length ? lines : [""];
   }
   const rows = formationRows(payload.formation).map((row) => {
-    const width = Math.min(280, pitchWidth / row.length - 24);
+    const width = Math.min(280, fieldWidth / row.length - 24);
     const cells = row.map((slot) => {
       const player = players.find((p) => p.id === payload.starters[slot.index]);
       const nameLines = wrap(
@@ -58,8 +56,9 @@ export async function createLineupImage(
       const nameHeight = Math.max(54, nameLines.length * 30 + 18);
       const subs = positionSubstitutes(payload, slot.index, players).map(
         (sub) => {
-          const lines = wrap(sheetName(sub, firstNames), 20, width - 32);
-          return { player: sub, lines, height: 34 + lines.length * 26 };
+          const name = sheetName(sub, firstNames);
+          const lines = wrap(hideNumbers ? name : `#${sub.number} ${name}`, 20, width - 28);
+          return { lines, height: 16 + lines.length * 26 };
         },
       );
       const height =
@@ -70,30 +69,12 @@ export async function createLineupImage(
     });
     return { cells, width, height: Math.max(...cells.map((cell) => cell.height)) };
   });
-  const px = 60,
-    py = 260,
-    pw = pitchWidth;
-  const ph = Math.max(
+  const rowsHeight = rows.reduce((sum, row) => sum + row.height, 0);
+  const pitchHeight = Math.max(
     hideNumbers ? 780 : 1050,
-    rows.reduce((sum, row) => sum + row.height, 0) +
-      72 +
-      (rows.length - 1) * 40,
+    rowsHeight + 72 + (rows.length - 1) * 40,
   );
-  const bench = payload.bench
-    .map((id) => players.find((p) => p.id === id))
-    .filter((p): p is Player => Boolean(p));
-  const benchText =
-    bench
-      .map((p) => {
-        const index = payload.benchPositions?.[p.id];
-        return `${hideNumbers ? "" : `#${p.number} `}${sheetName(p, firstNames)}${index !== undefined ? ` (${slotPosition(payload, index).code})` : ""}`;
-      })
-      .join("  ·  ") || "No substitutes named.";
-  const benchLines = wrap(benchText, 24, 1080);
-  canvas.height = Math.max(
-    hideNumbers ? 1450 : 1720,
-    py + ph + 195 + benchLines.length * 36 + 100,
-  );
+  canvas.height = pitchHeight;
   const text = (
     value: string,
     x: number,
@@ -120,45 +101,29 @@ export async function createLineupImage(
     ctx.roundRect(x, y, width, height, radius);
     ctx.fill();
   };
-  ctx.fillStyle = "#faf8f2";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  text("MAUVE FC", 60, 75, 40, "#38273f");
-  text(label.toUpperCase(), 60, 118, 19, "#806481");
-  const opponent = `vs ${match.opponent}`;
-  let opponentSize = 36;
-  ctx.font = `600 ${opponentSize}px Arial, sans-serif`;
-  while (ctx.measureText(opponent).width > 1080 && opponentSize > 14) {
-    opponentSize--;
-    ctx.font = `600 ${opponentSize}px Arial, sans-serif`;
-  }
-  text(opponent, 60, 180, opponentSize, "#38273f");
-  text(
-    `MD ${match.round} · ${date(match.kickoff, "long")} · ${time(match.kickoff)}`,
-    60,
-    222,
-    22,
-    "#715e74",
-  );
-  box(px, py, pw, ph, "#44344f", 20);
+  ctx.fillStyle = "#44344f";
+  ctx.fillRect(0, 0, canvas.width, pitchHeight);
+  const centerX = canvas.width / 2;
+  const fieldRight = canvas.width - inset;
+  const goalAreaWidth = fieldWidth / 2;
   ctx.strokeStyle = "#b8a9bc";
   ctx.lineWidth = 2;
-  ctx.strokeRect(px + 24, py + 24, pw - 48, ph - 48);
+  ctx.strokeRect(inset, inset, fieldWidth, pitchHeight - inset * 2);
   ctx.beginPath();
-  ctx.moveTo(px + 24, py + ph / 2);
-  ctx.lineTo(px + pw - 24, py + ph / 2);
+  ctx.moveTo(inset, pitchHeight / 2);
+  ctx.lineTo(fieldRight, pitchHeight / 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(px + pw / 2, py + ph / 2, 115, 0, Math.PI * 2);
+  ctx.arc(centerX, pitchHeight / 2, 115, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeRect(px + pw * 0.25, py + 24, pw * 0.5, 120);
-  ctx.strokeRect(px + pw * 0.25, py + ph - 144, pw * 0.5, 120);
-  const rowGap =
-    (ph - 72 - rows.reduce((sum, row) => sum + row.height, 0)) /
-    (rows.length - 1);
-  let top = py + 36;
+  const goalAreaLeft = centerX - goalAreaWidth / 2;
+  ctx.strokeRect(goalAreaLeft, inset, goalAreaWidth, 120);
+  ctx.strokeRect(goalAreaLeft, pitchHeight - inset - 120, goalAreaWidth, 120);
+  const rowGap = (pitchHeight - 72 - rowsHeight) / (rows.length - 1);
+  let top = 36;
   for (const row of rows) {
     for (const cell of row.cells) {
-      const x = px + (pw * cell.slot.x) / 100;
+      const x = inset + (fieldWidth * cell.slot.x) / 100;
       text(
         slotPosition(payload, cell.slot.index).code,
         x,
@@ -191,29 +156,14 @@ export async function createLineupImage(
       let subTop = top + nameTop + cell.nameHeight + 8;
       for (const sub of cell.subs) {
         box(x - row.width / 2, subTop, row.width, sub.height, "#65516c", 9);
-        text(
-          hideNumbers ? "SUB" : `SUB · #${sub.player.number}`,
-          x,
-          subTop + 20,
-          14,
-          "#e6d8e9",
-          "center",
-        );
         sub.lines.forEach((line, i) =>
-          text(line, x, subTop + 45 + i * 26, 20, "#fff8ff", "center"),
+          text(line, x, subTop + 28 + i * 26, 20, "#fff8ff", "center"),
         );
         subTop += sub.height + 8;
       }
     }
     top += row.height + rowGap;
   }
-  const count = payload.starters.length;
-  text(`${count}V${count} · FORMATION ${payload.formation}`, 60, py + ph + 50, 22, "#806481");
-  text("SUBSTITUTES", 60, py + ph + 100, 20, "#806481");
-  benchLines.forEach((line, i) =>
-    text(line, 60, py + ph + 144 + i * 36, 24, "#38273f"),
-  );
-  text("TEAM LINEUP · MAUVE FC", 60, canvas.height - 40, 17, "#806481");
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>

@@ -32,6 +32,7 @@ with sync_playwright() as p:
     page.add_init_script('window.sheetText=[];const original=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...rest){this.sheetText=this.sheetText||[];this.sheetText.push(String(text));return original.call(this,text,...rest)};const toBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...args){window.sheetText=[...(this.getContext("2d").sheetText||[])];return toBlob.apply(this,args)}')
     page.goto(BASE+'/team/',wait_until='networkidle')
     expect(page.locator('[data-slot="ST"] .formation-position-subs li')).to_have_count(2)
+    expect(page.locator('[data-slot="ST"] .formation-position-subs li').first).to_have_text('#8 Jordan Bennett')
     expect(page.locator('.sheet-bench-list li')).to_have_count(8)
     expect(page.locator('.sheet-bench-list')).to_contain_text('Casey Anderson')
     for width in [1440,390,320]:
@@ -63,8 +64,22 @@ with sync_playwright() as p:
     page.get_by_role('checkbox',name='First names only on team sheet').check()
     page.get_by_role('button',name='Preview image',exact=True).click()
     expect(page.get_by_role('dialog')).to_be_visible()
+    assert page.locator('.lineup-export-image').evaluate('''async image => {
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        return [0, canvas.height - 1].every(y =>
+            [0, canvas.width - 1].every(x =>
+                ctx.getImageData(x, y, 1, 1).data.join() === '68,52,79,255'));
+    }''')
     with page.expect_download() as normal:page.get_by_role('link',name='Download PNG',exact=True).click()
     normal.value.save_as('artifacts/team-sheet-export.png')
+    numbered_text=page.evaluate('window.sheetText')
+    assert '#8 Jordan' in numbered_text
+    assert not any(any(s in t for s in ['SUB','Mauve FC','MAUVE FC','FORMATION','Future FC','Casey']) for t in numbered_text)
     page.get_by_role('button',name='Close image export',exact=True).click()
     page.get_by_role('checkbox',name='Hide jersey numbers').check()
     page.get_by_role('button',name='Preview image',exact=True).click()
@@ -110,10 +125,10 @@ with sync_playwright() as p:
     expect(page.get_by_role('dialog')).to_be_visible()
     with page.expect_download() as download:page.get_by_role('link',name='Download PNG',exact=True).click()
     download.value.save_as('artifacts/position-subs-export.png')
-    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>1450,(width,height)
+    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>780,(width,height)
     drawn=page.evaluate('window.sheetText');assert 'María-José' in drawn
     assert not any('Montgomery-Richardson' in text or 'de la Cruz' in text for text in drawn)
-    assert sum('Jordan' in text for text in drawn)>=2
+    assert drawn.count('Jordan')==1 and drawn.count('Casey')==1
     assert not any('#' in text for text in drawn)
     page.get_by_role('button',name='Close image export',exact=True).click()
     context.close()

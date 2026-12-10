@@ -45,7 +45,7 @@ function cancelled(error: unknown) {
 
 export function LineupExport({ match, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
-  const input = JSON.stringify({ match, payload, players, label });
+  const input = JSON.stringify({ round: match.round, payload, players });
   const [prepared, setPrepared] = useState<{
       input: string;
       file: File;
@@ -68,19 +68,18 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
     setStatus("");
     const timer = window.setTimeout(async () => {
       try {
-        const snapshot = JSON.parse(input) as ImageInput;
-        const blob = await createLineupImage(
-          snapshot.match,
-          snapshot.payload,
-          snapshot.players,
-          snapshot.label,
-        );
+        const snapshot = JSON.parse(input) as {
+          round: number;
+          payload: LineupPayload;
+          players: Player[];
+        };
+        const blob = await createLineupImage(snapshot.payload, snapshot.players);
         if (active)
           setPrepared({
             input,
             file: new File(
               [blob],
-              `mauve-fc-md${snapshot.match.round}-${snapshot.payload.formation}.png`,
+              `mauve-fc-md${snapshot.round}-${snapshot.payload.formation}.png`,
               { type: "image/png" },
             ),
           });

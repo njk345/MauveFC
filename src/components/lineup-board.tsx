@@ -514,10 +514,10 @@ export function LineupBoard({
                     >
                       {subs.map((sub) => (
                         <li key={sub.id}>
-                          <span className="position-sub-label">
-                            {hideNumbers ? "SUB" : `SUB · #${sub.number}`}
-                          </span>
-                          <span>{sheetName(sub, firstNames)}</span>
+                          {!hideNumbers && (
+                            <span className="position-sub-number">#{sub.number} </span>
+                          )}
+                          {sheetName(sub, firstNames)}
                         </li>
                       ))}
                     </ul>

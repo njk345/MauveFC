@@ -153,7 +153,9 @@ saved-versus-local-view behavior as the first-name setting. Existing sheets keep
 showing numbers until the option is selected; roster numbers are unchanged.
 
 **Save image** prepares the current PNG in the signed-in browser as lineup changes
-settle, so the click can open native save controls immediately. On supporting
+settle, so the click can open native save controls immediately. The PNG contains
+the pitch, starters and position substitutes. General substitutes stay in the
+list on the Team page. On supporting
 phones it opens a file-only image share sheet; on iPhone/iPad choose **Save Image**
 to add it to Photos. Android destinations depend on installed photo apps. No
 Downloads-folder step is required for this mobile flow.
