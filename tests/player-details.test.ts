@@ -293,6 +293,84 @@ test("player details follow historical identities with captain-only contacts and
     },
   );
   await t.test(
+    "members personalize their own profile and share only explicitly selected contacts",
+    async () => {
+      await as("postgres");
+      for (const file of files.filter((n) => n > detailsMigration)) {
+        await db.exec(await readFile(new URL("../supabase/migrations/" + file, import.meta.url), "utf8"));
+      }
+      const profile = () => rpc("get_my_player_profile", [C]);
+      const extras = () => rpc("get_member_profile_extras", [C, P]);
+      const jpeg = Buffer.from("ffd8ffe0ffd9", "hex").toString("base64");
+      const input = {
+        bio: "I like playing a high line.",
+        hometown: "Brooklyn",
+        email: " Updated@Example.Test ",
+        phone: "212 555 0185",
+        shareEmail: true,
+        sharePhone: false,
+        preferredPositions: ["Left striker", "Right back", "Left striker"],
+        photo: jpeg,
+      };
+      await as("authenticated", MEM);
+      const initial = await profile();
+      assert.equal(initial.id, P);
+      assert.equal(initial.email, "contact-only@example.test");
+      assert.equal(initial.shareEmail, false);
+      assert.doesNotMatch(JSON.stringify(initial), /relationshipNote|captainDetails/);
+      assert.deepEqual(await extras(), {});
+      const update = (version: string, fields: object) =>
+        rpc("save_my_player_profile", [C, version, JSON.stringify(fields)]);
+      await assert.rejects(update(initial.version, { ...input, id: Q }), /Invalid profile details/);
+      await assert.rejects(update(initial.version, { ...input, relationshipNote: "Changed" }), /Invalid profile details/);
+      await assert.rejects(update(initial.version, { ...input, photo: "YmFk" }), /profile photo/);
+      const updated = await update(initial.version, input);
+      assert.equal(updated.bio, input.bio);
+      assert.equal(updated.isPublic, true);
+      assert.equal(updated.email, "updated@example.test");
+      assert.deepEqual(updated.preferredPositions, ["Left striker", "Right back"]);
+      assert.deepEqual(await extras(), { photo: jpeg, email: "updated@example.test" });
+      await assert.rejects(update(initial.version, input), /profile changed/);
+      await assert.rejects(db.query("select * from private.player_portraits"), /permission denied/);
+      await assert.rejects(rpc("get_my_player_profile", [OTHER]), /Link a player profile/);
+
+      await as("anon");
+      const pub = await rpc("get_public_club", [C]);
+      assert.equal(pub.players.find((p: any) => p.id === P).bio, input.bio);
+      assert.doesNotMatch(JSON.stringify(pub), /updated@example|212 555|photo|preferredPositions/);
+      await assert.rejects(extras(), /permission denied/);
+      await assert.rejects(profile(), /permission denied/);
+      await as("authenticated", OUT);
+      await assert.rejects(extras(), /Team access required/);
+      await assert.rejects(profile(), /Link a player profile/);
+
+      await as("authenticated", CAP);
+      assert.deepEqual(await extras(), { photo: jpeg, email: "updated@example.test" });
+      const before = (await person(P)).captainDetails;
+      await save(P, { email: "replacement@example.test" });
+      assert.deepEqual(await extras(), { photo: jpeg });
+      await as("authenticated", MEM);
+      await assert.rejects(update(updated.version, input), /profile changed/);
+      const current = await profile();
+      const removed = await update(current.version, {
+        ...input, email: current.email, shareEmail: false, sharePhone: true, photo: null,
+      });
+      assert.equal(removed.photo, null);
+      assert.deepEqual(await extras(), { phone: input.phone });
+      await as("authenticated", CAP);
+      assert.equal((await person(P)).captainDetails.relationshipNote, before.relationshipNote);
+      assert.equal((await person(Q)).name, "Private Player");
+      await as("postgres");
+      const login = await db.query<{ email: string }>("select email from auth.users where id=$1", [MEM]);
+      assert.equal(login.rows[0].email, "member@example.test");
+      await as("authenticated", CAP);
+      await rpc("revoke_player_access", [C, P]);
+      await as("authenticated", MEM);
+      await assert.rejects(profile(), /Link a player profile/);
+      await assert.rejects(extras(), /Team access required/);
+    },
+  );
+  await t.test(
     "captain access revocation also removes the ability to read or edit notes",
     async () => {
       await as("postgres");

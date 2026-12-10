@@ -18,6 +18,9 @@ import type {
   CaptainPlayerDetails,
   PreferredPosition,
   PlayerLineupRole,
+  MyPlayerProfile,
+  PlayerProfileExtras,
+  PlayerProfileInput,
   SeasonSetupInput,
   SeasonDetails,
   SeasonImportPreview,
@@ -339,6 +342,33 @@ export async function readMemberPlayerProfiles(): Promise<ClubSnapshot> {
       "Team player profiles could not be loaded. Check your team access and try again.",
     );
   return data as ClubSnapshot;
+}
+export async function readMyPlayerProfile(): Promise<MyPlayerProfile> {
+  const { data, error } = await getBrowserClient().rpc("get_my_player_profile", {
+    p_club_id: clubId,
+  });
+  if (error) throw new Error(error.message);
+  return data as MyPlayerProfile;
+}
+export async function writeMyPlayerProfile(
+  version: string,
+  changes: PlayerProfileInput,
+): Promise<MyPlayerProfile> {
+  const { data, error } = await getBrowserClient().rpc("save_my_player_profile", {
+    p_club_id: clubId,
+    p_expected_version: version,
+    p_changes: changes,
+  });
+  if (error) throw new Error(error.message);
+  return data as MyPlayerProfile;
+}
+export async function readPlayerProfileExtras(playerId: string): Promise<PlayerProfileExtras> {
+  const { data, error } = await getBrowserClient().rpc("get_member_profile_extras", {
+    p_club_id: clubId,
+    p_player_id: playerId,
+  });
+  if (error) throw new Error(error.message);
+  return data as PlayerProfileExtras;
 }
 export async function readPlayerLineupRoles(
   playerId: string,

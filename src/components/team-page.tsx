@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";
 import {
-  CalendarDays, Check, Clock3, LockKeyhole, LogOut, MapPin, RefreshCw, Users,
+  CalendarDays, Check, Clock3, LockKeyhole, LogOut, MapPin, RefreshCw, UserRound, Users,
 } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
@@ -277,6 +277,9 @@ function TeamWorkspace() {
         title="Our club. Our corner."
         description="Your fixtures, RSVP, and the captain’s match plan."
       >
+        {auth.playerId && (
+          <Link className="text-link" href="/players/me/"><UserRound size={15} /> My profile</Link>
+        )}
         <button
           className="text-link"
           onClick={() => void auth.signOut().catch((e) => setNotice(e.message))}

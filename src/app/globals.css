@@ -6240,3 +6240,54 @@ footer {
 @media(max-width:600px){.season-setup-form,.season-saved {padding:1.25rem;}.season-source-options,.season-setup-fields,.season-roster-options {grid-template-columns:minmax(0,1fr);}.season-setup-progress {gap:.75rem;}.season-setup-progress li {font-size:.8rem;}.season-review dl>div {grid-template-columns:minmax(0,1fr);gap:.35rem;}.season-setup .button-row .button {flex:1;justify-content:center;}.manual-standings-settings,.manual-league-games,.manual-league-result-form {padding:1.25rem;}.season-select select {max-width:130px;}.season-setup-form h2 {font-size:1.75rem;}}
 .season-preview-standings {margin-top:1rem;border-top:1px solid #dfd2dc;padding-top:1rem;}
 .season-preview-standings summary {font-size:.875rem;font-weight:600;line-height:1.6;cursor:pointer;min-height:36px;}
+
+/* Member profile editor */
+.my-profile-page > h1 {margin:1rem 0 1.75rem;font-size:clamp(2.35rem,6vw,4.25rem);line-height:1.03;}
+.my-profile-page > p[role="status"], .my-profile-empty {border:1px solid var(--line);border-radius:12px;padding:1.4rem;background:var(--paper);}
+.my-profile-empty > p {margin:0 0 .85rem;}
+.my-profile-layout {display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.35fr);gap:clamp(1.2rem,4vw,3.2rem);align-items:start;max-width:1000px;}
+.my-profile-preview {min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--paper);}
+.my-profile-portrait {position:relative;display:grid;place-items:center;aspect-ratio:1/1;overflow:hidden;background:linear-gradient(145deg,#43334d,#776080);color:#eee5ef;}
+.my-profile-portrait > img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.my-profile-portrait > span {font-family:var(--display);font-size:clamp(3rem,9vw,6rem);letter-spacing:-.05em;}
+.my-profile-preview-details {padding:1.15rem 1.25rem;overflow-wrap:anywhere;}
+.my-profile-preview-details > h2 {margin:0;font-size:clamp(1.4rem,2.5vw,2.1rem);line-height:1.15;}
+.my-profile-role,.my-profile-hometown,.my-profile-visibility {font-size:.83rem;color:var(--muted);margin:.45rem 0 0;}
+.my-profile-hometown,.my-profile-visibility {display:flex;align-items:center;gap:.35rem;}
+.my-profile-hometown svg,.my-profile-visibility svg {flex-shrink:0;}
+.my-profile-preview-bio {font-size:.91rem;margin:.85rem 0 0;line-height:1.5;white-space:pre-wrap;}
+.my-profile-photo-actions,.my-profile-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;}
+.my-profile-photo-actions {margin:1rem 0 .5rem;}
+.my-profile-fields {min-width:0;}
+.my-profile-section {min-width:0;margin:0 0 1.5rem;padding:1rem 1.25rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);}
+.my-profile-section > legend {padding:0 .45rem;font-family:var(--display);font-weight:600;font-size:1.35rem;line-height:1.2;color:var(--plum);}
+.my-profile-help {display:block;color:var(--muted);font-size:.87rem;line-height:1.55;margin:.2rem 0 .85rem;}
+.my-profile-section .form-field {margin:.75rem 0 .35rem;}
+.my-profile-section .form-field :is(input,textarea) {font-size:1rem;}
+.my-profile-section .form-field textarea {resize:vertical;min-height:104px;}
+.my-profile-length {margin:0;text-align:right;font-size:.75rem;color:var(--muted);}
+.my-profile-positions {display:flex;flex-wrap:wrap;gap:.45rem;}
+.my-profile-positions label {display:flex;align-items:center;gap:.4rem;padding:.5rem .65rem;border:1px solid var(--line);border-radius:8px;font-size:.86rem;line-height:1.35;cursor:pointer;}
+.my-profile-positions label:has(:checked) {background:#eee6ef;border-color:#ab92ad;color:var(--plum);}
+.my-profile-positions input,.my-profile-share input {accent-color:var(--plum);width:16px;height:16px;margin:0;flex-shrink:0;}
+.my-profile-share {display:flex;align-items:center;gap:.5rem;min-height:34px;font-size:.88rem;}
+.my-profile-share:has(:disabled) {color:var(--muted);}
+.my-profile-fields > .auth-error {margin:0 0 1rem;}
+.my-profile-saved {display:flex;align-items:center;gap:.4rem;padding:.65rem .9rem;border-radius:8px;background:#e9efd9;color:#405027;margin:0 0 1rem;}
+.players-page-title {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+.profile-edit-link {margin:0 0 .9rem;}
+.profile-bio > p {white-space:pre-wrap;overflow-wrap:anywhere;}
+.profile-contact-links {display:flex;flex-wrap:wrap;gap:.45rem .9rem;margin:1rem 0;}
+.profile-contact-links a {display:inline-flex;align-items:center;gap:.35rem;color:var(--plum);font-size:.875rem;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere;min-width:0;}
+.profile-contact-links a > svg {flex-shrink:0;}
+.profile-shirt.has-player-portrait {height:auto;aspect-ratio:1/1;display:block;padding:0;overflow:hidden;border-radius:12px;}
+.profile-shirt.has-player-portrait > img {width:100%;height:100%;object-fit:cover;display:block;}
+.profile-shirt.has-player-portrait > span {position:absolute;inset:auto 0 0;padding:1.4rem .65rem .65rem;background:linear-gradient(transparent,#241b2be8);color:#fff;}
+@media(max-width:760px){
+  .my-profile-layout {grid-template-columns:minmax(0,1fr);}
+  .my-profile-preview {display:grid;grid-template-columns:minmax(98px,.5fr) minmax(0,1fr);}
+  .my-profile-portrait {align-self:start;margin:.85rem 0 .85rem .85rem;border-radius:10px;}
+  .my-profile-preview-details {padding:.85rem;}
+  .my-profile-section {padding:.65rem .85rem .95rem;}
+  .my-profile-role,.my-profile-visibility {font-size:.75rem;}
+}

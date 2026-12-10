@@ -49,6 +49,22 @@ export type Player = {
   hometown: string;
   bio: string;
 };
+export type PlayerProfileInput = {
+  bio: string;
+  hometown: string;
+  preferredPositions: PreferredPosition[];
+  email: string;
+  phone: string;
+  shareEmail: boolean;
+  sharePhone: boolean;
+  photo?: string | null;
+};
+export type MyPlayerProfile = PlayerProfileInput &
+  Pick<Player, "id" | "name" | "initials" | "number" | "position" | "secondaryPosition" | "isPublic"> & {
+    photo: string | null;
+    version: string;
+  };
+export type PlayerProfileExtras = { photo?: string; email?: string; phone?: string };
 export type PlayerStat = {
   playerId: string;
   appeared: boolean;

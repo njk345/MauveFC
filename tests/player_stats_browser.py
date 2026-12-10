@@ -60,6 +60,8 @@ def context_for(browser, kind='captain', width=1440):
                 players=[{**p, 'goals':0, 'assists':0, 'appearances':0, 'goalsKnown':False, 'assistsKnown':False, 'appearancesKnown':False} for p in players] if member else [])
         elif path.endswith('/get_member_player_profiles'):
             assert kind in ['captain', 'player']; payload = data
+        elif path.endswith('/get_member_profile_extras'):
+            assert kind in ['captain', 'player']; payload = {}
         elif path.endswith('/get_captain_club'):
             assert kind == 'captain'
             payload = data

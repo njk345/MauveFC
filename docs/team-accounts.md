@@ -65,6 +65,23 @@ Member self-editing and verified sign-in email changes remain future work; see
 the [next milestones](architecture.md#next-milestones). Relationship notes will
 remain captain-only when member personalization is introduced.
 
+## My profile
+
+Signed-in members with a linked player record can open **My profile** from
+Players or Team. They can edit their photo, bio, hometown, preferred positions,
+contact email and phone. Bio and hometown follow the captain's profile approval.
+Portraits are visible to signed-in teammates. Email and phone appear on the
+private profile only when the owner explicitly shares each field. If a captain
+or a new invitation changes a shared value, sharing resets for that field.
+Captains can still read contact details and relationship notes in the directory.
+Contact email changes never change the account's sign-in email.
+
+The browser crops uploaded images to a square JPEG and strips metadata during
+encoding. Photo and shared contact data are loaded individually through a
+member-authorized RPC. The owner's read and write RPCs resolve the player from
+the signed-in club membership. Saving checks the current profile version so a
+concurrent captain or member edit cannot silently overwrite changes.
+
 ## Matches and lineups
 
 The Team tab opens the **Matchday hub**, with the next scheduled fixture

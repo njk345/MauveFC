@@ -4,8 +4,40 @@ import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
 import {
   readMemberPlayerProfiles,
+  readPlayerProfileExtras,
   type ClubSnapshot,
 } from "@/lib/supabase/repository";
+import type { PlayerProfileExtras } from "@/lib/types";
+
+export function usePlayerProfileExtras(playerId: string, enabled: boolean) {
+  const { user } = useAuth();
+  const owner = enabled && user ? `${user.id}:${playerId}` : "";
+  const [response, setResponse] = useState<{ owner: string; details: PlayerProfileExtras }>();
+  useEffect(() => {
+    setResponse(undefined);
+    if (!owner) return;
+    let active = true;
+    let sequence = 0;
+    function load() {
+      const current = ++sequence;
+      void readPlayerProfileExtras(playerId).then(
+        (details) => {
+          if (active && current === sequence) setResponse({ owner, details });
+        },
+        () => {
+          if (active && current === sequence) setResponse(undefined);
+        },
+      );
+    }
+    load();
+    window.addEventListener("focus", load);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", load);
+    };
+  }, [owner, playerId]);
+  return owner && response?.owner === owner ? response.details : undefined;
+}
 
 export function usePlayerProfiles() {
   const auth = useAuth();

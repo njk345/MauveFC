@@ -9,7 +9,10 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
+  Mail,
   MapPin,
+  Pencil,
+  Phone,
   Search,
   SlidersHorizontal,
   X,
@@ -28,11 +31,12 @@ import { date, time } from "@/lib/format";
 import type { Match } from "@/lib/types";
 import { LeaguePageNote } from "./league-connection";
 import { useAuth } from "./auth/auth-provider";
+import { playerPhotoSrc } from "@/lib/player-photo";
 import { PlayerDirectory } from "./player-directory";
 import { PlayoffBadge, FinalsVictory } from "./playoff-celebration";
 import { isFinalsWin } from "@/features/matches/playoffs";
 import { ResultDecision } from "./result-decision";
-import { usePlayerProfiles } from "./use-player-profiles";
+import { usePlayerProfileExtras, usePlayerProfiles } from "./use-player-profiles";
 import { useSeasonTeamName } from "./use-season-team-name";
 import { seasonSelectorLabel } from "@/features/seasons/details";
 import { PlayerCareer } from "./player-career";
@@ -453,7 +457,14 @@ export function PlayersPage() {
     );
   return (
     <div className="section page-section">
-      <div className="players-page-title"><h1>Players</h1></div>
+      <div className="players-page-title">
+        <h1>Players</h1>
+        {profiles.teamView && auth.playerId && (
+          <Link className="button secondary small" href="/players/me/">
+            <Pencil size={15} /> My profile
+          </Link>
+        )}
+      </div>
       <div className="tabs player-directory-tabs" aria-label="Player views">
         <button
           type="button"
@@ -597,11 +608,13 @@ export function PlayersPage() {
   );
 }
 export function PlayerProfile({ id }: { id: string }) {
+  const auth = useAuth();
   const profiles = usePlayerProfiles();
   const [historySeason, setHistorySeason] = useState("");
   const { matches, players, roster } = profiles;
   const { seasons, live } = usePrototype();
   const player = players.find((p) => p.id === id);
+  const extras = usePlayerProfileExtras(id, profiles.teamView && Boolean(player));
   if (profiles.loading)
     return (
       <div className="section page-section" role="status">
@@ -661,8 +674,8 @@ export function PlayerProfile({ id }: { id: string }) {
         The squad <ChevronRight size={14} /> {p.name}
       </Link>
       <div className="player-profile">
-        <div className="profile-shirt jersey-tone-1">
-          <Jersey number={p.number} />
+        <div className={`profile-shirt jersey-tone-1${extras?.photo ? " has-player-portrait" : ""}`}>
+          {extras?.photo ? <img src={playerPhotoSrc(extras.photo)} alt="" /> : <Jersey number={p.number} />}
           <span>#{p.number} · MAUVE FC</span>
         </div>
         <div className="profile-bio">
@@ -670,6 +683,11 @@ export function PlayerProfile({ id }: { id: string }) {
             {positionGroupLabel(p)} · {live ? "MAUVE FC" : "SAMPLE PLAYER"}
           </span>
           <h1>{p.name}</h1>
+          {profiles.teamView && auth.playerId === id && (
+            <Link className="button secondary small profile-edit-link" href="/players/me/">
+              <Pencil size={14} /> Edit my profile
+            </Link>
+          )}
           {p.bio && <p>{p.bio}</p>}
           {p.hometown && (
             <span className="muted hometown">
@@ -685,6 +703,12 @@ export function PlayerProfile({ id }: { id: string }) {
                   <span key={position}>{position}</span>
                 ))}
               </div>
+            </div>
+          )}
+          {(extras?.email || extras?.phone) && (
+            <div className="profile-contact-links" aria-label="Shared contact details">
+              {extras.email && <a href={`mailto:${encodeURIComponent(extras.email).replace("%40", "@")}`}><Mail size={16} /> {extras.email}</a>}
+              {extras.phone && <a href={`tel:${extras.phone}`}><Phone size={16} /> {extras.phone}</a>}
             </div>
           )}
           <h2 className="career-totals-heading">Career totals</h2>

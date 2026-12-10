@@ -369,13 +369,12 @@ Work through these milestones in order, with a reviewable slice at each step:
    Preserve unknown values and public/member visibility. Captains can export
    scoped results and recorded player rows as CSV. Verify restore from a
    managed database backup in an isolated project before relying on it for recovery.
-3. **Player personalization.** Let members edit their own photo, bio, contact
-   email/phone, preferred positions and other approved fields. Captains retain
-   roster membership and public-profile approval. Relationship notes remain
-   captain-only and must use a separate, protected read/write contract. A change
-   to sign-in email requires Auth's verified email-change flow; editing a contact
-   email must not silently change account identity. Decide contact sharing
-   explicitly before making email/phone visible to other team members.
+3. **Player personalization — implemented.** Members can edit their photo,
+   bio, hometown, contact details and preferred positions in **My profile**.
+   Portraits are team-only. Email and phone each have a team-sharing switch,
+   off by default. Captains retain roster membership, public-profile approval
+   and relationship notes. Contact email is separate from Auth sign-in email.
+   See [profile editing and visibility](team-accounts.md#my-profile).
 4. **RSVP follow-through.** Add deadlines, opt-in reminders and a captain view of
    unanswered invitations/responses, preserving the distinction between RSVP
    intent and recorded attendance.
