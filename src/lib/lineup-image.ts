@@ -21,6 +21,7 @@ export async function createLineupImage(
   const firstNames = payload.firstNamesOnly ?? false;
   const hideNumbers = payload.hideNumbers ?? false;
   const nameTop = hideNumbers ? 36 : 110;
+  const pitchWidth = 1080;
   function wrap(value: string, size: number, width: number) {
     ctx!.font = `600 ${size}px Arial, sans-serif`;
     const lines: string[] = [];
@@ -46,17 +47,18 @@ export async function createLineupImage(
     return lines.length ? lines : [""];
   }
   const rows = formationRows(payload.formation).map((row) => {
+    const width = Math.min(280, pitchWidth / row.length - 24);
     const cells = row.map((slot) => {
       const player = players.find((p) => p.id === payload.starters[slot.index]);
       const nameLines = wrap(
         player ? sheetName(player, firstNames) : "Unassigned",
         24,
-        252,
+        width - 28,
       );
       const nameHeight = Math.max(54, nameLines.length * 30 + 18);
       const subs = positionSubstitutes(payload, slot.index, players).map(
         (sub) => {
-          const lines = wrap(sheetName(sub, firstNames), 20, 248);
+          const lines = wrap(sheetName(sub, firstNames), 20, width - 32);
           return { player: sub, lines, height: 34 + lines.length * 26 };
         },
       );
@@ -66,11 +68,11 @@ export async function createLineupImage(
         subs.reduce((sum, sub) => sum + sub.height + 8, 0);
       return { slot, player, nameLines, nameHeight, subs, height };
     });
-    return { cells, height: Math.max(...cells.map((cell) => cell.height)) };
+    return { cells, width, height: Math.max(...cells.map((cell) => cell.height)) };
   });
   const px = 60,
     py = 260,
-    pw = 1080;
+    pw = pitchWidth;
   const ph = Math.max(
     hideNumbers ? 780 : 1050,
     rows.reduce((sum, row) => sum + row.height, 0) +
@@ -177,9 +179,9 @@ export async function createLineupImage(
         );
       }
       box(
-        x - 140,
+        x - row.width / 2,
         top + nameTop,
-        280,
+        row.width,
         cell.nameHeight,
         hideNumbers ? "#e3edb8" : "#faf8f2",
       );
@@ -188,7 +190,7 @@ export async function createLineupImage(
       );
       let subTop = top + nameTop + cell.nameHeight + 8;
       for (const sub of cell.subs) {
-        box(x - 140, subTop, 280, sub.height, "#65516c", 9);
+        box(x - row.width / 2, subTop, row.width, sub.height, "#65516c", 9);
         text(
           hideNumbers ? "SUB" : `SUB · #${sub.player.number}`,
           x,
@@ -205,7 +207,8 @@ export async function createLineupImage(
     }
     top += row.height + rowGap;
   }
-  text(`FORMATION ${payload.formation}`, 60, py + ph + 50, 22, "#806481");
+  const count = payload.starters.length;
+  text(`${count}V${count} · FORMATION ${payload.formation}`, 60, py + ph + 50, 22, "#806481");
   text("SUBSTITUTES", 60, py + ph + 100, 20, "#806481");
   benchLines.forEach((line, i) =>
     text(line, 60, py + ph + 144 + i * 36, 24, "#38273f"),

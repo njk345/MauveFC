@@ -110,17 +110,22 @@ are private and create no team account; guest assignment itself records no RSVP
 or appearance. Members can use assigned guests in lineup suggestions and exports.
 Players → Club directory lists all known club players for signed-in members.
 
-Captains can save 2-3-1, 3-2-1 or 2-2-2 lineups, choose seven starters and list
-substitutes. Drafts are captain-only. Saving changes as a draft preserves the
-previous shared lineup; sharing replaces it atomically. Duplicate and ineligible
-players are rejected, and all seven starters are required before sharing. Revision
+New lineup sheets start at the season's playing format, or 7v7 when a format
+is unavailable. The captain can edit that default in **Captain → Season →
+Playing format**. Any member can choose **Players per side** when building a
+lineup, from 3v3 to 11v11. Reducing the size moves extra starters to the bench.
+Saved sheets keep their formation and size when the season format changes.
+
+Drafts are captain-only. Saving changes as a draft preserves the previous
+shared lineup; sharing replaces it atomically. Duplicate and ineligible
+players are rejected, and all starter slots must be filled before sharing. Revision
 checks reject stale edits. Each official publication is retained as a selectable version,
 with the latest official version shown by default. Unsharing removes all official
 versions for that match from the team area and keeps the captain draft.
 
 Separate **Official lineups** and **Team suggestions** selectors browse posted
 versions for the selected match. Any member can create a lineup from a selected
-version (or start empty), then post a complete seven-player suggestion. Suggestions
+version (or start empty), then post a complete suggestion. Suggestions
 never overwrite the captain's official lineup or draft. An author can remove their
 own suggestion; captains can remove any suggestion. Author labels use roster names,
 never account emails. Only captains can save and reopen an unposted draft. Member

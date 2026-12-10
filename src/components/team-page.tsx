@@ -485,6 +485,7 @@ function TeamWorkspace() {
                     <LineupBoard
                       key={match.id}
                       match={match}
+                      seasonFormat={season?.format}
                       lineup={data.lineups.find((l) => l.matchId === match.id)}
                       players={eligible}
                       posts={posts}

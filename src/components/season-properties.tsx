@@ -75,12 +75,15 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
         <label className="form-field">
           <span>Playing format</span>
           <input
+            aria-label="Playing format"
+            aria-describedby="season-format-hint"
             required
             maxLength={60}
             placeholder="7v7 coed"
             value={input.format}
             onChange={(e) => update({ format: e.target.value })}
           />
+          <small id="season-format-hint">Sets the default lineup size, such as 5v5 or 7v7.</small>
         </label>
         <label className="form-field">
           <span>Year</span>

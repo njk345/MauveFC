@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "./auth/auth-provider";
 import { LineupExport } from "./lineup-export";
-import { formations } from "@/lib/formations";
+import {
+  defaultFormation,
+  formations,
+  formationsForCount,
+  lineupPlayerCounts,
+  seasonPlayerCount,
+} from "@/lib/formations";
 import {
   changeFormation,
   formationRows,
@@ -28,9 +34,9 @@ import {
   type Player,
 } from "@/lib/types";
 
-const empty = (): LineupPayload => ({
-  formation: "2-3-1",
-  starters: Array(7).fill(null),
+const empty = (formation: Formation): LineupPayload => ({
+  formation,
+  starters: Array(formations[formation].length).fill(null),
   bench: [],
 });
 const postedAt = (value: string) =>
@@ -46,6 +52,7 @@ const optionLabel = (post: LineupPost, index: number) =>
 
 export function LineupBoard({
   match,
+  seasonFormat,
   lineup,
   posts,
   players,
@@ -53,6 +60,7 @@ export function LineupBoard({
   onDirty,
 }: {
   match: Match;
+  seasonFormat?: string;
   lineup?: MatchLineup;
   posts: LineupPost[];
   players: Player[];
@@ -69,6 +77,7 @@ export function LineupBoard({
     [notice, setNotice] = useState(""),
     [nameOverride, setNameOverride] = useState<boolean | null>(null),
     [numbersOverride, setNumbersOverride] = useState<boolean | null>(null);
+  const seasonCount = seasonPlayerCount(seasonFormat);
   const official = posts.filter((p) => p.kind === "official"),
     suggestions = posts.filter((p) => p.kind === "suggestion"),
     selected =
@@ -77,11 +86,12 @@ export function LineupBoard({
       view === "draft" && auth.captain && lineup?.hasDraft
         ? lineup.payload
         : null,
-    payload = composer || savedDraft || selected?.payload || empty(),
+    payload = composer || savedDraft || selected?.payload || empty(defaultFormation(seasonCount)),
+    count = formations[payload.formation].length,
     firstNames = nameOverride ?? payload.firstNamesOnly ?? false,
     hideNumbers = numbersOverride ?? payload.hideNumbers ?? false,
     editing = composer !== null,
-    complete = payload.starters.every(Boolean),
+    complete = payload.starters.length === count && payload.starters.every(Boolean),
     label = editing
       ? auth.captain
         ? "Captain draft"
@@ -132,8 +142,11 @@ export function LineupBoard({
     clearChanges();
   }
   function begin() {
+    const draft = count === seasonCount
+      ? payload
+      : changeFormation(payload, defaultFormation(seasonCount));
     setComposer(
-      structuredClone({ ...payload, firstNamesOnly: firstNames, hideNumbers }),
+      structuredClone({ ...draft, firstNamesOnly: firstNames, hideNumbers }),
     );
     setRevision(lineup?.revision || 0);
     clearChanges();
@@ -224,7 +237,7 @@ export function LineupBoard({
     <article className="lineup-panel">
       <div className="lineup-heading">
         <div>
-          <span className="eyebrow">SEVEN ON THE PITCH</span>
+          <span className="eyebrow">{count}v{count}</span>
           <h3>
             {editing
               ? "Set the shape."
@@ -317,20 +330,34 @@ export function LineupBoard({
       )}
       {editing && (
         <>
-          <label className="form-field">
-            <span>Formation</span>
-            <select
-              disabled={busy}
-              value={payload.formation}
-              onChange={(e) =>
-                change(changeFormation(payload, e.target.value as Formation))
-              }
-            >
-              {Object.keys(formations).map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </label>
+          <div className="lineup-format-controls">
+            <label className="form-field">
+              <span>Players per side</span>
+              <select
+                disabled={busy}
+                value={count}
+                onChange={(e) => change(changeFormation(payload, defaultFormation(Number(e.target.value))))}
+              >
+                {lineupPlayerCounts.map((size) => (
+                  <option key={size} value={size}>
+                    {size}v{size}{size === seasonCount ? " · Season default" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Formation</span>
+              <select
+                disabled={busy}
+                value={payload.formation}
+                onChange={(e) => change(changeFormation(payload, e.target.value as Formation))}
+              >
+                {formationsForCount(count).map((formation) => (
+                  <option key={formation}>{formation}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <details className="lineup-position-roles">
             <summary>Customize position roles</summary>
             <div className="lineup-position-fields">
@@ -424,7 +451,7 @@ export function LineupBoard({
         <div className="pitch-goal-area top" />
         <div className="pitch-goal-area bottom" />
         {formationRows(payload.formation).map((row, rowIndex) => (
-          <div className="formation-row" key={rowIndex}>
+          <div className="formation-row" key={rowIndex} data-slots={row.length}>
             {row.map((slot) => {
               const i = slot.index,
                 player = players.find((p) => p.id === payload.starters[i]);
@@ -674,7 +701,7 @@ export function LineupBoard({
       </div>
       {editing && !complete && (
         <p className="help-text">
-          Choose all seven starters before posting. You can export an incomplete
+          Choose all {count} starters before posting. You can export an incomplete
           formation.
         </p>
       )}

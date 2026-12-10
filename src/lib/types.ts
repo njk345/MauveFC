@@ -1,3 +1,6 @@
+import type { Formation } from "./formations";
+
+export type { Formation } from "./formations";
 export type Capture = "unrecorded" | "partial" | "complete";
 export const positionCodes = {
   Goalkeeper: "GK",
@@ -104,7 +107,6 @@ export type MatchRsvp = {
   updatedAt: string;
   needsConfirmation: boolean;
 };
-export type Formation = "2-3-1" | "3-2-1" | "2-2-2";
 export type LineupPayload = {
   formation: Formation;
   starters: (string | null)[];

@@ -17,7 +17,7 @@ export function slotPosition(
   index: number,
 ) {
   const slot = formations[payload.formation][index];
-  const name = payload.slotPositions?.[index] ?? positionNames.get(slot.label)!;
+  const name = payload.slotPositions?.[index] ?? positionNames.get(slot.code)!;
   return { name, code: positionCodes[name] };
 }
 
@@ -30,9 +30,9 @@ export function formationRows(formation: Formation) {
     ...slot,
     index,
   }));
-  return [...new Set(slots.map((slot) => slot.y))]
-    .sort((a, b) => a - b)
-    .map((y) => slots.filter((slot) => slot.y === y));
+  return [...new Set(slots.map((slot) => slot.row))]
+    .reverse()
+    .map((row) => slots.filter((slot) => slot.row === row));
 }
 export function positionSubstitutes(
   payload: LineupPayload,
@@ -71,9 +71,22 @@ export function changeFormation(
     );
     if (next !== -1) slotPositions[next] = position;
   }
+  let starters = payload.starters;
+  let bench = payload.bench;
+  if (before.length !== after.length) {
+    const starterBySlot = new Map(before.map((slot, index) => [slot.label, payload.starters[index]]));
+    starters = after.map((slot) => starterBySlot.get(slot.label) ?? null);
+    const unplaced = payload.starters.filter(
+      (id): id is string => !!id && !starters.includes(id),
+    );
+    starters = starters.map((id) => id ?? unplaced.shift() ?? null);
+    bench = [...bench, ...unplaced];
+  }
   return {
     ...payload,
     formation,
+    starters,
+    bench,
     benchPositions,
     ...(payload.slotPositions ? { slotPositions } : {}),
   };

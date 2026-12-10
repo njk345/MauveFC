@@ -31,6 +31,7 @@ test("position names match the lineup editor and the database, and overrides fol
   const [club, season, match, cap, member] = [1, 2, 3, 4, 5].map(uuid);
   const outsider = uuid(6);
   const ids = Array.from({ length: 9 }, (_, j) => uuid(j + 10));
+  const extraIds = [19, 20, 21].map(uuid);
   await db.exec(`
     insert into clubs(id,name) values ('${club}','Club');
     insert into auth.users(id) values ('${cap}'),('${member}'),('${outsider}');
@@ -38,7 +39,7 @@ test("position names match the lineup editor and the database, and overrides fol
     insert into seasons(id,club_id,name,competition,format) values ('${season}','${club}','Fall','League','7v7');
     insert into matches(id,club_id,season_id,opponent,opponent_code,venue,round) values ('${match}','${club}','${season}','Other FC','OFC','Field',1);
   `);
-  for (const [index, id] of ids.entries()) {
+  for (const [index, id] of [...ids, ...extraIds].entries()) {
     await db.query(
       "insert into players(id,club_id,name,number,position,initials,is_public) values ($1,$2,$3,$4,'Defender','PD',$5)",
       [id, club, `Player ${index}`, index, index === 0],
@@ -77,8 +78,8 @@ test("position names match the lineup editor and the database, and overrides fol
       (_, i) => slotPosition({ formation }, i).name,
     );
     const remote = await db.query<{ position: string }>(
-      "select private.lineup_slot_position($1,i) position from generate_series(0,6) i order by i",
-      [{ formation }],
+      "select private.lineup_slot_position($1,i) position from generate_series(0,$2::int-1) i order by i",
+      [{ formation }, local.length],
     );
     assert.deepEqual(
       remote.rows.map((row) => row.position),
@@ -255,5 +256,65 @@ test("position names match the lineup editor and the database, and overrides fol
   assert.deepEqual(await call("get_player_lineup_roles", [club, ids[4]]), []);
   await as("postgres");
   assert.equal((await assignments()).rows.length, 0);
+
+  const five: LineupPayload = {
+    formation: "2-2",
+    starters: ids.slice(0, 5),
+    bench: [ids[5]],
+    benchPositions: { [ids[5]]: 4 },
+    slotPositions: { 4: "Right wing" },
+  };
+  await as("authenticated", member);
+  const suggestion = await call("post_lineup_suggestion", [match, five]);
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, starters: ids.slice(0, 7) }]),
+    /needs 5 starter slots/,
+  );
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, starters: ids.slice(0, 4) }]),
+    /needs 5 starter slots/,
+  );
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, starters: [...ids.slice(0, 4), null] }]),
+    /Choose all 5 starters/,
+  );
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, bench: [ids[0], ids[5]] }]),
+    /cannot appear twice/,
+  );
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, benchPositions: { [ids[5]]: 5 } }]),
+    /valid position/,
+  );
+  await assert.rejects(
+    call("post_lineup_suggestion", [match, { ...five, slotPositions: { 5: "Striker" } }]),
+    /valid outfield position/,
+  );
+  await assert.rejects(
+    call("save_match_lineup", [match, 4, five, false]),
+    /Captain access required/,
+  );
+  await as("postgres");
+  const post = await db.query<{ payload: LineupPayload }>(
+    "select payload from private.lineup_posts where id=$1", [suggestion],
+  );
+  assert.deepEqual(post.rows[0].payload.slotPositions, five.slotPositions);
+  assert.deepEqual(post.rows[0].payload.starters, five.starters);
+
+  await as("authenticated", cap);
+  const eleven: LineupPayload = {
+    formation: "3-5-2",
+    starters: [...ids, ...extraIds.slice(0, 2)],
+    bench: [extraIds[2]],
+    benchPositions: { [extraIds[2]]: 10 },
+    slotPositions: { 10: "Right wing" },
+  };
+  await call("save_match_lineup", [match, 4, eleven, true]);
+  assert.deepEqual(await call("get_player_lineup_roles", [club, extraIds[1]]), [
+    { matchId: match, position: "Right wing", assignment: "starter" },
+  ]);
+  assert.deepEqual(await call("get_player_lineup_roles", [club, extraIds[2]]), [
+    { matchId: match, position: "Right wing", assignment: "substitute" },
+  ]);
   await db.close();
 });
