@@ -79,8 +79,8 @@ with sync_playwright() as p:
     normal.value.save_as('artifacts/team-sheet-export.png')
     numbered_text=page.evaluate('window.sheetText')
     assert '#8 Jordan' in numbered_text
-    assert "IT'S COMING HOME" in numbered_text and 'vs Future FC' in numbered_text
-    assert 'SUBSTITUTES' in numbered_text and "TEAM LINEUP · IT'S COMING HOME" in numbered_text
+    assert "It's Coming Home" in numbered_text and 'vs Future FC' in numbered_text
+    assert 'SUBSTITUTES' in numbered_text and "TEAM LINEUP · It's Coming Home" in numbered_text
     assert not any('MAUVE FC' in line for line in numbered_text)
     assert any('Casey' in text for text in numbered_text)
     assert not any(t=='SUB' or t.startswith('SUB ·') for t in numbered_text)

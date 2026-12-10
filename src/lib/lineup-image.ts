@@ -130,8 +130,7 @@ export async function createLineupImage(
   };
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const heading = teamName.toUpperCase();
-  fitText(heading, 75, 40, "#38273f");
+  fitText(teamName, 75, 40, "#38273f");
   text(label.toUpperCase(), 60, 118, 19, "#806481");
   fitText(`vs ${match.opponent}`, 180, 36, "#38273f");
   text(
@@ -220,7 +219,7 @@ export async function createLineupImage(
   benchLines.forEach((line, i) =>
     text(line, 60, py + ph + 144 + i * 36, 24, "#38273f"),
   );
-  fitText(`TEAM LINEUP · ${heading}`, canvas.height - 40, 17, "#806481");
+  fitText(`TEAM LINEUP · ${teamName}`, canvas.height - 40, 17, "#806481");
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>
