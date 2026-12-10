@@ -139,6 +139,12 @@ rows and the PNG export grow to fit their names. Changing formations preserves
 assignments for matching roles and returns removed roles to the general bench.
 Promoting or removing a substitute clears their old assignment.
 
+While editing, drag a role handle on the pitch or focus it and use the arrow
+keys to move the starter and their position substitutes. Moves carry through
+to drafts, official lineups, suggestions and PNGs. **Reset positions** or a
+different formation restores the preset layout. Moving a box keeps its
+assigned position role for player stats.
+
 **First names only on team sheet** shortens starter and substitute names in the
 pitch, bench list and PNG. Shirt numbers remain visible to distinguish teammates
 with the same first name. In the editor, this preference is saved with the draft
@@ -153,10 +159,8 @@ saved-versus-local-view behavior as the first-name setting. Existing sheets keep
 showing numbers until the option is selected; roster numbers are unchanged.
 
 **Save image** prepares the current PNG in the signed-in browser as lineup changes
-settle, so the click can open native save controls immediately. The PNG contains
-the pitch, starters and position substitutes. It uses the device's portrait
-proportions on phones and tablets and can grow to fit crowded lineups. General
-substitutes stay in the list on the Team page. On supporting
+settle, so the click can open native save controls immediately. The PNG includes
+match details, the formation and the substitute list. On supporting
 phones it opens a file-only image share sheet; on iPhone/iPad choose **Save Image**
 to add it to Photos. Android destinations depend on installed photo apps. No
 Downloads-folder step is required for this mobile flow.

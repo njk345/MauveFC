@@ -29,7 +29,7 @@ def check_geometry(page,width):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
     context,page,_=g['new_context'](browser,'captain',1440)
-    page.add_init_script('window.sheetText=[];const original=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...rest){this.sheetText=this.sheetText||[];this.sheetText.push(String(text));return original.call(this,text,...rest)};const toBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...args){window.sheetText=[...(this.getContext("2d").sheetText||[])];return toBlob.apply(this,args)}')
+    page.add_init_script('window.sheetText=[];const original=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...rest){this.sheetText=this.sheetText||[];this.sheetText.push([String(text),...rest.slice(0,2)]);return original.call(this,text,...rest)};const toBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...args){window.sheetPoints=this.getContext("2d").sheetText||[];window.sheetText=window.sheetPoints.map(([text])=>text);return toBlob.apply(this,args)}')
     page.goto(BASE+'/team/',wait_until='networkidle')
     expect(page.locator('[data-slot="ST"] .formation-position-subs li')).to_have_count(2)
     expect(page.locator('[data-slot="ST"] .formation-position-subs li').first).to_have_text('#8 Jordan Bennett')
@@ -73,13 +73,16 @@ with sync_playwright() as p:
         ctx.drawImage(image, 0, 0);
         return [0, canvas.height - 1].every(y =>
             [0, canvas.width - 1].every(x =>
-                ctx.getImageData(x, y, 1, 1).data.join() === '68,52,79,255'));
+                ctx.getImageData(x, y, 1, 1).data.join() === '250,248,242,255'));
     }''')
     with page.expect_download() as normal:page.get_by_role('link',name='Download PNG',exact=True).click()
     normal.value.save_as('artifacts/team-sheet-export.png')
     numbered_text=page.evaluate('window.sheetText')
     assert '#8 Jordan' in numbered_text
-    assert not any(any(s in t for s in ['SUB','Mauve FC','MAUVE FC','FORMATION','Future FC','Casey']) for t in numbered_text)
+    assert 'MAUVE FC' in numbered_text and 'vs Future FC' in numbered_text
+    assert 'SUBSTITUTES' in numbered_text and 'TEAM LINEUP · MAUVE FC' in numbered_text
+    assert any('Casey' in text for text in numbered_text)
+    assert not any(t=='SUB' or t.startswith('SUB ·') for t in numbered_text)
     page.get_by_role('button',name='Close image export',exact=True).click()
     page.get_by_role('checkbox',name='Hide jersey numbers').check()
     page.get_by_role('button',name='Preview image',exact=True).click()
@@ -88,7 +91,7 @@ with sync_playwright() as p:
     no_numbers.value.save_as('artifacts/team-sheet-no-numbers-export.png')
     small=struct.unpack('>II',Path('artifacts/team-sheet-no-numbers-export.png').read_bytes()[16:24])
     normal_size=struct.unpack('>II',Path('artifacts/team-sheet-export.png').read_bytes()[16:24])
-    assert small[0]==1200 and 1500<=small[1]<=normal_size[1]
+    assert small[0]==1200 and 1450<=small[1]<normal_size[1] and normal_size[1]>=1720
     text=page.evaluate('window.sheetText')
     assert not any('#' in t or t in [str(i) for i in range(1,16)] for t in text)
     page.get_by_role('button',name='Close image export',exact=True).click()
@@ -113,22 +116,38 @@ with sync_playwright() as p:
     page.get_by_role('checkbox',name='#8 Jordan',exact=True).check()
     page.get_by_role('combobox',name='Substitute position for '+names[7],exact=True).select_option('0')
     page.get_by_role('checkbox',name='Hide jersey numbers').check()
+    # A drag moves the striker box without changing its position role or player.
+    handle = page.get_by_role('button',name='Move ST',exact=True)
+    handle.scroll_into_view_if_needed()
+    x_before=handle.bounding_box()['x']
+    handle.press('ArrowRight')
+    assert handle.bounding_box()['x']>x_before+6
+    box=handle.bounding_box()
+    page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2)
+    page.mouse.down()
+    page.mouse.move(box['x']+box['width']/2+24,box['y']+box['height']/2+12,steps=6)
+    page.mouse.up()
+    assert handle.bounding_box()['x']>x_before+28
     page.get_by_role('button',name='Save lineup draft',exact=True).click()
     expect(page.get_by_text('PRIVATE DRAFT',exact=True)).to_be_visible()
     assert g['draft']['firstNamesOnly'] is True and len(g['draft']['benchPositions'])==8
     assert g['draft']['hideNumbers'] is True
+    assert g['draft']['pitchOffsets']['6']['x'] > 8
+    assert g['draft']['starters'][6] == ids[6]
     page.get_by_role('button',name='Publish official lineup',exact=True).click()
     expect(page.get_by_text('OFFICIAL',exact=True)).to_be_visible()
     assert g['published']['firstNamesOnly'] is True and len(g['published']['benchPositions'])==8
     assert g['published']['hideNumbers'] is True
+    assert g['published']['pitchOffsets']['6']['y'] > 0
     page.get_by_role('button',name='Preview image',exact=True).click()
     expect(page.get_by_role('dialog')).to_be_visible()
     with page.expect_download() as download:page.get_by_role('link',name='Download PNG',exact=True).click()
     download.value.save_as('artifacts/position-subs-export.png')
-    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>=1500,(width,height)
+    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>=1450,(width,height)
     drawn=page.evaluate('window.sheetText');assert 'María-José' in drawn
     assert not any('Montgomery-Richardson' in text or 'de la Cruz' in text for text in drawn)
-    assert drawn.count('Jordan')==1 and drawn.count('Casey')==1
+    assert any('Jordan (GK)' in text for text in drawn) and any('Casey (GK)' in text for text in drawn)
+    assert any(text=='Taylor' and x>690 for text,x,_ in page.evaluate('window.sheetPoints'))
     assert not any('#' in text for text in drawn)
     page.get_by_role('button',name='Close image export',exact=True).click()
     context.close()
@@ -149,35 +168,31 @@ with sync_playwright() as p:
     assert g['posts'][0]['payload']['firstNamesOnly'] is True
     assert g['posts'][0]['payload']['hideNumbers'] is True
     assert len(g['posts'][0]['payload']['benchPositions'])==8
+    assert g['posts'][0]['payload']['pitchOffsets'] == g['published']['pitchOffsets']
     assert not g['errors'],g['errors']
     context.close()
 
-    for device, screen, expected_height in [
-        ('iPhone 15', {'width':393,'height':852}, 2602),
-        ('iPhone 15 landscape', {'width':852,'height':393}, 2602),
-        ('Pixel 7', {'width':412,'height':915}, 2665),
-        ('iPad (gen 7)', {'width':810,'height':1080}, 1600),
-    ]:
-        options = {key: value for key, value in p.devices[device].items() if key != 'default_browser_type'}
-        context,page,_=g['new_context'](browser,'player',screen=screen,**options)
-        page.goto(BASE+'/team/',wait_until='networkidle')
-        page.get_by_role('button',name='Preview image',exact=True).click()
-        image=page.locator('.lineup-export-image')
-        dimensions=image.evaluate('''async image => {
-            await image.decode();
-            const box = image.getBoundingClientRect();
-            return [image.naturalWidth, image.naturalHeight, box.width, box.height, innerWidth, innerHeight];
-        }''')
-        assert dimensions[:2]==[1200,expected_height],(device,dimensions)
-        _,_,width,height,viewport_width,viewport_height=dimensions
-        assert width<=viewport_width and height<=viewport_height*.72+1,(device,dimensions)
-        assert abs(width/height-1200/expected_height)<.005,(device,dimensions)
-        if device=='iPhone 15':
-            with page.expect_download() as download:
-                page.get_by_role('link',name='Download PNG',exact=True).click()
-            download.value.save_as('artifacts/team-sheet-iphone.png')
-            assert struct.unpack('>II',Path('artifacts/team-sheet-iphone.png').read_bytes()[16:24])==(1200,expected_height)
-        context.close()
+    options = {key:value for key,value in p.devices['iPhone 15'].items() if key!='default_browser_type'}
+    context,page,_=g['new_context'](browser,'player',screen={'width':393,'height':852},**options)
+    page.goto(BASE+'/team/',wait_until='networkidle')
+    page.get_by_role('button',name='Create a lineup from this',exact=True).click()
+    page.get_by_role('button',name='Reset positions',exact=True).click()
+    expect(page.get_by_role('button',name='Reset positions',exact=True)).to_have_count(0)
+    handle=page.get_by_role('button',name='Move ST',exact=True)
+    handle.scroll_into_view_if_needed()
+    box=handle.bounding_box()
+    x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    touch=context.new_cdp_session(page)
+    touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+    for delta in (10,20,30):
+        touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-delta,'y':y+10}]})
+    touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    expect(page.get_by_role('button',name='Reset positions',exact=True)).to_be_visible()
+    assert handle.bounding_box()['x']<box['x']-25
+    page.get_by_role('button',name='Post suggestion',exact=True).click()
+    expect(page.get_by_text('SUGGESTION',exact=True)).to_be_visible()
+    assert g['posts'][0]['payload']['pitchOffsets']['6']['x']<0
+    context.close()
     browser.close()
 print('PASS positional/general subs, all formation layouts at 320/390/1440, first names, stale assignment cleanup, draft/official/suggestion persistence and number-free/numbered PNG export',flush=True)
-print('PASS screen-proportioned PNGs and uncropped previews on iPhone, rotated iPhone, Android and iPad',flush=True)
+print('PASS restored image framing, desktop and touch movement, reset and published/exported offsets',flush=True)

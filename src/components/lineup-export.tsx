@@ -45,8 +45,7 @@ function cancelled(error: unknown) {
 
 export function LineupExport({ match, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
-  const [heightRatio, setHeightRatio] = useState<number | null>(null);
-  const input = JSON.stringify({ round: match.round, payload, players, heightRatio });
+  const input = JSON.stringify({ match, payload, players, label });
   const [prepared, setPrepared] = useState<{
       input: string;
       file: File;
@@ -60,20 +59,6 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
   const file = prepared?.input === input ? prepared.file : null;
   const dialog = useRef<HTMLDialogElement>(null),
     returnFocus = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    function measureScreen() {
-      const { width, height } = window.screen;
-      // The saved image stays in portrait even if a phone is rotated.
-      const ratio =
-        platform === "desktop"
-          ? height / Math.max(1, width)
-          : Math.max(width, height) / Math.max(1, Math.min(width, height));
-      setHeightRatio(Math.max(5 / 4, ratio));
-    }
-    measureScreen();
-    window.addEventListener("resize", measureScreen);
-    return () => window.removeEventListener("resize", measureScreen);
-  }, [platform]);
   // Prepare after changes settle. Native share/save dialogs must be called from
   // the click itself, without awaiting canvas generation and losing activation.
   useEffect(() => {
@@ -83,24 +68,19 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
     setStatus("");
     const timer = window.setTimeout(async () => {
       try {
-        const snapshot = JSON.parse(input) as {
-          round: number;
-          payload: LineupPayload;
-          players: Player[];
-          heightRatio: number | null;
-        };
-        if (snapshot.heightRatio === null) return;
+        const snapshot = JSON.parse(input) as ImageInput;
         const blob = await createLineupImage(
+          snapshot.match,
           snapshot.payload,
           snapshot.players,
-          snapshot.heightRatio,
+          snapshot.label,
         );
         if (active)
           setPrepared({
             input,
             file: new File(
               [blob],
-              `mauve-fc-md${snapshot.round}-${snapshot.payload.formation}.png`,
+              `mauve-fc-md${snapshot.match.round}-${snapshot.payload.formation}.png`,
               { type: "image/png" },
             ),
           });

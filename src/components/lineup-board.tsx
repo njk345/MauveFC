@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "./auth/auth-provider";
 import { LineupExport } from "./lineup-export";
+import { LineupPitch } from "./lineup-pitch";
 import {
   defaultFormation,
   formations,
@@ -11,8 +12,6 @@ import {
 } from "@/lib/formations";
 import {
   changeFormation,
-  formationRows,
-  positionSubstitutes,
   slotPosition,
   sheetName,
   withoutBenchPosition,
@@ -441,93 +440,14 @@ export function LineupBoard({
           </small>
         </span>
       </label>
-      <div
-        className={`formation-pitch formation-team-sheet${hideNumbers ? " formation-no-numbers" : ""}`}
-        aria-label={`${payload.formation} formation`}
-      >
-        <div className="pitch-boundary" />
-        <div className="pitch-halfway" />
-        <div className="pitch-circle" />
-        <div className="pitch-goal-area top" />
-        <div className="pitch-goal-area bottom" />
-        {formationRows(payload.formation).map((row, rowIndex) => (
-          <div className="formation-row" key={rowIndex} data-slots={row.length}>
-            {row.map((slot) => {
-              const i = slot.index,
-                player = players.find((p) => p.id === payload.starters[i]);
-              const subs = positionSubstitutes(payload, i, players);
-              const role = slotPosition(payload, i);
-              return (
-                <div className="formation-slot" key={i} data-slot={slot.label}>
-                  <span className="formation-position" title={role.name}>
-                    {role.code}
-                  </span>
-                  {!hideNumbers && (
-                    <span className="formation-player-number">
-                      {player?.number ?? "—"}
-                    </span>
-                  )}
-                  {editing ? (
-                    <select
-                      aria-label={`Starter ${slot.label}`}
-                      disabled={busy}
-                      value={payload.starters[i] || ""}
-                      onChange={(e) => {
-                        const starters = [...payload.starters];
-                        starters[i] = e.target.value || null;
-                        change({
-                          ...payload,
-                          starters,
-                          bench: payload.bench.filter(
-                            (id) => id !== e.target.value,
-                          ),
-                          benchPositions: withoutBenchPosition(
-                            payload,
-                            e.target.value,
-                          ),
-                        });
-                      }}
-                    >
-                      <option value="">Choose player</option>
-                      {players
-                        .filter(
-                          (p) =>
-                            p.id === payload.starters[i] ||
-                            !payload.starters.includes(p.id),
-                        )
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {hideNumbers ? "" : `#${p.number} `}
-                            {sheetName(p, firstNames)}
-                          </option>
-                        ))}
-                    </select>
-                  ) : (
-                    <strong className="formation-starter-name">
-                      {player ? sheetName(player, firstNames) : "Unassigned"}
-                    </strong>
-                  )}
-                  {subs.length > 0 && (
-                    <ul
-                      className="formation-position-subs"
-                      aria-label={`Substitutes for ${slot.label}`}
-                    >
-                      {subs.map((sub) => (
-                        <li key={sub.id}>
-                          {!hideNumbers && (
-                            <span className="position-sub-number">#{sub.number} </span>
-                          )}
-                          {sheetName(sub, firstNames)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      <LineupPitch
+        payload={payload}
+        players={players}
+        firstNames={firstNames}
+        hideNumbers={hideNumbers}
+        busy={busy}
+        onChange={editing ? change : undefined}
+      />
       <div className="lineup-bench">
         <h4>Substitutes</h4>
         {editing ? (

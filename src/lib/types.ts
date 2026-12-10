@@ -107,12 +107,14 @@ export type MatchRsvp = {
   updatedAt: string;
   needsConfirmation: boolean;
 };
+export type LineupOffset = { x: number; y: number };
 export type LineupPayload = {
   formation: Formation;
   starters: (string | null)[];
   bench: string[];
   benchPositions?: Record<string, number>;
   slotPositions?: Partial<Record<number, PreferredPosition>>;
+  pitchOffsets?: Partial<Record<number, LineupOffset>>;
   firstNamesOnly?: boolean;
   hideNumbers?: boolean;
 };

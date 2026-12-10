@@ -263,6 +263,7 @@ test("position names match the lineup editor and the database, and overrides fol
     bench: [ids[5]],
     benchPositions: { [ids[5]]: 4 },
     slotPositions: { 4: "Right wing" },
+    pitchOffsets: { 0: { x: 0, y: -9.5 }, 4: { x: -3, y: 12 } },
   };
   await as("authenticated", member);
   const suggestion = await call("post_lineup_suggestion", [match, five]);
@@ -294,11 +295,21 @@ test("position names match the lineup editor and the database, and overrides fol
     call("save_match_lineup", [match, 4, five, false]),
     /Captain access required/,
   );
+  for (const invalid of [
+    null, [1, 2], { 5: { x: 0, y: 0 } }, { 1: { x: 101, y: 0 } },
+    { 1: { x: "1", y: 0 } }, { 1: { x: 0 } }, { 1: { x: 0, y: 0, extra: 1 } },
+  ]) {
+    await assert.rejects(
+      call("post_lineup_suggestion", [match, { ...five, pitchOffsets: invalid }]),
+      /Invalid pitch offset/,
+    );
+  }
   await as("postgres");
   const post = await db.query<{ payload: LineupPayload }>(
     "select payload from private.lineup_posts where id=$1", [suggestion],
   );
   assert.deepEqual(post.rows[0].payload.slotPositions, five.slotPositions);
+  assert.deepEqual(post.rows[0].payload.pitchOffsets, five.pitchOffsets);
   assert.deepEqual(post.rows[0].payload.starters, five.starters);
 
   await as("authenticated", cap);
@@ -308,13 +319,26 @@ test("position names match the lineup editor and the database, and overrides fol
     bench: [extraIds[2]],
     benchPositions: { [extraIds[2]]: 10 },
     slotPositions: { 10: "Right wing" },
+    pitchOffsets: { 10: { x: 7, y: 8 } },
   };
-  await call("save_match_lineup", [match, 4, eleven, true]);
+  await call("save_match_lineup", [match, 4, eleven, false]);
+  await as("postgres");
+  const draft = await db.query<{ draft_payload: LineupPayload }>(
+    "select draft_payload from private.match_lineups where match_id=$1", [match],
+  );
+  assert.deepEqual(draft.rows[0].draft_payload.pitchOffsets, eleven.pitchOffsets);
+  await as("authenticated", cap);
+  await call("save_match_lineup", [match, 5, eleven, true]);
   assert.deepEqual(await call("get_player_lineup_roles", [club, extraIds[1]]), [
     { matchId: match, position: "Right wing", assignment: "starter" },
   ]);
   assert.deepEqual(await call("get_player_lineup_roles", [club, extraIds[2]]), [
     { matchId: match, position: "Right wing", assignment: "substitute" },
   ]);
+  await as("postgres");
+  const official = await db.query<{ payload: LineupPayload }>(
+    "select payload from private.lineup_posts where match_id=$1 and kind='official' order by created_at desc limit 1", [match],
+  );
+  assert.deepEqual(official.rows[0].payload.pitchOffsets, eleven.pitchOffsets);
   await db.close();
 });

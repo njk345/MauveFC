@@ -5456,7 +5456,7 @@ footer {
 .lineup-export-heading h3 {font-size:1.75rem;margin:0;}
 .lineup-export-dialog .help-text {margin:1rem 0;}
 .lineup-export-dialog .button-row {flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem;}
-.lineup-export-image {display:block;width:auto;height:auto;max-width:100%;max-height:72dvh;margin-inline:auto;border-radius:8px;-webkit-touch-callout:default;user-select:auto;}
+.lineup-export-image {display:block;width:100%;height:auto;border-radius:8px;-webkit-touch-callout:default;user-select:auto;}
 @media(max-width:600px){.lineup-export-dialog {padding:1rem;}.lineup-actions>.button {max-width:100%;}.lineup-heading {align-items:flex-start;}.lineup-heading h3 {font-size:1.8rem;}}
 @supports(appearance:base-select){
   .lineup-selectors select {position:relative;}
@@ -5500,6 +5500,14 @@ footer {
 .formation-team-sheet .formation-slot {position:relative;transform:none;inset:auto;flex:1;width:auto;max-width:29%;gap:.45rem;}
 .formation-row:is([data-slots="4"], [data-slots="5"]) .formation-player-number {max-width:100%;}
 .formation-team-sheet .formation-position {font-size:.75rem;}
+.formation-move-handle {display:inline-flex;align-items:center;justify-content:center;gap:.2rem;min-height:28px;min-width:28px;max-width:100%;padding:0 .3rem;border:1px solid #aa93ac80;border-radius:6px;background:#65516c;color:#fff8ff;cursor:grab;touch-action:none;user-select:none;}
+.formation-move-handle:focus-visible {outline:2px solid #dfeea2;outline-offset:2px;}
+.formation-move-handle:disabled {cursor:default;}
+.formation-slot.is-moving .formation-move-handle {cursor:grabbing;}
+.formation-slot.is-blocked .formation-move-handle {outline:2px solid #f4b4a7;}
+.formation-row:has(.is-moving) {z-index:2;}
+.formation-layout-controls {display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin:.5rem 0;}
+.formation-layout-controls .help-text {margin:0;}
 .formation-team-sheet .formation-starter-name {display:block;width:100%;padding:.45rem .4rem;background:#fffefa;color:var(--plum);border:1px solid #d6c9d6;border-radius:8px;font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;}
 .team-page .formation-team-sheet .formation-slot select {font-size:.8rem;}
 .formation-position-subs {display:grid;gap:.4rem;list-style:none;width:100%;padding:0;margin:.15rem 0 0;}

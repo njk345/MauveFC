@@ -88,6 +88,7 @@ export function changeFormation(
     starters,
     bench,
     benchPositions,
+    ...(formation !== payload.formation && payload.pitchOffsets ? { pitchOffsets: undefined } : {}),
     ...(payload.slotPositions ? { slotPositions } : {}),
   };
 }
