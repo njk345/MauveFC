@@ -10,6 +10,7 @@ import type { LineupPayload, Player } from "./types";
 export async function createLineupImage(
   payload: LineupPayload,
   players: Player[],
+  heightRatio: number,
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
@@ -17,7 +18,12 @@ export async function createLineupImage(
   if (!ctx) throw new Error("Image export is unavailable in this browser.");
   const firstNames = payload.firstNamesOnly ?? false;
   const hideNumbers = payload.hideNumbers ?? false;
-  const nameTop = hideNumbers ? 36 : 110;
+  const narrowScreen = heightRatio >= 1.6;
+  const starterFont = narrowScreen ? 38 : 24;
+  const subFont = narrowScreen ? 32 : 20;
+  const starterLineHeight = starterFont + 6;
+  const subLineHeight = subFont + 6;
+  const nameTop = hideNumbers ? (narrowScreen ? 42 : 36) : 110;
   const inset = 24;
   const fieldWidth = canvas.width - inset * 2;
   function wrap(value: string, size: number, width: number) {
@@ -45,20 +51,20 @@ export async function createLineupImage(
     return lines.length ? lines : [""];
   }
   const rows = formationRows(payload.formation).map((row) => {
-    const width = Math.min(280, fieldWidth / row.length - 24);
+    const width = Math.min(narrowScreen ? 400 : 280, fieldWidth / row.length - 24);
     const cells = row.map((slot) => {
       const player = players.find((p) => p.id === payload.starters[slot.index]);
       const nameLines = wrap(
         player ? sheetName(player, firstNames) : "Unassigned",
-        24,
+        starterFont,
         width - 28,
       );
-      const nameHeight = Math.max(54, nameLines.length * 30 + 18);
+      const nameHeight = Math.max(54, nameLines.length * starterLineHeight + 18);
       const subs = positionSubstitutes(payload, slot.index, players).map(
         (sub) => {
           const name = sheetName(sub, firstNames);
-          const lines = wrap(hideNumbers ? name : `#${sub.number} ${name}`, 20, width - 28);
-          return { lines, height: 16 + lines.length * 26 };
+          const lines = wrap(hideNumbers ? name : `#${sub.number} ${name}`, subFont, width - 28);
+          return { lines, height: 16 + lines.length * subLineHeight };
         },
       );
       const height =
@@ -71,7 +77,7 @@ export async function createLineupImage(
   });
   const rowsHeight = rows.reduce((sum, row) => sum + row.height, 0);
   const pitchHeight = Math.max(
-    hideNumbers ? 780 : 1050,
+    Math.round(canvas.width * heightRatio),
     rowsHeight + 72 + (rows.length - 1) * 40,
   );
   canvas.height = pitchHeight;
@@ -117,8 +123,9 @@ export async function createLineupImage(
   ctx.arc(centerX, pitchHeight / 2, 115, 0, Math.PI * 2);
   ctx.stroke();
   const goalAreaLeft = centerX - goalAreaWidth / 2;
-  ctx.strokeRect(goalAreaLeft, inset, goalAreaWidth, 120);
-  ctx.strokeRect(goalAreaLeft, pitchHeight - inset - 120, goalAreaWidth, 120);
+  const goalAreaHeight = Math.min(250, pitchHeight * 0.115);
+  ctx.strokeRect(goalAreaLeft, inset, goalAreaWidth, goalAreaHeight);
+  ctx.strokeRect(goalAreaLeft, pitchHeight - inset - goalAreaHeight, goalAreaWidth, goalAreaHeight);
   const rowGap = (pitchHeight - 72 - rowsHeight) / (rows.length - 1);
   let top = 36;
   for (const row of rows) {
@@ -127,8 +134,8 @@ export async function createLineupImage(
       text(
         slotPosition(payload, cell.slot.index).code,
         x,
-        top + 20,
-        20,
+        top + (narrowScreen ? 28 : 20),
+        narrowScreen ? 28 : 20,
         "#ded5e1",
         "center",
       );
@@ -138,7 +145,7 @@ export async function createLineupImage(
           String(cell.player?.number ?? "—"),
           x,
           top + 76,
-          31,
+          narrowScreen ? 38 : 31,
           "#38273f",
           "center",
         );
@@ -151,13 +158,19 @@ export async function createLineupImage(
         hideNumbers ? "#e3edb8" : "#faf8f2",
       );
       cell.nameLines.forEach((line, i) =>
-        text(line, x, top + nameTop + 34 + i * 30, 24, "#38273f", "center"),
+        text(
+          line, x, top + nameTop + starterFont + 10 + i * starterLineHeight,
+          starterFont, "#38273f", "center",
+        ),
       );
       let subTop = top + nameTop + cell.nameHeight + 8;
       for (const sub of cell.subs) {
         box(x - row.width / 2, subTop, row.width, sub.height, "#65516c", 9);
         sub.lines.forEach((line, i) =>
-          text(line, x, subTop + 28 + i * 26, 20, "#fff8ff", "center"),
+          text(
+            line, x, subTop + subFont + 8 + i * subLineHeight,
+            subFont, "#fff8ff", "center",
+          ),
         );
         subTop += sub.height + 8;
       }

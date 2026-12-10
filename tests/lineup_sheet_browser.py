@@ -88,7 +88,7 @@ with sync_playwright() as p:
     no_numbers.value.save_as('artifacts/team-sheet-no-numbers-export.png')
     small=struct.unpack('>II',Path('artifacts/team-sheet-no-numbers-export.png').read_bytes()[16:24])
     normal_size=struct.unpack('>II',Path('artifacts/team-sheet-export.png').read_bytes()[16:24])
-    assert small[0]==1200 and small[1]<normal_size[1]
+    assert small[0]==1200 and 1500<=small[1]<=normal_size[1]
     text=page.evaluate('window.sheetText')
     assert not any('#' in t or t in [str(i) for i in range(1,16)] for t in text)
     page.get_by_role('button',name='Close image export',exact=True).click()
@@ -125,7 +125,7 @@ with sync_playwright() as p:
     expect(page.get_by_role('dialog')).to_be_visible()
     with page.expect_download() as download:page.get_by_role('link',name='Download PNG',exact=True).click()
     download.value.save_as('artifacts/position-subs-export.png')
-    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>780,(width,height)
+    data=Path('artifacts/position-subs-export.png').read_bytes();width,height=struct.unpack('>II',data[16:24]);assert width==1200 and height>=1500,(width,height)
     drawn=page.evaluate('window.sheetText');assert 'María-José' in drawn
     assert not any('Montgomery-Richardson' in text or 'de la Cruz' in text for text in drawn)
     assert drawn.count('Jordan')==1 and drawn.count('Casey')==1
@@ -150,5 +150,34 @@ with sync_playwright() as p:
     assert g['posts'][0]['payload']['hideNumbers'] is True
     assert len(g['posts'][0]['payload']['benchPositions'])==8
     assert not g['errors'],g['errors']
-    context.close();browser.close()
+    context.close()
+
+    for device, screen, expected_height in [
+        ('iPhone 15', {'width':393,'height':852}, 2602),
+        ('iPhone 15 landscape', {'width':852,'height':393}, 2602),
+        ('Pixel 7', {'width':412,'height':915}, 2665),
+        ('iPad (gen 7)', {'width':810,'height':1080}, 1600),
+    ]:
+        options = {key: value for key, value in p.devices[device].items() if key != 'default_browser_type'}
+        context,page,_=g['new_context'](browser,'player',screen=screen,**options)
+        page.goto(BASE+'/team/',wait_until='networkidle')
+        page.get_by_role('button',name='Preview image',exact=True).click()
+        image=page.locator('.lineup-export-image')
+        dimensions=image.evaluate('''async image => {
+            await image.decode();
+            const box = image.getBoundingClientRect();
+            return [image.naturalWidth, image.naturalHeight, box.width, box.height, innerWidth, innerHeight];
+        }''')
+        assert dimensions[:2]==[1200,expected_height],(device,dimensions)
+        _,_,width,height,viewport_width,viewport_height=dimensions
+        assert width<=viewport_width and height<=viewport_height*.72+1,(device,dimensions)
+        assert abs(width/height-1200/expected_height)<.005,(device,dimensions)
+        if device=='iPhone 15':
+            with page.expect_download() as download:
+                page.get_by_role('link',name='Download PNG',exact=True).click()
+            download.value.save_as('artifacts/team-sheet-iphone.png')
+            assert struct.unpack('>II',Path('artifacts/team-sheet-iphone.png').read_bytes()[16:24])==(1200,expected_height)
+        context.close()
+    browser.close()
 print('PASS positional/general subs, all formation layouts at 320/390/1440, first names, stale assignment cleanup, draft/official/suggestion persistence and number-free/numbered PNG export',flush=True)
+print('PASS screen-proportioned PNGs and uncropped previews on iPhone, rotated iPhone, Android and iPad',flush=True)

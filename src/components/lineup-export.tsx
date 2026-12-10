@@ -45,7 +45,8 @@ function cancelled(error: unknown) {
 
 export function LineupExport({ match, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
-  const input = JSON.stringify({ round: match.round, payload, players });
+  const [heightRatio, setHeightRatio] = useState<number | null>(null);
+  const input = JSON.stringify({ round: match.round, payload, players, heightRatio });
   const [prepared, setPrepared] = useState<{
       input: string;
       file: File;
@@ -59,6 +60,20 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
   const file = prepared?.input === input ? prepared.file : null;
   const dialog = useRef<HTMLDialogElement>(null),
     returnFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    function measureScreen() {
+      const { width, height } = window.screen;
+      // The saved image stays in portrait even if a phone is rotated.
+      const ratio =
+        platform === "desktop"
+          ? height / Math.max(1, width)
+          : Math.max(width, height) / Math.max(1, Math.min(width, height));
+      setHeightRatio(Math.max(5 / 4, ratio));
+    }
+    measureScreen();
+    window.addEventListener("resize", measureScreen);
+    return () => window.removeEventListener("resize", measureScreen);
+  }, [platform]);
   // Prepare after changes settle. Native share/save dialogs must be called from
   // the click itself, without awaiting canvas generation and losing activation.
   useEffect(() => {
@@ -72,8 +87,14 @@ export function LineupExport({ match, payload, players, label }: ImageInput) {
           round: number;
           payload: LineupPayload;
           players: Player[];
+          heightRatio: number | null;
         };
-        const blob = await createLineupImage(snapshot.payload, snapshot.players);
+        if (snapshot.heightRatio === null) return;
+        const blob = await createLineupImage(
+          snapshot.payload,
+          snapshot.players,
+          snapshot.heightRatio,
+        );
         if (active)
           setPrepared({
             input,

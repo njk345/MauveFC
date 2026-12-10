@@ -24,9 +24,9 @@ def snapshot(kind):
  data=copy.deepcopy(team);payload=draft if kind=='captain' and draft is not None else published
  data['lineups']=[] if payload is None else [{'matchId':M,'payload':copy.deepcopy(payload),'shared':published is not None,'updatedAt':'2026-11-13T12:00:00Z',**({'revision':revision,'hasDraft':draft is not None} if kind=='captain' else {})}]
  return data
-def new_context(browser,kind=None,width=390):
+def new_context(browser,kind=None,width=390,**options):
  state={'kind':kind,'profile':ids[0] if kind=='captain' else ids[1]}
- context=browser.new_context(viewport={'width':width,'height':1000})
+ context=browser.new_context(**({'viewport':{'width':width,'height':1000},'screen':{'width':1440,'height':1000}} | options))
  if kind:context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session(kind)))+')')
  def stub(route):
   global published,draft,revision
@@ -139,7 +139,7 @@ with sync_playwright() as p:
  with page.expect_download() as info:page.get_by_role('link',name='Download PNG',exact=True).click()
  download=info.value;download.save_as('artifacts/lineup-export-member.png')
  import struct
- raw=Path('artifacts/lineup-export-member.png').read_bytes();assert raw[:8]==b'\x89PNG\r\n\x1a\n';assert struct.unpack('>II',raw[16:24])==(1200,1050)
+ raw=Path('artifacts/lineup-export-member.png').read_bytes();assert raw[:8]==b'\x89PNG\r\n\x1a\n';assert struct.unpack('>II',raw[16:24])==(1200,1500)
  page.get_by_role('button',name='Close image export',exact=True).click()
  assert page.evaluate('document.documentElement.scrollWidth')<=390
  page.screenshot(path='artifacts/lineup-suggestions-390.png',full_page=True)
