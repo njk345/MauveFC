@@ -94,13 +94,14 @@ export function HomePage() {
             </dl>
           </div>
         </div>
-        <div className="home-match-grid">
-          {next ? (
+        {season.completed && <HomeSeasonFinish season={season} matches={fixtures} />}
+        <div className={season.completed ? "home-match-grid home-match-grid-complete" : "home-match-grid"}>
+          {season.completed ? latestResult : next ? (
             <FixtureCard match={next} season={season} scheduleUrl={league?.scheduleUrl} />
           ) : latestResult || (
             <article className="home-empty-fixture">
               <h2>Next match</h2>
-              <p>{season.completed ? "Season complete." : "No upcoming fixtures are scheduled."}</p>
+              <p>No upcoming fixtures are scheduled.</p>
               <Link className="text-link" href="/schedule/">Full schedule</Link>
             </article>
           )}
@@ -108,7 +109,7 @@ export function HomePage() {
           {next && latestResult}
         </div>
       </section>
-      <HomeSeasonFinish season={season} matches={fixtures} />
+      {!season.completed && <HomeSeasonFinish season={season} matches={fixtures} />}
       <section className="section home-season-details" aria-label="Season details">
         {leaders.length > 0 && (
           <section className="home-scorers" aria-labelledby="home-scorers-heading">

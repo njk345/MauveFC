@@ -58,6 +58,11 @@ def layout(page,width):
         info=row.locator('.match-information').bounding_box();end=row.locator('.match-row-end').bounding_box()
         assert info['x']+info['width']<=end['x']+1 or info['y']+info['height']<=end['y']+1,(width,info,end)
 
+def completed_home_order(page, finish):
+    sections = [page.locator(selector).bounding_box() for selector in
+                ['.home-record', finish, '.home-result-card', '.home-standings']]
+    assert all(a['y'] + a['height'] <= b['y'] + 1 for a, b in zip(sections, sections[1:])), sections
+
 Path('artifacts').mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
@@ -87,6 +92,7 @@ with sync_playwright() as p:
             expect(page.locator('.home-champions')).to_contain_text('1–1');expect(page.locator('.home-champions')).to_contain_text('Won on penalties')
             expect(page.get_by_role('heading',name='Next match',exact=True)).to_have_count(0)
             expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('6')
+            completed_home_order(page, '.home-champions')
             layout(page,width);page.screenshot(path=f'artifacts/season-champions-{kind or "public"}-{width}.png',full_page=True)
             page.goto(BASE+'/results/',wait_until='networkidle')
             winner=page.locator('.match-row.championship-result');expect(winner).to_contain_text('Champions!');expect(winner).to_contain_text('Won on penalties');expect(winner.locator('.form-badge')).to_have_text('W')
@@ -111,7 +117,9 @@ with sync_playwright() as p:
     final['playoffRound']=None;data['league']['standings'][0]['position']=2
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000));page.reload(wait_until='networkidle')
-        expect(page.get_by_label('Season finish')).to_contain_text('5th place.');layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
+        expect(page.get_by_label('Season finish')).to_contain_text('5th place.')
+        completed_home_order(page, '.home-season-finish')
+        layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
     page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('In progress', exact=True)).to_be_visible()
     page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.get_by_role('heading',name='Next match',exact=True)).to_be_visible()
     # Completing again captures the latest league position.
