@@ -53,10 +53,10 @@ email when one exists, otherwise the saved contact email. Existing verified
 player-account links and pending invitations are backfilled on installation.
 Access revocation does not erase the historical player or their contacts.
 
-Contact email, phone and relationship notes are captain-only, even when the
-player has a public profile. Preferred positions are visible to signed-in team
-members in the directory and profiles. None of these fields enter public
-responses or image exports. Player details are stored in `private.player_details`
+Relationship notes are captain-only. Contact email and phone are available to
+the player and captain, and can be shared with teammates by the player.
+Preferred positions are visible to signed-in team members in the directory and profiles.
+These fields are excluded from public responses and image exports. Player details are stored in `private.player_details`
 with a stable player/club key; server-side role checks protect every write and
 contact projection. Concurrent changes require reloading instead of silently
 overwriting another edit. Contact email edits do not update Auth credentials.
@@ -69,7 +69,10 @@ remain captain-only when member personalization is introduced.
 
 Signed-in members with a linked player record can open **My profile** from
 Players or Team. They can edit their photo, bio, hometown, preferred positions,
-contact email and phone. Bio and hometown follow the captain's profile approval.
+contact email, phone and public visibility. The captain can also change
+visibility from the roster or directory editor. One setting on the club player
+record applies to the profile, appearances and individual stats across all seasons.
+Public pages load player details from Supabase with the current setting.
 Portraits are visible to signed-in teammates. Email and phone appear on the
 private profile only when the owner explicitly shares each field. If a captain
 or a new invitation changes a shared value, sharing resets for that field.

@@ -291,8 +291,8 @@ function TeamWorkspace() {
       <div className="team-privacy">
         <LockKeyhole size={17} />
         <p>
-          Only team members can see this area. Public player profiles are
-          approved separately by the captain.
+          Only team members can see this area. Players and captains can change
+          each profile’s public visibility across all seasons.
         </p>
       </div>
       <div className="team-toolbar">
@@ -347,7 +347,7 @@ function TeamWorkspace() {
                 {p.hometown && <p>{p.hometown}</p>}
                 {p.bio && <p>{p.bio}</p>}
                 <small>
-                  {p.isPublic ? "Public profile approved" : "Team-only profile"}
+                  {p.isPublic ? "Public profile" : "Team-only profile"}
                 </small>
               </div>
             </Link>

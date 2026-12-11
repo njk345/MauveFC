@@ -718,20 +718,9 @@ function SeasonRosterManagement() {
                 }
               />
             </label>
-            <label className="public-profile-check">
-              <input
-                type="checkbox"
-                checked={editing.isPublic !== false}
-                onChange={(e) =>
-                  setEditing({ ...editing, isPublic: e.target.checked })
-                }
-              />
-              <span>Approve this profile for the public club site</span>
-            </label>
             <PlayerDetailFields player={editing} onChange={setEditing} />
             <p className="help-text">
-              Saving also adds this player to the selected season. Keep a
-              profile private until its details are approved.
+              Saving also adds this player to the selected season.
             </p>
             {error && (
               <div role="alert" className="auth-error">

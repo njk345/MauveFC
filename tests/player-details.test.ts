@@ -323,6 +323,7 @@ test("player details follow historical identities with captain-only contacts and
         rpc("save_my_player_profile", [C, version, JSON.stringify(fields)]);
       await assert.rejects(update(initial.version, { ...input, id: Q }), /Invalid profile details/);
       await assert.rejects(update(initial.version, { ...input, relationshipNote: "Changed" }), /Invalid profile details/);
+      await assert.rejects(update(initial.version, { ...input, isPublic: "true" }), /Invalid profile details/);
       await assert.rejects(update(initial.version, { ...input, photo: "YmFk" }), /profile photo/);
       const updated = await update(initial.version, input);
       assert.equal(updated.bio, input.bio);
@@ -357,6 +358,57 @@ test("player details follow historical identities with captain-only contacts and
       });
       assert.equal(removed.photo, null);
       assert.deepEqual(await extras(), { phone: input.phone });
+
+      const past = "22222222-2222-4222-8222-222222222223";
+      const matches = ["66666666-6666-4666-8666-666666666661", "66666666-6666-4666-8666-666666666662"];
+      await as("postgres");
+      await db.query("insert into seasons(id,club_id,name,competition,format) values($1,$2,'Past season','League','7v7')", [past, C]);
+      await db.query("insert into season_roster values($1,$2,$3)", [C, past, P]);
+      for (const [index, id] of matches.entries()) {
+        await db.query(
+          "insert into matches(id,club_id,season_id,opponent,opponent_code,venue,round,kickoff) values($1,$2,$3,'Other FC','OFC','Pitch',1,'2025-01-01T20:00:00Z')",
+          [id, C, [S, past][index]],
+        );
+      }
+      const fixtureResult = {
+        home: 2, away: 0, onFieldHome: 2, onFieldAway: 0, basis: "played", reason: "",
+        attendance: "partial", scorers: "partial", assists: "partial", ownGoals: 0, published: true,
+        stats: [{ playerId: P, appeared: true, goals: 1, assists: 1 }],
+      };
+      await as("authenticated", CAP);
+      for (const id of matches) await rpc("save_match_result", [id, 0, JSON.stringify(fixtureResult)]);
+      const archive = () => rpc("get_archive_stats", [C, [S, past]]);
+      await as("anon");
+      assert.equal((await archive()).players.find((p: any) => p.id === P).goals, 2);
+      const beforePrivacy = await rpc("get_public_club", [C]);
+      assert.equal(beforePrivacy.roster.filter((row: any) => row.playerId === P).length, 2);
+      await as("authenticated", MEM);
+      const privateProfile = await update(removed.version, { ...input, photo: null, isPublic: false });
+      assert.equal(privateProfile.isPublic, false);
+      assert.equal((await archive()).players.find((p: any) => p.id === P).goals, 2);
+      await as("anon");
+      const hidden = await rpc("get_public_club", [C]);
+      assert.equal(JSON.stringify(hidden).includes(P), false);
+      assert.deepEqual(hidden.matches.map((m: any) => m.result.home), [2, 2]);
+      const anonymousStats = await archive();
+      assert.equal(anonymousStats.players.some((p: any) => p.id === P), false);
+      assert.equal(anonymousStats.assistsTotal, 2);
+      for (const season of [S, past]) {
+        const stats = await rpc("get_season_stats", [C, season]);
+        assert.equal(stats.players.some((p: any) => p.id === P), false);
+        assert.ok(stats.privatePlayerCount > 0);
+      }
+      await as("authenticated", CAP);
+      assert.equal((await save(P, { isPublic: true })).isPublic, true);
+      const { isPublic: _visibility, captainDetails: _details, ...legacyPlayer } = await person(P);
+      await rpc("save_roster_player", [C, past, JSON.stringify(legacyPlayer)]);
+      assert.equal((await person(P)).isPublic, true);
+      await as("authenticated", MEM);
+      await assert.rejects(
+        update(privateProfile.version, { ...input, isPublic: false }), /profile changed/,
+      );
+      await as("anon");
+      assert.equal((await archive()).players.find((p: any) => p.id === P).goals, 2);
       await as("authenticated", CAP);
       assert.equal((await person(P)).captainDetails.relationshipNote, before.relationshipNote);
       assert.equal((await person(Q)).name, "Private Player");

@@ -269,7 +269,18 @@ export async function readPublicClub(
   });
   if (error)
     throw new Error("Club data could not be loaded. Please try again.");
-  return data as ClubSnapshot;
+  const snapshot = data as ClubSnapshot;
+  if (!staticSnapshot) return snapshot;
+  // Player visibility can change between deployments. Keep identities and
+  // individual stats out of the static HTML and load them from the live API.
+  return {
+    ...snapshot,
+    players: [],
+    roster: [],
+    matches: snapshot.matches.map((match) =>
+      match.result ? { ...match, result: { ...match.result, stats: [] } } : match,
+    ),
+  };
 }
 export async function readCaptainClub(): Promise<ClubSnapshot> {
   const { data, error } = await getBrowserClient().rpc("get_captain_club", {
@@ -320,6 +331,7 @@ export async function writePlayerDetails(player: Player) {
       preferredPositions: player.preferredPositions || [],
       position: player.position,
       secondaryPosition: player.secondaryPosition ?? null,
+      isPublic: player.isPublic,
     },
   });
   if (error) throw new Error(error.message);
@@ -328,6 +340,7 @@ export async function writePlayerDetails(player: Player) {
     preferredPositions: PreferredPosition[];
     position: Player["position"];
     secondaryPosition: Player["secondaryPosition"];
+    isPublic: boolean;
   };
 }
 export async function readMemberPlayerProfiles(): Promise<ClubSnapshot> {

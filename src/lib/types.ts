@@ -50,6 +50,7 @@ export type Player = {
   bio: string;
 };
 export type PlayerProfileInput = {
+  isPublic: boolean;
   bio: string;
   hometown: string;
   preferredPositions: PreferredPosition[];
@@ -60,7 +61,7 @@ export type PlayerProfileInput = {
   photo?: string | null;
 };
 export type MyPlayerProfile = PlayerProfileInput &
-  Pick<Player, "id" | "name" | "initials" | "number" | "position" | "secondaryPosition" | "isPublic"> & {
+  Pick<Player, "id" | "name" | "initials" | "number" | "position" | "secondaryPosition"> & {
     photo: string | null;
     version: string;
   };

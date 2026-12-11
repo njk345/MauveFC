@@ -3,7 +3,7 @@ import base64
 import copy
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from stats_view_browser import API, BASE, C, data, errors, ids, new_context
+from stats_view_browser import API, BASE, C, OLD, S, data, errors, ids, new_context
 
 PLAYER = ids[1]
 profile = {
@@ -36,13 +36,13 @@ def setup(browser, kind, width=1440, owner=False):
         elif name == 'save_my_player_profile':
             assert state['kind'] and owner and args['p_expected_version'] == profile['version']
             fields = args['p_changes']
-            assert set(fields) <= {'bio','hometown','preferredPositions','email','phone','shareEmail','sharePhone','photo'}
+            assert set(fields) <= {'isPublic','bio','hometown','preferredPositions','email','phone','shareEmail','sharePhone','photo'}
             writes.append(copy.deepcopy(fields))
             if fields.get('photo'):
                 assert base64.b64decode(fields['photo']).startswith(b'\xff\xd8\xff')
             profile.update(fields)
             profile['version'] = str(int(profile['version']) + 1)
-            for key in ['bio', 'hometown', 'preferredPositions']:
+            for key in ['isPublic', 'bio', 'hometown', 'preferredPositions']:
                 data['players'][1][key] = profile[key]
             respond(route, profile)
         elif name == 'get_member_profile_extras':
@@ -58,7 +58,12 @@ def setup(browser, kind, width=1440, owner=False):
         else:
             snapshot = copy.deepcopy(data)
             snapshot['players'] = [{key: value for key, value in p.items() if key != 'preferredPositions'}
-                                   for p in data['players'][:2]]
+                                   for p in data['players'] if p['isPublic']]
+            public_ids = {p['id'] for p in snapshot['players']}
+            snapshot['roster'] = [row for row in snapshot['roster'] if row['playerId'] in public_ids]
+            for match in snapshot['matches']:
+                if match.get('result'):
+                    match['result']['stats'] = [row for row in match['result']['stats'] if row['playerId'] in public_ids]
             respond(route, snapshot)
 
     for name in ['get_team_access', 'get_my_player_profile', 'save_my_player_profile',
@@ -79,6 +84,7 @@ if __name__ == '__main__':
         page.goto(BASE+'/players/', wait_until='networkidle')
         page.get_by_role('link', name='My profile', exact=True).click()
         expect(page.get_by_role('heading', name='My profile', exact=True)).to_be_visible()
+        expect(page.get_by_role('checkbox', name='Show my profile on the public site')).to_be_checked()
         expect(page.get_by_label('Contact email', exact=True)).to_have_value('original@example.test')
         expect(page.get_by_role('checkbox', name='Share email with teammates')).not_to_be_checked()
         expect(page.get_by_role('checkbox', name='Share phone with teammates')).to_be_disabled()
@@ -145,17 +151,34 @@ if __name__ == '__main__':
             other.close()
 
         page.get_by_role('link', name='Edit my profile').click()
+        page.get_by_role('checkbox', name='Show my profile on the public site').uncheck()
         page.get_by_role('button', name='Remove photo', exact=True).click()
         page.get_by_role('checkbox', name='Share email with teammates').uncheck()
         page.get_by_role('checkbox', name='Share phone with teammates').check()
         page.get_by_role('button', name='Save profile', exact=True).click()
         expect(page.get_by_text('Profile saved.', exact=True)).to_be_visible()
         assert writes[-1]['photo'] is None and not writes[-1]['shareEmail'] and writes[-1]['sharePhone']
+        assert writes[-1]['isPublic'] is False
         page.get_by_role('link', name='View profile', exact=True).click()
         expect(page.get_by_role('link',name='212 555 0185')).to_be_visible()
         expect(page.get_by_role('link',name='shared@example.test')).to_have_count(0)
         expect(page.locator('.has-player-portrait img')).to_have_count(0)
+        public, view, _ = setup(browser, None, width=390)
+        view.goto(BASE+'/players/profile/?id='+PLAYER,wait_until='networkidle')
+        expect(view.get_by_role('heading', name='Player not found.')).to_be_visible()
+        view.goto(BASE+'/players/',wait_until='networkidle')
+        for season in [S, OLD]:
+            view.get_by_role('combobox', name='Season', exact=True).select_option(season)
+            expect(view.locator('.player-card').filter(has_text=profile['name'])).to_have_count(0)
+        page.get_by_role('link', name='Edit my profile').click()
+        page.get_by_role('checkbox', name='Show my profile on the public site').check()
+        page.get_by_role('button', name='Save profile', exact=True).click()
+        expect(page.get_by_text('Profile saved.', exact=True)).to_be_visible()
+        assert writes[-1]['isPublic'] is True
+        view.reload(wait_until='networkidle')
+        expect(view.locator('.player-card').filter(has_text=profile['name'])).to_have_count(1)
+        public.close()
         assert not errors, errors
         context.close()
         browser.close()
-    print('PASS profile editing, JPEG crop, focus persistence, sharing and removal, public privacy, and responsive layout')
+    print('PASS profile editing, JPEG crop, sharing, and player visibility across seasons and screen sizes')

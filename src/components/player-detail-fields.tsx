@@ -25,6 +25,15 @@ export function PlayerDetailFields({
   const details = withEditableDetails(player).captainDetails!;
   return (
     <div className="player-detail-fields">
+      <label className="public-profile-check">
+        <input
+          type="checkbox"
+          checked={player.isPublic !== false}
+          onChange={(e) => onChange({ ...player, isPublic: e.target.checked })}
+        />
+        <span>Show this profile on the public club site</span>
+      </label>
+      <p className="help-text">The player and captain can change this setting across all seasons.</p>
       <fieldset className="preferred-position-fields">
         <legend>Preferred playing positions · optional</legend>
         <p>
@@ -56,8 +65,8 @@ export function PlayerDetailFields({
       <fieldset className="captain-contact-fields">
         <legend>Captain’s notebook</legend>
         <p>
-          Contact details and notes are visible only to captains, including for
-          public profiles.
+          Relationship notes are captain-only. Players can choose to share
+          contact details with teammates.
         </p>
         <div className="field-pair">
           <label className="form-field">

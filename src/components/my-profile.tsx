@@ -9,9 +9,11 @@ import { positionGroupLabel } from "@/lib/player-positions";
 import { readMyPlayerProfile, writeMyPlayerProfile } from "@/lib/supabase/repository";
 import { preferredPositions, type MyPlayerProfile, type PlayerProfileInput } from "@/lib/types";
 import { useAuth } from "./auth/auth-provider";
+import { usePrototype } from "./prototype-provider";
 
 function profileFields(profile: MyPlayerProfile): PlayerProfileInput {
   return {
+    isPublic: profile.isPublic,
     bio: profile.bio,
     hometown: profile.hometown,
     preferredPositions: preferredPositions.filter((position) => profile.preferredPositions.includes(position)),
@@ -74,6 +76,7 @@ function MyProfileWorkspace() {
 }
 
 function MyProfileForm({ initial }: { initial: MyPlayerProfile }) {
+  const { refresh } = usePrototype();
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(() => profileFields(initial));
   const [processingPhoto, setProcessingPhoto] = useState(false);
@@ -120,6 +123,9 @@ function MyProfileForm({ initial }: { initial: MyPlayerProfile }) {
       setSaved(result);
       setDraft(profileFields(result));
       setNotice("Profile saved.");
+      if (result.isPublic !== saved.isPublic) {
+        await refresh().catch(() => {});
+      }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not save your profile.");
     } finally {
@@ -178,10 +184,19 @@ function MyProfileForm({ initial }: { initial: MyPlayerProfile }) {
       </aside>
       <div className="my-profile-fields">
         <fieldset className="my-profile-section" disabled={busy}>
+          <legend>Profile visibility</legend>
+          <label className="my-profile-share">
+            <input
+              type="checkbox"
+              checked={draft.isPublic}
+              onChange={(e) => update({ isPublic: e.target.checked })}
+            />
+            Show my profile on the public site
+          </label>
+          <p className="my-profile-help">This applies to all seasons. A public profile can show your name, bio, hometown and individual stats.</p>
+        </fieldset>
+        <fieldset className="my-profile-section" disabled={busy}>
           <legend>About you</legend>
-          <p className="my-profile-help">
-            {saved.isPublic ? "Your bio and hometown appear on your public profile." : "Your bio and hometown are visible to teammates."}
-          </p>
           <label className="form-field">
             <span>Bio</span>
             <textarea value={draft.bio} maxLength={600} rows={4} onChange={(e) => update({ bio: e.target.value })} />

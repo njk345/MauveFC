@@ -346,7 +346,7 @@ details survive access revocation and changes between roster/guest roles.
 
 Contact information and relationship notes are captain-only at this stage.
 Preferred positions appear in the private directory and team-visible profiles,
-with a directory position filter for finding subs. Public-profile approval never
+with a directory position filter for finding subs. Public profile visibility never
 releases contact details, notes or position preferences. Stale detail edits fail
 rather than overwrite another captain's changes. A contact email is independent
 of the Auth sign-in email.
@@ -372,8 +372,9 @@ Work through these milestones in order, with a reviewable slice at each step:
 3. **Player personalization — implemented.** Members can edit their photo,
    bio, hometown, contact details and preferred positions in **My profile**.
    Portraits are team-only. Email and phone each have a team-sharing switch,
-   off by default. Captains retain roster membership, public-profile approval
-   and relationship notes. Contact email is separate from Auth sign-in email.
+   off by default. Players and captains can set one public visibility choice
+   per player across all seasons. Captains control roster membership and
+   relationship notes. Contact email is separate from Auth sign-in email.
    See [profile editing and visibility](team-accounts.md#my-profile).
 4. **RSVP follow-through.** Add deadlines, opt-in reminders and a captain view of
    unanswered invitations/responses, preserving the distinction between RSVP
