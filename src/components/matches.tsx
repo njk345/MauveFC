@@ -193,24 +193,32 @@ export function FixtureCard({ match, season, scheduleUrl }: {
         <h2>Next match</h2>
         <span>Matchday {match.round}</span>
       </div>
-      <PlayoffBadge match={match} />
-      <div className="home-next-opponent">
-        <OpponentBadge small code={match.opponentCode} color={match.color} />
-        <strong>vs {match.opponent}</strong>
-      </div>
-      <ul className="home-next-details">
-        <li>
-          <CalendarDays size={16} aria-hidden="true" />
-          {date(match.kickoff, "long", season.timeZone)}
-          {match.kickoff && ` · ${time(match.kickoff, season.timeZone)}`}
-        </li>
-        {venue && <li><MapPin size={16} aria-hidden="true" /> {venue}</li>}
-      </ul>
-      <div className="matchday-fixture-actions">
-        <Link className="button light" href={auth.member ? matchdayHref(match.id) : "/schedule/"}>
-          {auth.member ? "Matchday hub" : "View schedule"}
-        </Link>
-        <CalendarButton match={match} />
+      <div className="home-next-content">
+        <div className="home-next-opponent">
+          <span className="home-team-mark" aria-hidden="true">
+            <OpponentBadge small code={match.opponentCode} color={match.color} />
+          </span>
+          <div>
+            <strong>vs {match.opponent}</strong>
+            <PlayoffBadge match={match} />
+          </div>
+        </div>
+        <ul className="home-next-details">
+          <li>
+            <CalendarDays size={16} aria-hidden="true" />
+            <span>
+              {date(match.kickoff, "long", season.timeZone)}
+              {match.kickoff && ` · ${time(match.kickoff, season.timeZone)}`}
+            </span>
+          </li>
+          {venue && <li><MapPin size={16} aria-hidden="true" /><span>{venue}</span></li>}
+        </ul>
+        <div className="matchday-fixture-actions">
+          <Link className="button light" href={auth.member ? matchdayHref(match.id) : "/schedule/"}>
+            {auth.member ? "Matchday hub" : "View schedule"}
+          </Link>
+          <CalendarButton match={match} />
+        </div>
       </div>
     </article>
   );

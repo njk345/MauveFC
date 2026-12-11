@@ -63,6 +63,22 @@ def completed_home_order(page, finish):
                 ['.home-record', finish, '.home-result-card', '.home-standings']]
     assert all(a['y'] + a['height'] <= b['y'] + 1 for a, b in zip(sections, sections[1:])), sections
 
+def active_home_layout(page, width):
+    page.set_viewport_size(dict(width=width,height=1000))
+    panels = [page.locator(selector).bounding_box() for selector in
+              ['.home-next-match', '.home-result-card', '.home-standings']]
+    assert all(a['y'] + a['height'] <= b['y'] + 1 for a, b in zip(panels, panels[1:])), panels
+    result = page.locator('.home-result-card')
+    home, away = [mark.bounding_box() for mark in result.locator('.home-team-mark').all()]
+    score = result.locator('.big-score').bounding_box()
+    assert abs(home['y'] - away['y']) <= 1, (home, away)
+    assert home['x'] + home['width'] < score['x'] < away['x'], (home, score, away)
+    actions = page.locator('.home-next-match .matchday-fixture-actions')
+    for button in actions.locator('.button').all():
+        box = button.bounding_box()
+        assert panels[0]['x'] <= box['x'] and box['x'] + box['width'] <= panels[0]['x'] + panels[0]['width']
+    layout(page, width)
+
 Path('artifacts').mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
@@ -122,6 +138,9 @@ with sync_playwright() as p:
         layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
     page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('In progress', exact=True)).to_be_visible()
     page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.get_by_role('heading',name='Next match',exact=True)).to_be_visible()
+    for width in [1440, 900, 390, 320]:
+        active_home_layout(page, width)
+        page.screenshot(path=f'artifacts/home-active-match-panels-{width}.png',full_page=True)
     # Completing again captures the latest league position.
     page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).check();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('Complete', exact=True)).to_be_visible();assert season['finalPosition']==2
     context.close()

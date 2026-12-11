@@ -50,12 +50,14 @@ export function HomePage() {
       </div>
       <div className="latest-score">
         <span className="latest-team">
-          <Crest small />
+          <span className="home-team-mark" aria-hidden="true"><Crest small /></span>
           <strong>{teamName}</strong>
         </span>
         <div className="big-score">{latest.result.home}<span>–</span>{latest.result.away}</div>
         <span className="latest-team opponent">
-          <OpponentBadge small code={latest.opponentCode} color={latest.color} />
+          <span className="home-team-mark" aria-hidden="true">
+            <OpponentBadge small code={latest.opponentCode} color={latest.color} />
+          </span>
           <strong>{latest.opponent}</strong>
         </span>
       </div>
@@ -95,10 +97,12 @@ export function HomePage() {
           </div>
         </div>
         {season.completed && <HomeSeasonFinish season={season} matches={fixtures} />}
-        <div className={season.completed ? "home-match-grid home-match-grid-complete" : "home-match-grid"}>
-          {season.completed ? latestResult : next ? (
+        <div className="home-match-grid">
+          {next && (
             <FixtureCard match={next} season={season} scheduleUrl={league?.scheduleUrl} />
-          ) : latestResult || (
+          )}
+          {latestResult}
+          {!next && !latestResult && !season.completed && (
             <article className="home-empty-fixture">
               <h2>Next match</h2>
               <p>No upcoming fixtures are scheduled.</p>
@@ -106,7 +110,6 @@ export function HomePage() {
             </article>
           )}
           <HomeStandings seasonId={seasonId} completed={publishedMatches(regular, "newest-first")} live={live} />
-          {next && latestResult}
         </div>
       </section>
       {!season.completed && <HomeSeasonFinish season={season} matches={fixtures} />}
