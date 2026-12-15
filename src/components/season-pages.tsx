@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "./modal";
 import Link from "next/link";
 import { playerHref } from "@/lib/player-link";
@@ -41,6 +41,7 @@ import { useSeasonTeamName } from "./use-season-team-name";
 import { seasonSelectorLabel } from "@/features/seasons/details";
 import { PlayerCareer } from "./player-career";
 import { PlayerPositionStats } from "./player-position-stats";
+import { MatchStoryPanel } from "./match-story";
 export function PageHeading({
   eyebrow,
   title,
@@ -70,7 +71,7 @@ export function MatchDetails({
   match: Match;
   onClose: () => void;
 }) {
-  const { players, live } = usePrototype();
+  const { players, live, seasons } = usePrototype();
   const auth = useAuth();
   const teamName = useSeasonTeamName(match.seasonId);
   const r = match.result?.published ? match.result : undefined;
@@ -115,6 +116,13 @@ export function MatchDetails({
             </div>
             <ResultDecision result={r} />
             <FinalsVictory match={match} />
+            <MatchStoryPanel
+              match={match}
+              result={r}
+              teamName={teamName}
+              timeZone={seasons.find((season) => season.id === match.seasonId)?.timeZone}
+              live={live}
+            />
             <div className="detail-stats">
               <h3>On the scoresheet</h3>
               {r.stats
@@ -330,18 +338,29 @@ export function SchedulePage() {
   );
 }
 export function ResultsPage() {
-  const { matches, seasonId, seasons, players, live } = usePrototype(),
-    [filter, setFilter] = useState("all"),
-    [selected, setSelected] = useState<Match | null>(null),
-    season = seasons.find((s) => s.id === seasonId)!;
+  const { matches, seasonId, setSeasonId, seasons } = usePrototype();
+  const [filter, setFilter] = useState("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const linkOpened = useRef(false);
+  const season = seasons.find((s) => s.id === seasonId)!;
+  const selected = matches.find((match) => match.id === selectedId && match.status === "completed" && match.result?.published);
+
+  useEffect(() => {
+    if (linkOpened.current) return;
+    const matchId = new URLSearchParams(window.location.search).get("match");
+    const match = matches.find((item) => item.id === matchId && item.status === "completed" && item.result?.published);
+    if (!match) return;
+    linkOpened.current = true;
+    setSeasonId(match.seasonId);
+    setSelectedId(match.id);
+  }, [matches, setSeasonId]);
+
   const completed = publishedMatches(
-      matches.filter((m) => m.seasonId === seasonId),
-      "newest-first",
-    ),
-    stats = teamStats(completed),
-    visible = completed.filter(
-      (m) => filter === "all" || outcome(m) === filter,
-    );
+    matches.filter((m) => m.seasonId === seasonId),
+    "newest-first",
+  );
+  const stats = teamStats(completed);
+  const visible = completed.filter((m) => filter === "all" || outcome(m) === filter);
   return (
     <div className="section page-section">
       <PageHeading
@@ -408,7 +427,7 @@ export function ResultsPage() {
       <div className="match-list">
         {visible.length ? (
           visible.map((m) => (
-            <MatchRow key={m.id} match={m} onOpen={setSelected} />
+            <MatchRow key={m.id} match={m} onOpen={(match) => setSelectedId(match.id)} />
           ))
         ) : (
           <div className="empty-state">
@@ -425,7 +444,7 @@ export function ResultsPage() {
         </p>
       </div>
       {selected && (
-        <MatchDetails match={selected} onClose={() => setSelected(null)} />
+        <MatchDetails match={selected} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );

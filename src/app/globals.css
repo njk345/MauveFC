@@ -6297,3 +6297,126 @@ footer {
   .my-profile-section {padding:.65rem .85rem .95rem;}
   .my-profile-role,.my-profile-visibility {font-size:.75rem;}
 }
+
+.match-story {
+  display: grid;
+  gap: .75rem;
+  margin: 1rem 0;
+  text-align: left;
+}
+.match-story h3,
+.match-story h4,
+.match-story p {
+  margin: 0;
+}
+.match-recap,
+.match-mvp,
+.match-story-editor {
+  display: grid;
+  gap: .75rem;
+  padding: clamp(.85rem, 3vw, 1.2rem);
+  border: 1px solid #e1d5df;
+  border-radius: 12px;
+  background: #faf6fa;
+}
+.match-story h3 {
+  color: #4d3048;
+  font-size: 1rem;
+}
+.match-story p {
+  color: #5d4658;
+  font-size: .88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.match-recap p {
+  white-space: pre-wrap;
+}
+.match-story-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+.match-story-actions[role="alert"] {
+  color: #8d3d54;
+  font-size: .82rem;
+}
+.match-mvp h3 {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.match-mvp h3 span {
+  margin-left: auto;
+  color: #73596d;
+  font-size: .72rem;
+  font-weight: 500;
+}
+.match-mvp p strong {
+  margin-left: .25rem;
+}
+.match-story-vote,
+.match-story-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .65rem .8rem;
+}
+.match-story-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.match-story .form-field,
+.match-story .help-text {
+  margin: 0;
+  color: #654e61;
+  font-size: .8rem;
+}
+.match-story .form-field select,
+.match-story .form-field textarea {
+  font-size: 1rem;
+}
+.match-story .form-field select {
+  min-height: 42px;
+}
+.match-story-vote .help-text,
+.match-story-fields .help-text {
+  grid-column: 1 / -1;
+}
+.match-mvp-results h4 {
+  font-size: .83rem;
+}
+.match-mvp-results ul {
+  padding: 0;
+  margin: .35rem 0 0;
+  list-style: none;
+}
+.match-mvp-results li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .42rem 0;
+  border-top: 1px solid #e7dce5;
+  color: #5d4658;
+  font-size: .84rem;
+}
+.match-mvp-results li span {
+  flex: none;
+}
+.matchday-fixture .matchday-recap-link {
+  display: inline-flex;
+  margin-top: .65rem;
+  color: #f3d7ec;
+}
+@media (max-width: 480px) {
+  .match-story-fields,
+  .match-story-vote {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .match-story-fields .form-field,
+  .match-story-vote .form-field {
+    width: 100%;
+  }
+}

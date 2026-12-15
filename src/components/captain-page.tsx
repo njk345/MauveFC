@@ -13,6 +13,7 @@ import {
   Save,
   ShieldCheck,
 } from "lucide-react";
+import { resultHref } from "@/lib/matchday-link";
 import { usePrototype } from "./prototype-provider";
 import { date } from "@/lib/format";
 import type { GuestChange, LineupPayload, Match, Result } from "@/lib/types";
@@ -293,7 +294,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
           <ResultDecision result={r} />
           <p>The club record, player totals, and charts are up to date.</p>
           <div className="button-row">
-            <Link className="button" href="/results/">
+            <Link className="button" href={match ? resultHref(match.id) : "/results/"}>
               See the result <ArrowUpRight size={16} />
             </Link>
             <Link className="button secondary" href="/stats/">

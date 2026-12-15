@@ -7,3 +7,7 @@ export function matchdayHref(
   if (report) query.set("view", "report");
   return `${page}?${query}`;
 }
+
+export function resultHref(matchId: string) {
+  return `/results/?${new URLSearchParams({ match: matchId })}`;
+}

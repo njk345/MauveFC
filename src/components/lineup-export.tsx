@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, ImageDown, Share2, X } from "lucide-react";
 import { createLineupImage } from "@/lib/lineup-image";
+import { canShareImage, shareCancelled as cancelled } from "@/lib/image-sharing";
 import type { LineupPayload, Match, Player } from "@/lib/types";
 import { useInstall } from "./install-provider";
 
@@ -24,26 +25,6 @@ type SaveWindow = Window & {
     types: { description: string; accept: Record<string, string[]> }[];
   }) => Promise<{ createWritable: () => Promise<ImageWriter> }>;
 };
-function canShareImage(file: File) {
-  try {
-    return (
-      typeof navigator.share === "function" &&
-      typeof navigator.canShare === "function" &&
-      navigator.canShare({ files: [file] })
-    );
-  } catch {
-    return false;
-  }
-}
-function cancelled(error: unknown) {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "name" in error &&
-    error.name === "AbortError"
-  );
-}
-
 export function LineupExport({ match, teamName, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
   const input = JSON.stringify({ match, teamName, payload, players, label });

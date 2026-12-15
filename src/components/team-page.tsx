@@ -17,7 +17,7 @@ import { Crest, OpponentBadge } from "./brand";
 import { PlayoffBadge } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { MatchGuests } from "./match-guests";
-import { matchdayHref } from "@/lib/matchday-link";
+import { matchdayHref, resultHref } from "@/lib/matchday-link";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 import { orderMatches } from "@/features/matches/order";
 import { captureSummary } from "@/features/matches/player-stats";
@@ -415,6 +415,9 @@ function TeamWorkspace() {
                     <li><Clock3 size={16} /> {time(match.kickoff, season?.timeZone)}</li>
                     <li><MapPin size={16} /> {match.venue || "Venue to be confirmed"}</li>
                   </ul>
+                  {match.status === "completed" && match.result?.published && (
+                    <Link className="text-link matchday-recap-link" href={resultHref(match.id)}>Recap & MVP</Link>
+                  )}
                 </div>
                 {rsvpsOpen(match) && (
                   <RsvpControl
