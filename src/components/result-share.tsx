@@ -5,7 +5,7 @@ import { Share2 } from "lucide-react";
 import { canShareImage, shareCancelled } from "@/lib/image-sharing";
 import { createResultImage, type ResultCard } from "@/lib/result-image";
 
-export function ResultShare({ card }: { card: ResultCard }) {
+export function ResultShare({ card, disabled = false }: { card: ResultCard; disabled?: boolean }) {
   const input = JSON.stringify(card);
   const [prepared, setPrepared] = useState<{ input: string; file?: File }>();
   const [attempt, setAttempt] = useState(0);
@@ -14,6 +14,7 @@ export function ResultShare({ card }: { card: ResultCard }) {
   const file = current?.file;
 
   useEffect(() => {
+    if (disabled) return;
     let active = true;
     // Prepare ahead of the click so the native share sheet retains activation.
     createResultImage(JSON.parse(input) as ResultCard).then(
@@ -21,7 +22,7 @@ export function ResultShare({ card }: { card: ResultCard }) {
       () => { if (active) setPrepared({ input }); },
     );
     return () => { active = false; };
-  }, [input, attempt]);
+  }, [input, attempt, disabled]);
 
   async function share() {
     if (!file) return;
@@ -46,14 +47,18 @@ export function ResultShare({ card }: { card: ResultCard }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return current && !file ? (
+  return (
     <div className="match-story-actions">
-      <span role="status">Could not prepare the result image.</span>
-      <button className="text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button>
+      {current && !file && !disabled ? (
+        <>
+          <span role="status">Could not prepare the result image.</span>
+          <button className="text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button>
+        </>
+      ) : (
+        <button type="button" className="button secondary small" disabled={disabled || !file || sharing} onClick={share}>
+          <Share2 size={16} /> {file && !canShareImage(file) ? "Download result image" : "Share result image"}
+        </button>
+      )}
     </div>
-  ) : (
-    <button type="button" className="button secondary small" disabled={!file || sharing} onClick={share}>
-      <Share2 size={16} /> {file && !canShareImage(file) ? "Download result image" : "Share result image"}
-    </button>
   );
 }

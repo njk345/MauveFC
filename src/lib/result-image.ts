@@ -6,6 +6,7 @@ export type ResultCard = {
   date: string;
   round: string;
   decision: string;
+  mvp?: string;
 };
 
 export async function createResultImage(card: ResultCard): Promise<File> {
@@ -41,8 +42,15 @@ export async function createResultImage(card: ResultCard): Promise<File> {
   ctx.moveTo(178, 785);
   ctx.lineTo(902, 785);
   ctx.stroke();
-  if (card.decision) label(card.decision, 853, 36, "#fff3f4");
-  if (card.date) label(card.date, card.decision ? 938 : 898, 37, "#e7c5db");
+  if (card.mvp) {
+    label("MATCH MVP", 830, 25, "#e7c5db");
+    label(card.mvp, 885, 52, "#fff3f4");
+    const matchDetails = [card.decision, card.date].filter(Boolean).join(" · ");
+    if (matchDetails) label(matchDetails, 964, 31, "#e7c5db");
+  } else {
+    if (card.decision) label(card.decision, 853, 36, "#fff3f4");
+    if (card.date) label(card.date, card.decision ? 938 : 898, 37, "#e7c5db");
+  }
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(

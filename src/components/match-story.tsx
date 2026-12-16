@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Trophy } from "lucide-react";
 import { decisionLabel } from "@/features/matches/decisions";
 import { playoffRounds } from "@/features/matches/playoffs";
+import type { ResultCard } from "@/lib/result-image";
 import type { Match, Result } from "@/lib/types";
 import {
   castMatchMvpVote,
@@ -26,26 +27,35 @@ export function MatchStoryPanel({ match, result, teamName, timeZone, live }: {
   const matchDate = match.kickoff ? new Intl.DateTimeFormat("en-US", {
     dateStyle: "long", timeZone: timeZone ?? "America/New_York",
   }).format(new Date(match.kickoff)) : "";
+  const card: ResultCard = {
+    team: teamName,
+    opponent: match.opponent,
+    home: result.home,
+    away: result.away,
+    date: matchDate,
+    round,
+    decision,
+  };
 
   return (
     <div className="match-story">
-      {live && !auth.loading && (
+      {live && !auth.loading ? (
         <RecapAndMvp
           key={JSON.stringify([match.id, match.revision, auth.user?.id, auth.captain, auth.member, auth.playerId])}
           matchId={match.id}
           member={auth.member || auth.captain}
           captain={auth.captain}
+          card={card}
         />
+      ) : (
+        <ResultShare card={card} disabled={live} />
       )}
-      <div className="match-story-actions">
-        <ResultShare card={{ team: teamName, opponent: match.opponent, home: result.home, away: result.away, date: matchDate, round, decision }} />
-      </div>
     </div>
   );
 }
 
-function RecapAndMvp({ matchId, member, captain }: {
-  matchId: string; member: boolean; captain: boolean;
+function RecapAndMvp({ matchId, member, captain, card }: {
+  matchId: string; member: boolean; captain: boolean; card: ResultCard;
 }) {
   const [story, setStory] = useState<MatchStory>();
   const [draft, setDraft] = useState<RecapDraft>();
@@ -56,6 +66,11 @@ function RecapAndMvp({ matchId, member, captain }: {
   const [notice, setNotice] = useState("");
   const awards = member ? story?.awards : undefined;
   const editor = captain ? story?.editor : undefined;
+  const [leader, runnerUp] = awards?.tally ?? [];
+  const pollWinner = awards?.pollStatus === "closed" && leader && leader.votes > (runnerUp?.votes ?? 0)
+    ? leader.name
+    : undefined;
+  const mvp = awards?.captainPick?.name ?? pollWinner;
 
   useEffect(() => {
     let active = true;
@@ -215,6 +230,7 @@ function RecapAndMvp({ matchId, member, captain }: {
         </div>
       )}
       {notice && <p className="help-text" role="status">{notice}</p>}
+      <ResultShare card={{ ...card, mvp }} disabled={member && (!story || busy)} />
     </>
   );
 }
