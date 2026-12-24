@@ -1,13 +1,14 @@
 # Mauve FC — architecture sketch
 
-Status: the public club site, captain workflow, LeagueApps imports, invited player
-accounts, RSVPs, private drafts, official lineups and member suggestions are live.
-The application uses Next.js and Supabase, published on Sites. Home-screen
-installation adds a club icon and standalone launch into the private Team area;
-it requires connectivity and never creates an offline cache of team data.
+Mauve FC currently runs as one club with multiple seasons on Next.js and Supabase,
+published on Sites. Home-screen installation launches the private Team area,
+requires connectivity and never creates an offline cache of team data.
 See [installation details](home-screen-installation.md), [team accounts](team-accounts.md)
-and [backend setup](backend-setup.md). Historical season import and richer private
-player cards remain in the team-features phase.
+and [backend setup](backend-setup.md).
+
+The [next milestones](#next-milestones) describe the approved multi-organization
+design. The [roadmap](multi-organization-roadmap.md) tracks the rollout and checks
+that must pass before the pilot expands.
 
 ## Product shape
 
@@ -40,9 +41,9 @@ Confirmed product decisions:
 - LeagueApps program URL:
   https://nycsoccer.leagueapps.com/leagues/soccer/5162244-thurs-7-v-7-coed--bbp-group-b
 
-Remaining working assumptions:
+### Current single-club scope
 
-- One club initially, with multiple seasons and potentially different formats.
+- One configured club with multiple seasons and playing formats.
 - Published results and approved player stats are public; accounts and RSVPs are private.
 - Captains maintain results and stats; players need no account just to have a profile.
 - Start with simple match totals rather than requiring live event tracking.
@@ -110,9 +111,8 @@ guest identities. Promoting a guest to a season roster preserves their player ID
 and does not duplicate any totals. Internal UUIDs remain stable
 when the schedule provider changes its identifiers or kickoff times.
 
-Add `availability` when introducing RSVPs, and `lineups`/`lineup_slots` when
-introducing formation planning. Neither is needed to publish the first results.
-Detailed `match_events` can follow if someone will actually record them.
+RSVPs and lineups are independent of result publication. Detailed match events
+can follow if players or captains want to record them.
 
 ### Rules that protect the statistics
 
@@ -276,7 +276,7 @@ Public visitors can see only published club content and approved player profile
 fields. Keep emails, account IDs, invite tokens, private notes, and availability
 outside public responses. The public club site/private team tools split is confirmed.
 
-Captains can edit club data. Players later manage only their own availability and
+Captains can edit club data. Players manage their own availability and
 allowed profile fields. Authorize each server mutation and enforce equivalent
 club-scoped Postgres row-level security policies. Use explicit public projections
 or public query functions instead of exposing entire private tables. Check that
@@ -311,104 +311,48 @@ Keep one repository and one deployable app. Use versioned database migrations;
 local development and preview deployments must use nonproduction data and storage.
 Keep a safe export/backup path for results and stats before real team data accumulates.
 
-## Build sequence
+## Current Mauve FC baseline
 
-1. **Visual prototype:** Home, Schedule, Results, Players, Stats, and the captain's
-   result-entry flow with clearly labeled sample data. Establish typography,
-   mauve palette, mobile layout, and chart style.
-2. **First complete workflow:** migrations, captain auth, manual fixtures, roster,
-   transactional result publishing, derived stats, and public/private access.
-   Prove that correcting one match updates every affected view.
-3. **League integration:** automatic fixtures, official team scores and full league
-   standings; deduplication, captain overrides, sync health and hourly refresh.
-4. **Team features:** invitations, RSVPs, saved formations, historical season import,
-   richer player cards, and home-screen installation.
-5. **Optional extras:** voting, awards, AI recap drafts based on recorded facts,
-   and detailed event capture. A captain approves generated recaps before publication.
+The original prototype, result-entry flow, LeagueApps integration and team features are in place. Carry these workflows into the multi-club pilot.
 
-Prioritize tests for official/on-field results, missing versus zero stats,
-transactional publishing/corrections, access boundaries, and repeatable imports.
-Include a mobile end-to-end check of the captain's entry flow before real use.
+- **Seasons and matches.** [Season management](season-management.md) covers manual tables, historical imports, previewing a division and team, roster carryover and season-specific refresh. Preserve the distinction between official results, captain overrides and feed standings. Check playoffs, removed fixtures and restored games.
+- **Archive.** Compare one, selected or all seasons. Count club players and guests once across seasons, preserve missing values and use published results. Keep profile charts, position history and captain CSV exports subject to the viewer’s permissions.
+- **Profiles.** [My profile](team-accounts.md#my-profile) covers self-editing, team-only portraits and opt-in contact sharing. Public visibility applies across a club’s seasons. Contact email is independent of sign-in email. Keep relationship notes private and reject stale edits.
+- **Matchday.** Test the phone workflow from availability and lineup suggestions through official publication, attendance, result corrections, recaps, private MVP voting and shareable cards. RSVPs and formation assignments never create appearances.
 
 ## Next milestones
 
-The club now has live accounts, invitations, RSVPs, shared/official lineups,
-home-screen installation, player stats, a historical player directory, guest
-players, playoffs, season completion and fixture removal/restoration.
+The [multi-organization roadmap](multi-organization-roadmap.md) is the approved sequence and defines the acceptance checks. The changes below are planned. [Team accounts](team-accounts.md) describes the current single-club behavior.
 
-Before starting the next season/history milestone, enrich the stable player
-record. Captains can record optional email and phone, how the club knows the
-player, and multiple preferred playing positions. Roster and directory editors
-use the same club-wide record; editing directory details does not add season
-membership or game attendance. Invitations automatically retain their required
-email, including for existing linked players during the initial backfill. Contact
-details survive access revocation and changes between roster/guest roles.
+| Phase | Architecture change |
+| --- | --- |
+| 0 | Preserve Mauve’s existing IDs, links, visibility and history. Snapshot baseline totals, rehearse an isolated restore and test rollback with intervening writes. Review permitted LeagueApps access in parallel. |
+| 1A | Separate the account, organization membership, season permissions and local player link. Require explicit acceptance of each invitation. |
+| 1B | Resolve the organization at runtime. Add club, team and season selection and verify access with two clubs and overlapping seasons. |
+| 1C | Reuse the season and match tools in a private personal organization. Add an account-only career view and upcoming matches. |
+| 2 | Pilot with 5–10 clubs. Validate owner onboarding, co-captain edits, roster corrections and season rollover. |
+| 3 | Isolate provider-specific import rules. Support manual and file fallback, repeatable reconciliation and scheduled refresh with provider limits. |
+| 4 | Open self-service registration, selected personal team handoffs and support tools. Measure retention and operating costs. |
+| 5 | Test peak traffic and recovery at thousands to tens of thousands of clubs. Scale reads, storage and workers based on measurements. |
 
-Contact information and relationship notes are captain-only at this stage.
-Preferred positions appear in the private directory and team-visible profiles,
-with a directory position filter for finding subs. Public profile visibility never
-releases contact details, notes or position preferences. Stale detail edits fail
-rather than overwrite another captain's changes. A contact email is independent
-of the Auth sign-in email.
+### Planned access model
 
-Work through these milestones in order, with a reviewable slice at each step:
+A standard organization contains teams. Each season belongs to a team and keeps its competition, historical name and roster. Give Mauve a default team and hide the team selector for single-team clubs. A recurring team can change names or enter simultaneous competitions.
 
-1. **Season management and historical imports — implemented.** See
-   [season management](season-management.md) for the unified setup flow, manual
-   league tables, previewed LeagueApps imports and season-scoped refresh jobs.
-   Create seasons, connect the
-   appropriate LeagueApps program/team feed for each, carry over selected roster
-   players, and preview historical imports before saving. Reuse stable player
-   identities; distinguish missing stats from recorded zeroes. Keep standings
-   sourced from the league, and preserve playoff/removal rules.
-2. **Club archive and career profiles.** Compare the current season, all seasons
-   or a selected set on Stats. Show goals for/against and win/draw/loss records
-   using official published results. Use stable player IDs to count teammates
-   and guests once across seasons. Individual profiles show career totals, a
-   season-by-season chart and filterable appearance history alongside the bio.
-   Preserve unknown values and public/member visibility. Captains can export
-   scoped results and recorded player rows as CSV. Verify restore from a
-   managed database backup in an isolated project before relying on it for recovery.
-3. **Player personalization — implemented.** Members can edit their photo,
-   bio, hometown, contact details and preferred positions in **My profile**.
-   Portraits are team-only. Email and phone each have a team-sharing switch,
-   off by default. Players and captains can set one public visibility choice
-   per player across all seasons. Captains control roster membership and
-   relationship notes. Contact email is separate from Auth sign-in email.
-   See [profile editing and visibility](team-accounts.md#my-profile).
-4. **RSVP follow-through.** Add deadlines, opt-in reminders and a captain view of
-   unanswered invitations/responses, preserving the distinction between RSVP
-   intent and recorded attendance.
-5. **Matchday stories and awards.** Add shareable result cards, captain-approved
-   recap drafts grounded in recorded facts, and private player-of-the-match
-   voting/team awards.
+| Scope | Authority and data |
+| --- | --- |
+| Account | One verified identity across clubs. Only the account holder can see explicit links across organizations and the combined career. |
+| Organization | Multiple owners manage the organization and every season. All members can read the club directory, historical player statistics, results and leaderboards. Keep the player’s profile and public visibility local to that organization. |
+| Season | Assign multiple captains and players independently. Restrict private matchday reads and management writes to the applicable season. Roster status, match eligibility, attendance and access are separate facts. |
+| Personal organization | Exactly one private space per account, with multiple teams and seasons. Only its owner can read or edit it. Keep unrelated teams’ player lists separate by default. |
+| Public | Publish only owner-approved clubs and their permitted content. Retain Mauve’s existing public site. Personal spaces have no public projection. |
 
-### Mauve FC first, then a second-club pilot
+Enforce [role permissions](multi-organization-roadmap.md#roles-and-permissions) using the saved resource’s organization and season. Split historical reads from private matchday data. Apply the same access checks to database functions, storage, exports, feeds and caches. A captain editing one season cannot use a club-wide player record to reach another season’s private data.
 
-Run the weekly workflow with Mauve FC on phones. Follow a fixture from
-availability and unanswered RSVPs through the shared lineup, then publish the
-result and stats after the match. Shorten that entry flow before adding opt-in
-reminders. Start player personalization with photo, bio and preferred positions.
+Use local player IDs for club totals. Build My Career only from the account holder’s explicitly linked records and own personal appearances. Resolve duplicates before counting overlapping records. Keep private entries and other affiliations out of every club response.
 
-After Mauve can create, run and close out a season comfortably, invite one
-other captain for a pilot. Choose the club from the route or signed-in account
-instead of the build-time club ID, and configure club name, crest and colors.
-Verify that one account can have different roles in different clubs, and that
-each club's private rosters, notes, stats and imports stay isolated. Ask the
-pilot captain to create a season, invite a player and publish a result without
-assistance. Use that onboarding experience before opening self-service club creation.
+### Rollout checks
 
-## Open decisions
+The existing app selects a club at build time and checks club-level access. Its current invitation lookup can claim multiple pending invitations for a verified email. Phase 1 replaces those assumptions. Exercise the [two-club acceptance test](multi-organization-roadmap.md#two-club-acceptance-test) on the database, API and phone UI, including revoked access, late responses and legacy links.
 
-The team-account workflow now lives in `/team/` and `/captain/access/`.
-See [private team accounts](team-accounts.md) for invitation, membership, RSVP,
-lineup sharing and deployment details. Team data uses member-scoped projections;
-it is never included in the public/static snapshot. A verified identity claims
-its pending roster invitation when checking team access. RSVPs and formations
-remain separate from recorded appearances and result statistics.
-
-- Additional season/program IDs when this competition ends.
-- Playing formats and competition rules, including draws, playoffs, and forfeits?
-- Who enters stats, and what can they realistically record after each game?
-
-These refine the design; the first prototype can use the working assumptions above.
+Use the [backlog](../todo.md) for follow-up ideas. Enhanced RSVP reminders, messaging and automated recap writing remain outside the initial multi-organization rollout.

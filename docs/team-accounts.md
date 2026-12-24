@@ -1,5 +1,10 @@
 # Private team accounts and availability
 
+This guide describes **today’s single-club workflow**. The approved
+[roles and permissions](multi-organization-roadmap.md#roles-and-permissions)
+will add organization owners, season-specific captain and player access,
+and explicit acceptance of each invitation. Those changes are planned.
+
 The public club pages and private team workspace use separate projections.
 Signing in is not sufficient for team access: the verified Auth identity must
 have a club membership. A player account links to exactly one roster profile in
@@ -61,9 +66,9 @@ with a stable player/club key; server-side role checks protect every write and
 contact projection. Concurrent changes require reloading instead of silently
 overwriting another edit. Contact email edits do not update Auth credentials.
 
-Member self-editing and verified sign-in email changes remain future work; see
-the [next milestones](architecture.md#next-milestones). Relationship notes will
-remain captain-only when member personalization is introduced.
+Members can edit their own profile as described below. The contact email is
+independent of the verified sign-in email. Relationship notes remain captain-only
+in the current app.
 
 ## My profile
 
