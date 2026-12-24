@@ -141,7 +141,7 @@ Use the Supabase **`deploy_edge_function`** tool for each changed function. Pass
 
 | Function and observed version | Entrypoint | Other files | Gateway and application checks |
 | --- | --- | --- | --- |
-| `player-invite` v2 | `index.ts` | `deno.json` as import map | JWT required. Check the caller’s captain access before privileged account work. |
+| `player-invite` v4 | `index.ts` | `deno.json` as import map | JWT required. Check the caller’s captain access before privileged account work. |
 | `season-import` v3 | `season-import/index.ts` | `season-import/deno.json` as import map and `_shared/leagueapps.ts` | JWT required. Captain authorization and allowed browser origin. |
 | `leagueapps-sync` v3 | `leagueapps-sync/index.ts` | `leagueapps-sync/deno.json` as import map and `_shared/leagueapps.ts` | Gateway JWT off by design. Validate the single-use database job before any outbound fetch. |
 | `season-calendar` v1 | `index.ts` | `calendar.ts`, no import map | Gateway JWT off for calendar subscribers. Read only the public schedule. |
@@ -154,7 +154,7 @@ The server runtime settings are `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, `SU
 
 | Symptom | What happened or what to check |
 | --- | --- |
-| Login works, but invitations or imports fail | A Sites origin change previously broke these calls. Both origins are now allowed. **Still fragile** — the invite builder uses the legacy origin for generated links. Verify that redirect and the dashboard’s login URL before changing hostnames. Keep email verification enabled and open signup disabled for this rollout. Password and email-link access already exist. Custom SMTP was unnecessary for the default link flow. Actual dashboard template contents were not rechecked. |
+| Login works, but invitations or imports fail | A Sites origin change previously broke these calls. Both origins are now allowed. Since `player-invite` v4 on 24 December 2026, generated links use the current origin, covered by `tests/player-invite-links.test.ts`. The address is a constant in the function, so update and redeploy it, and check the dashboard’s login URL, before changing hostnames. Keep email verification enabled and open signup disabled for this rollout. Password and email-link access already exist. Custom SMTP was unnecessary for the default link flow. Actual dashboard template contents were not rechecked. |
 | Invitations behave unexpectedly | The captain copies an invite link. The function does not send the email. The current access lookup can claim all pending invites for the same verified email. This is a known single-club assumption. Test two pending invites before adding a second club. |
 | Editors reset after switching windows | Fixed in `1d6cab5`. Auth refresh and team reads rebuilt the editor. Exercise `tests/workflow_focus_browser.py` after changing session or refresh logic. |
 | “Withdrawn” result or inert review link | Fixed in `6a1ac3c`. A missing score proves only that no final is posted. Select the exact season and fixture, including navigation within an already-open editor. See `tests/league_result_review_browser.py`. |
