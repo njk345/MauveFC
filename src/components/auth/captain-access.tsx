@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ShieldCheck, LogOut } from "lucide-react";
+import { KeyRound, ShieldCheck, LogOut } from "lucide-react";
 import { useAuth } from "./auth-provider";
 import { usePrototype } from "../prototype-provider";
 import type { ReactNode } from "react";
@@ -79,15 +79,21 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
           <Link href="/team/">Matchday hub</Link>
         </nav>
         {auth.live ? (
-          <button
-            className="text-link"
-            onClick={() =>
-              void auth.signOut().catch((e) => setNotice(e.message))
-            }
-          >
-            <LogOut size={14} />
-            Sign out
-          </button>
+          <div className="captain-account">
+            <Link className="text-link" href="/login/?account=password">
+              <KeyRound size={14} />
+              Password
+            </Link>
+            <button
+              className="text-link"
+              onClick={() =>
+                void auth.signOut().catch((e) => setNotice(e.message))
+              }
+            >
+              <LogOut size={14} />
+              Sign out
+            </button>
+          </div>
         ) : (
           <Link className="text-link" href="/login/">
             <ShieldCheck size={14} />

@@ -17,11 +17,14 @@ the captain has shared. Only captains can manage access, save private lineup dra
    person’s email. Create and copy the private invitation; share it directly with
    that player. The application does not send an email.
 2. The player opens the link, presses **Accept invitation** and chooses a
-   password. Subsequent visits use **Password** sign-in. Existing captain email
-   links and code entry remain available under **Email link**.
+   password. Subsequent visits use email and password. Emailed links and code
+   entry remain under **Other ways to sign in**; the default Supabase mailer only
+   delivers those to addresses in the Supabase organization.
 3. Use **Link my profile** to connect the current captain account to their own
    roster entry, so the captain can RSVP without creating a second account.
-4. To remove access, revoke the player’s membership. Their roster profile, match
+4. Anyone signed in can use **Password** in the team or captain area to set or
+   change their own password. A forgotten password still needs a recovery link.
+5. To remove access, revoke the player’s membership. Their roster profile, match
    statistics and historical RSVPs remain. Pending invitations are cancelled.
 
 Email addresses and account status are captain-only. Authentication links remain

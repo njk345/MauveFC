@@ -5107,11 +5107,11 @@ footer {
     font-size: 9px;
     padding: 7px 10px;
   }
-  .captain-navigation > .text-link {
+  .captain-account .text-link {
     font-size: 8px;
     gap: 6px;
   }
-  .captain-navigation > .text-link svg {
+  .captain-account .text-link svg {
     width: 12px;
   }
   .access-panel {
@@ -5372,7 +5372,14 @@ footer {
 .status-active {background:#e4edc5;}
 .status-invited {background:#f2e7cb;}
 .revoke-access {color:#8d4c57;}
-.auth-tabs {margin-bottom:1.5rem;}
+.auth-alternatives {margin-top:1rem;}
+.auth-alternatives summary {width:fit-content;padding:.5rem 0;font-size:12px;color:var(--muted);cursor:pointer;}
+.access-panel form > .button + .text-link {margin-top:.75rem;}
+.captain-account,.team-account {display:flex;flex-shrink:0;align-items:center;gap:1rem;}
+@media(max-width:760px) {
+  .captain-account {flex-direction:column;align-items:start;gap:.25rem;}
+  .page-heading:has(.team-account) {flex-wrap:wrap;}
+}
 .captain-navigation nav {flex-wrap:wrap;}
 
 /* Native selects keep keyboard and mobile picker support, with a shared club style. */

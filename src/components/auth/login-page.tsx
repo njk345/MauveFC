@@ -2,17 +2,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useAuth } from "./auth-provider";
 import { clubId } from "@/lib/supabase/config";
 import { matchdayHref } from "@/lib/matchday-link";
+import { PasswordForm } from "./password-form";
 export function LoginPage() {
   const auth = useAuth(),
     router = useRouter(),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
-    [confirmPassword, setConfirmPassword] = useState(""),
     [mode, setMode] = useState<"password" | "link">("password"),
     [invitation, setInvitation] = useState<{
       token_hash: string;
@@ -22,6 +22,8 @@ export function LoginPage() {
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false),
     [codeMode, setCodeMode] = useState(false),
+    [changingPassword, setChangingPassword] = useState(false),
+    [passwordSaved, setPasswordSaved] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [cooldown, setCooldown] = useState(false);
@@ -29,6 +31,7 @@ export function LoginPage() {
     const query = new URLSearchParams(window.location.search);
     const match = query.get("match");
     if (match) setMatchdayPath(matchdayHref(match, query.get("view") === "report"));
+    if (query.get("account") === "password") setChangingPassword(true);
     const params = new URLSearchParams(window.location.hash.slice(1)),
       token_hash = params.get("token_hash"),
       type = params.get("type");
@@ -65,7 +68,6 @@ export function LoginPage() {
           "That link is invalid or expired. Ask your captain for a new invitation.",
         );
       setInvitation(null);
-      setPassword("");
     } catch (e) {
       auth.finishPasswordSetup();
       setError(e instanceof Error ? e.message : "Could not accept invitation.");
@@ -73,34 +75,23 @@ export function LoginPage() {
       setBusy(false);
     }
   }
-  async function setAccountPassword(e: React.FormEvent) {
-    e.preventDefault();
+  async function finishSetup() {
+    await auth.refreshAccess();
+    auth.finishPasswordSetup();
+    router.push(matchdayPath ?? "/team/");
+  }
+  function showPasswordForm(open: boolean) {
+    setChangingPassword(open);
+    setPasswordSaved(false);
     setError("");
-    if (password !== confirmPassword) {
-      setError("The passwords do not match.");
-      return;
-    }
-    if (password.length < 10) {
-      setError("Use at least 10 characters.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const { error } = await getBrowserClient().auth.updateUser({ password });
-      if (error)
-        throw new Error(
-          "Your password could not be saved. Choose a stronger password or ask your captain for a new link.",
-        );
-      await auth.refreshAccess();
-      auth.finishPasswordSetup();
-      setPassword("");
-      setConfirmPassword("");
-      router.push(matchdayPath ?? "/team/");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save password.");
-    } finally {
-      setBusy(false);
-    }
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+  function changeMode(next: "password" | "link") {
+    setMode(next);
+    setSent(false);
+    setCodeMode(false);
+    setCode("");
+    setError("");
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -163,14 +154,22 @@ export function LoginPage() {
             ? "Your place in the squad."
             : auth.passwordSetup && auth.user
               ? "Set your password."
-              : "Welcome to the club."}
+              : auth.user
+                ? changingPassword
+                  ? "Your password."
+                  : "You’re signed in."
+                : "Welcome to the club."}
         </h1>
         <p>
           {invitation
             ? "Accept your captain’s private invitation, then choose a password."
             : auth.passwordSetup && auth.user
               ? "Choose a password for future team sign-ins."
-              : "Sign in to see the private roster, match availability and shared lineups."}
+              : auth.user
+                ? changingPassword
+                  ? "Set or change the password you use with your email."
+                  : `Signed in as ${auth.user.email}`
+                : "Sign in to see the private roster, match availability and shared lineups."}
         </p>
         {!auth.configured ? (
           <div className="connection-note">
@@ -210,43 +209,28 @@ export function LoginPage() {
             </button>
           </div>
         ) : auth.passwordSetup && auth.user ? (
-          <form onSubmit={setAccountPassword}>
-            <p className="help-text">Signed in as {auth.user.email}</p>
-            <label className="form-field">
-              <span>New password</span>
-              <input
-                required
-                type="password"
-                minLength={10}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <label className="form-field">
-              <span>Confirm password</span>
-              <input
-                required
-                type="password"
-                minLength={10}
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </label>
-            {error && (
-              <p className="auth-error" role="alert">
-                {error}
-              </p>
-            )}
-            <button className="button" disabled={busy}>
-              {busy ? "Saving…" : "Save password & open team"}
-              <ArrowRight size={15} />
-            </button>
-          </form>
+          <PasswordForm
+            email={auth.user.email}
+            submitLabel="Save password & open team"
+            onSaved={finishSetup}
+          />
+        ) : auth.user && changingPassword ? (
+          <PasswordForm
+            email={auth.user.email}
+            submitLabel="Save password"
+            onSaved={() => {
+              showPasswordForm(false);
+              setPasswordSaved(true);
+            }}
+            onCancel={() => showPasswordForm(false)}
+          />
         ) : auth.user ? (
           <>
-            <p>You’re already signed in.</p>
+            {passwordSaved && (
+              <p className="help-text" role="status">
+                Password saved. Next time, sign in with your email and password.
+              </p>
+            )}
             <Link className="button" href={matchdayPath ?? "/team/"}>
               {matchdayPath ? "Open matchday hub" : "Open team area"} <ArrowRight size={15} />
             </Link>
@@ -254,6 +238,14 @@ export function LoginPage() {
               <Link className="text-link" href="/captain/">
                 Open captain’s area <ArrowRight size={15} />
               </Link>
+            )}
+            <button className="text-link" onClick={() => showPasswordForm(true)}>
+              Set or change password <KeyRound size={14} />
+            </button>
+            {error && (
+              <p className="auth-error" role="alert">
+                {error}
+              </p>
             )}
             <button
               className="text-link"
@@ -266,35 +258,12 @@ export function LoginPage() {
           </>
         ) : (
           <form onSubmit={submit}>
-            <div className="tabs auth-tabs" aria-label="Sign-in method">
-              {(
-                [
-                  ["password", "Password"],
-                  ["link", "Email link"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={mode === id ? "selected" : ""}
-                  aria-pressed={mode === id}
-                  onClick={() => {
-                    setMode(id);
-                    setSent(false);
-                    setError("");
-                    setCodeMode(false);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
             <label className="form-field">
-              <span>Invited email</span>
+              <span>Email</span>
               <input
                 required
                 type="email"
-                autoComplete="email"
+                autoComplete="username"
                 value={email}
                 readOnly={sent}
                 onChange={(e) => setEmail(e.target.value)}
@@ -317,6 +286,13 @@ export function LoginPage() {
               <p className="help-text">
                 New player? Open your captain’s invitation first. For a
                 forgotten password, ask your captain for a recovery link.
+              </p>
+            )}
+            {mode === "link" && !sent && (
+              <p className="help-text">
+                We’ll email a one-time link to an existing account. These emails
+                don’t reach every address yet. If yours doesn’t arrive, ask your
+                captain for a recovery link.
               </p>
             )}
             {sent && (
@@ -368,7 +344,7 @@ export function LoginPage() {
                     : sent
                       ? "Verify & sign in"
                       : "Send sign-in link"}
-                <Mail size={15} />
+                <ArrowRight size={15} />
               </button>
             )}
             {sent && (
@@ -385,6 +361,28 @@ export function LoginPage() {
               >
                 Use another email or request another link
                 {cooldown ? " (available in one minute)" : ""}
+              </button>
+            )}
+            {mode === "password" ? (
+              <details className="auth-alternatives">
+                <summary>Other ways to sign in</summary>
+                <button
+                  className="text-link"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => changeMode("link")}
+                >
+                  Email me a sign-in link
+                </button>
+              </details>
+            ) : (
+              <button
+                className="text-link"
+                type="button"
+                disabled={busy}
+                onClick={() => changeMode("password")}
+              >
+                Use my password instead
               </button>
             )}
           </form>
