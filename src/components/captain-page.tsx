@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { resultHref } from "@/lib/matchday-link";
 import { usePrototype } from "./prototype-provider";
-import { date } from "@/lib/format";
+import { date, time } from "@/lib/format";
 import type { GuestChange, LineupPayload, Match, Result } from "@/lib/types";
 import { validateDraft, validateResult } from "@/features/matches/validation";
 import { PageHeading } from "./season-pages";
@@ -30,6 +30,7 @@ import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 import { ResultDecision } from "./result-decision";
 import { useSeasonTeamName } from "./use-season-team-name";
 import { orderMatches } from "@/features/matches/order";
+import { defaultReportMatch, publishBlockedUntilKickoff } from "@/features/matches/kickoff";
 type MatchdayEntry = {
   matchId: string;
   officialLineup?: LineupPayload;
@@ -47,6 +48,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
       roster,
       live,
       seasonId,
+      seasons,
       setSeasonId,
       drafts,
       saveResult,
@@ -124,8 +126,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
     }
     const chosen =
       fixtures.find((m) => m.id === requestedId) ||
-      fixtures.find((m) => !m.result?.published && m.status === "scheduled") ||
-      fixtures[0];
+      defaultReportMatch(fixtures);
     if (chosen) {
       load(chosen);
       if (!newRequest && requested && requested.seasonId !== seasonId)
@@ -240,6 +241,8 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
   }
   const goals = r.stats.reduce((n, s) => n + s.goals, 0),
     attended = r.stats.filter((s) => s.appeared).length;
+  const notPlayed = !!match && publishBlockedUntilKickoff(match, r);
+  const timeZone = seasons.find((s) => s.id === match?.seasonId)?.timeZone;
   if (matchday && !ready) return <p role="status">Loading match report…</p>;
   if (matchday && !reportReady)
     return <p role="status">This fixture’s captain record is unavailable. Refresh the team to try again.</p>;
@@ -421,6 +424,17 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
                 <p>
                   Enter the official result. You can add player details next.
                 </p>
+                {notPlayed && match && (
+                  <p className="kickoff-note" role="status">
+                    <Info size={17} aria-hidden="true" />
+                    <span>
+                      This game hasn’t been played yet. You can enter the score
+                      after kickoff on {date(match.kickoff, "long", timeZone)} at{" "}
+                      {time(match.kickoff, timeZone)}. To record a forfeit or
+                      league adjustment now, change the result basis.
+                    </span>
+                  </p>
+                )}
                 {matchday && match?.source && (
                   <div className="matchday-feed-review">
                     <strong>
@@ -726,13 +740,13 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
                   </button>
                 )}
                 {step < 2 ? (
-                  <button className="button" onClick={next}>
+                  <button className="button" disabled={notPlayed} onClick={next}>
                     {step === 0 ? "Add player details" : "Preview result"}
                     {step === 0 ? <ArrowRight size={16} /> : <Eye size={16} />}
                   </button>
                 ) : (
                   <button
-                    disabled={saving || guestBusy}
+                    disabled={saving || guestBusy || notPlayed}
                     className="button"
                     onClick={() => void save(true)}
                   >

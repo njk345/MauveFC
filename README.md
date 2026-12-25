@@ -118,6 +118,8 @@ and every minute while visible.
 Run `python tests/guests_browser.py` against the production preview on port 3100
 for isolated guest creation/reuse, stats, lineups, exports, directory and privacy
 checks. All service requests are intercepted; tests make no production writes.
+`python tests/home_rsvp_browser.py` checks replying from Home by role and that a
+played score cannot be published before kickoff.
 `python tests/member_players_browser.py` checks private roster/profile access,
 directory filters, public visibility, retries, sign-out races and revocation at
 desktop and mobile widths using intercepted services.

@@ -25,6 +25,7 @@ import type {
   GuestChange,
 } from "@/lib/types";
 import { validateDraft, validateResult } from "@/features/matches/validation";
+import { publishBlockedUntilKickoff } from "@/features/matches/kickoff";
 import { useAuth } from "./auth/auth-provider";
 import {
   readPublicClub,
@@ -287,6 +288,8 @@ export function PrototypeProvider({
       ? validateResult(result, eligible)
       : validateDraft(result, eligible);
     if (errors.length) throw new Error(errors[0]);
+    if (result.published && publishBlockedUntilKickoff(match, result))
+      throw new Error("This game hasn’t been played yet. Publish the score after kickoff.");
     if (auth.live) {
       if (!auth.captain) throw new Error("Captain access required.");
       await writeResult(match, result);
