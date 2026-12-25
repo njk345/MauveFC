@@ -24,12 +24,13 @@ export function CaptainSeason() {
   const season = seasons.find((s) => s.id === seasonId);
   // Mount a new form for each season/revision; background refreshes cannot
   // overwrite an unsaved choice unless the saved season status changed.
+  // Prefix each key: siblings sharing a key can be left behind on other pages.
   return (
     <>
       <SeasonSetup onOpenChange={setSettingUp} />
       {!settingUp && season && (
         <SeasonForm
-          key={`${season.id}:${season.revision ?? 0}`}
+          key={`status:${season.id}:${season.revision ?? 0}`}
           season={season}
           matches={matches}
           league={league}
@@ -39,13 +40,13 @@ export function CaptainSeason() {
       )}
       {!settingUp && live && season?.source === "manual" && (
         <ManualSeasonStandings
-          key={`${season.id}:${season.settingsRevision || 0}`}
+          key={`standings:${season.id}:${season.settingsRevision || 0}`}
           season={season}
         />
       )}
       {!settingUp && season && (
         <SeasonDeletePanel
-          key={`${season.id}:${season.settingsRevision || 0}`}
+          key={`delete:${season.id}:${season.settingsRevision || 0}`}
           season={season}
         />
       )}

@@ -51,6 +51,7 @@ def setup(browser, width=1440, role='captain'):
 
     context.route(API+'/rest/v1/rpc/update_season_details',edit)
     context.route(API+'/rest/v1/rpc/delete_club_season',delete)
+    context.route(API+'/rest/v1/rpc/get_manual_league_results',lambda route:respond(route,None if route.request.method=='OPTIONS' else []))
     context.route(API+'/rest/v1/rpc/get_player_directory',directory)
     return context,page,state
 
@@ -149,6 +150,26 @@ if __name__=='__main__':
             page.get_by_role('button',name='Add a season',exact=True).click()
             expect(page.get_by_role('button',name='Continue',exact=True)).to_be_visible()
             context.close()
+        # Leaving the Season page after switching seasons must not strand its panels on other pages.
+        for source,width in [(source,width) for source in ['leagueapps','manual'] for width in [1440,390]]:
+            context,page,_=setup(browser,width)
+            data['seasons'][0]['source']=source
+            data['seasons'][1]['source']=source
+            page.goto(BASE+'/captain/season/',wait_until='networkidle')
+            selector=page.get_by_role('combobox',name='Season',exact=True)
+            for season_id in [OLD,S,OLD]:
+                selector.select_option(season_id)
+                expect(page.locator('.season-management')).to_have_count(1)
+                expect(page.get_by_role('button',name='Delete season',exact=True)).to_have_count(1)
+            for route in ['/','/schedule/']:
+                if width==390: page.get_by_role('button',name='Open navigation',exact=True).click()
+                page.locator(f'nav a[href="{route}"]:visible').last.click()
+                page.wait_for_url(BASE+route)
+                expect(page.locator('main h1').first).to_be_visible()
+                expect(page.locator('.season-management')).to_have_count(0)
+                expect(page.get_by_role('button',name='Delete season',exact=True)).to_have_count(0)
+                layout(page,width)
+            context.close()
         for role in [None,'player','outsider']:
             context,page,_=setup(browser,390,role)
             page.goto(BASE+'/captain/season/',wait_until='networkidle')
@@ -157,4 +178,4 @@ if __name__=='__main__':
             context.close()
         assert not errors,errors
         browser.close()
-        print('PASS season labels, all metadata fields, validation, stale/reload/retry, switching, confirmation and deletion, profile/stat cleanup with directory preserved, empty-club pages and new-season setup, captain guards, 1440/390/320px; no production mutations.')
+        print('PASS season labels, all metadata fields, validation, stale/reload/retry, switching, leaving without stranded panels, confirmation and deletion, profile/stat cleanup with directory preserved, empty-club pages and new-season setup, captain guards, 1440/390/320px; no production mutations.')
