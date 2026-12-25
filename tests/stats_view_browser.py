@@ -66,6 +66,7 @@ def new_context(browser, kind, width=1440):
         elif path=='/rest/v1/match_drafts': payload=[]
         elif path.endswith('/get_team_club'): assert state['kind'] in ['player','captain']; payload={**data,'lineups':[],'rsvps':[]}
         elif path.endswith('/get_lineup_posts'): payload=[]
+        elif path.endswith('/get_match_story'): payload=dict(recap='')
         elif path.endswith('/get_season_stats'):
             assert body['p_club_id']==C and isinstance(body['p_season_id'],str)
             state['calls']+=1; payload=stats(body['p_season_id'])
