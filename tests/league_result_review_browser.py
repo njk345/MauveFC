@@ -6,7 +6,7 @@ from stats_view_browser import BASE, data, S, OLD, M, match, new_context, errors
 
 LATEST = '77777777-7777-4777-8777-777777777779'
 HISTORICAL = '77777777-7777-4777-8777-777777777780'
-data['league'] = dict(seasonId=S, teamId='8032635', teamName='Test club', standings=[], lastSuccess='2026-11-21T20:00:00Z', state='succeeded')
+data['leagues'] = [dict(kind='leagueapps', seasonId=season, teamId='8032635', teamName='Test club', standings=[], lastSuccess='2026-11-21T20:00:00Z', state='succeeded') for season in [S, OLD]]
 latest = {**copy.deepcopy(match), 'id':LATEST, 'opponent':'Semifinal FC', 'round':3, 'kickoff':'2026-11-20T01:50:00Z', 'source':'leagueapps', 'resultSource':'captain', 'playoffRound':'semifinals', 'needsReview':True, 'leagueScore':None}
 latest['result'].update(home=1,away=1,onFieldHome=1,onFieldAway=1)
 historical = {**copy.deepcopy(match), 'id':HISTORICAL, 'seasonId':OLD, 'opponent':'Historical FC', 'source':'leagueapps', 'resultSource':'captain', 'needsReview':True, 'leagueScore':dict(home=2,away=1,basis='played')}
@@ -48,14 +48,21 @@ with sync_playwright() as p:
         selected(page,M,5,2)
         review(panel,'Semifinal FC');selected(page,LATEST,1,1)
         review(panel,'Forfeit FC');selected(page,forfeit['id'],3,0)
-        # A review in another season selects that season and the exact game.
-        review(panel,'Historical FC');selected(page,HISTORICAL,2,0)
+        # Each season's panel lists only its own reviews.
+        expect(panel.locator('.league-message')).to_have_count(2)
+        expect(panel).not_to_contain_text('Historical FC')
+        # A link to another season's game selects that season and the exact game.
+        page.goto(BASE+'/captain/?match='+HISTORICAL,wait_until='networkidle');selected(page,HISTORICAL,2,0)
         expect(page.get_by_role('combobox',name='Season',exact=True)).to_have_value(OLD)
         page.go_back(wait_until='networkidle');selected(page,forfeit['id'],3,0)
         expect(page.get_by_role('combobox',name='Season',exact=True)).to_have_value(S)
         # Manual season changes must remain usable after following review links.
         page.get_by_role('combobox',name='Season',exact=True).select_option(OLD)
-        selected(page,HISTORICAL,2,0)
+        selected(page,HISTORICAL,2,0,check_url=False)
+        expect(panel.locator('.league-message')).to_have_count(1)
+        review(panel,'Historical FC');selected(page,HISTORICAL,2,0)
+        page.get_by_role('combobox',name='Season',exact=True).select_option(S)
+        expect(panel).not_to_contain_text('Historical FC')
         review(panel,'Semifinal FC');selected(page,LATEST,1,1)
         expect(page.get_by_role('combobox',name='Season',exact=True)).to_have_value(S)
         # The existing unsaved-change protection on the selector remains intact.
