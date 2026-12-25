@@ -5952,6 +5952,8 @@ footer {
 .fixture-remove-dialog .button{font-size:.875rem;min-height:44px;}
 .fixture-remove-confirm{background:#81364d;color:#fff;}
 .fixture-remove-confirm:hover{background:#672c3e;}
+.season-player-record{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:.75rem 0;margin:1rem 0;border-top:1px solid #e2d7df;border-bottom:1px solid #e2d7df;font-size:.875rem;text-align:center;}
+.season-player-record strong{display:block;font-family:var(--display);font-size:1.75rem;font-weight:400;line-height:1.2;}
 .removed-feed-fixtures{border:1px solid #d9cbd5;border-radius:12px;padding:1.25rem;margin-top:2rem;background:#f4eef2;min-width:0;}
 .removed-feed-fixtures h2{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.6rem;}
 .removed-feed-fixtures h2>span{font-family:var(--body);font-size:.875rem;display:grid;place-items:center;min-width:28px;height:28px;padding:0 .35rem;border-radius:20px;background:#e1d1dd;color:#684560;}

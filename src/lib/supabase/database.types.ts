@@ -608,6 +608,14 @@ export type Database = {
         Args: { p_match_id: string; p_response: string }
         Returns: undefined
       }
+      preview_season_player_removal: {
+        Args: { p_season_id: string; p_player_id: string }
+        Returns: Json
+      }
+      remove_season_player: {
+        Args: { p_season_id: string; p_player_id: string; p_expected: Json }
+        Returns: undefined
+      }
       save_roster_player: {
         Args: { p_club_id: string; p_player: Json; p_season_id: string }
         Returns: string

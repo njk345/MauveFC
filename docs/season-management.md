@@ -108,6 +108,18 @@ are not already on the selected season’s roster. Choose a player and select
 **Add player** still creates a new person. Roster additions do not create an
 account, send an invitation or change which profiles are public.
 
+To take someone off a season, open them in **Captain → Roster** and choose
+**Remove from this season**. The confirmation shows the appearances, goals,
+assists, saved lineups and MVP awards that will be cleared. Removal deletes that
+season's player stats (including games in Removed feed fixtures), guest
+assignments, RSVPs, lineup places and MVP picks or votes, so the season leaves
+their profile. Match scores, standings and written recaps are unchanged; a
+"complete" attendance, scorer or assist record becomes "partial" if they
+contributed to it. The club profile, contact details, account access and other
+seasons are kept. Adding the player back does not restore the cleared stats.
+Earlier numbers remain only in the private correction history. To let someone
+leave midseason with their stats intact, keep them on the roster for now.
+
 Only captains can create seasons, stage/import previews, configure manual
 standings or write other-team results. Public projections expose season metadata,
 league team names and standings, never staged previews, job capabilities or

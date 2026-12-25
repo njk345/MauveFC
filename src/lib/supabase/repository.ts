@@ -12,6 +12,7 @@ import type {
   LineupPayload,
   PlayerAccount,
   RsvpResponse,
+  SeasonPlayerRecord,
   SeasonStatsSnapshot,
   DirectoryPlayer,
   GuestChange,
@@ -490,6 +491,29 @@ export async function writePlayer(player: Player, seasonId: string) {
     p_club_id: clubId,
     p_season_id: seasonId,
     p_player: player,
+  });
+  if (error) throw new Error(error.message);
+}
+export async function readSeasonPlayerRecord(
+  seasonId: string,
+  playerId: string,
+): Promise<SeasonPlayerRecord> {
+  const { data, error } = await getBrowserClient().rpc(
+    "preview_season_player_removal",
+    { p_season_id: seasonId, p_player_id: playerId },
+  );
+  if (error) throw new Error(error.message);
+  return data as SeasonPlayerRecord;
+}
+export async function deleteSeasonPlayer(
+  seasonId: string,
+  playerId: string,
+  expected: SeasonPlayerRecord,
+) {
+  const { error } = await getBrowserClient().rpc("remove_season_player", {
+    p_season_id: seasonId,
+    p_player_id: playerId,
+    p_expected: expected,
   });
   if (error) throw new Error(error.message);
 }

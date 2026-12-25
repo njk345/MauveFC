@@ -19,6 +19,7 @@ import {
   RemoveFixtureButton,
   RemovedFeedFixtures,
 } from "./fixture-removal";
+import { RemoveSeasonPlayerButton } from "./season-player-removal";
 export function FixtureManagement() {
   const { seasonId } = usePrototype();
   return <SeasonFixtureManagement key={seasonId} />;
@@ -757,6 +758,19 @@ function SeasonRosterManagement() {
                 Cancel
               </button>
             </div>
+            {season && seasonPlayerIds.has(editing.id) && (
+              <div className="fixture-remove-zone">
+                <RemoveSeasonPlayerButton
+                  key={editing.id}
+                  player={
+                    seasonPlayers.find((p) => p.id === editing.id) || editing
+                  }
+                  season={season}
+                  disabled={busy}
+                  onRemoved={() => setEditing(null)}
+                />
+              </div>
+            )}
           </form>
         ) : (
           <div className="management-empty">

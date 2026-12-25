@@ -82,6 +82,15 @@ export type DirectoryPlayer = Player & {
   guestGames: number;
   appearances: number;
 };
+// Everything removing a player from one season would clear.
+export type SeasonPlayerRecord = {
+  appearances: number;
+  goals: number;
+  assists: number;
+  hiddenGames: number;
+  lineups: number;
+  awards: number;
+};
 export type GuestChange = {
   matchId: string;
   revision: number;

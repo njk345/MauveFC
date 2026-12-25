@@ -19,7 +19,7 @@ See the [approved multi-organization roadmap](docs/multi-organization-roadmap.md
 - in club directory, format player card info better (historical seasons, phone number, email, etc.)
 - generally make website design (layout, stock text, spacing) less AI slop
 - ability to remove a player from a season roster
-    - correct a mistaken entry by previewing and removing affected stats while keeping the player profile
+    - done, pending release: correct a mistaken entry by previewing and removing affected stats while keeping the player profile
     - let someone leave midseason with past appearances and stats intact
     - manage account access separately
 - open password sign-up in Phase 4 and preserve my existing captain account as Mauve’s first owner in Phase 1A

@@ -21,6 +21,7 @@ import type {
   Result,
   Season,
   SeasonDetails,
+  SeasonPlayerRecord,
   GuestChange,
 } from "@/lib/types";
 import { validateDraft, validateResult } from "@/features/matches/validation";
@@ -38,8 +39,14 @@ import {
   writeMatchGuest,
   writeSeasonDetails,
   deleteClubSeason,
+  readSeasonPlayerRecord,
+  deleteSeasonPlayer,
   type GuestInput,
 } from "@/lib/supabase/repository";
+import {
+  seasonPlayerRecord,
+  withoutSeasonPlayer,
+} from "@/features/seasons/remove-player";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 const KEY = "mauve-fc-prototype-v1";
 const initial: PrototypeData = {
@@ -74,6 +81,15 @@ type Context = {
     completed: boolean,
   ) => Promise<void>;
   savePlayer: (player: Player) => Promise<void>;
+  previewSeasonPlayerRemoval: (
+    seasonId: string,
+    playerId: string,
+  ) => Promise<SeasonPlayerRecord>;
+  removeSeasonPlayer: (
+    seasonId: string,
+    playerId: string,
+    expected: SeasonPlayerRecord,
+  ) => Promise<void>;
   saveSeasonDetails: (season: Season, details: SeasonDetails) => Promise<void>;
   deleteSeason: (season: Season, confirmation: string) => Promise<void>;
   changeGuest: (
@@ -463,6 +479,29 @@ export function PrototypeProvider({
           : [...(d.roster || []), { seasonId, playerId: player.id }],
       }));
   }
+  async function previewSeasonPlayerRemoval(id: string, playerId: string) {
+    if (!auth.live) return seasonPlayerRecord(data, id, playerId);
+    if (!auth.captain) throw new Error("Captain access required.");
+    return readSeasonPlayerRecord(id, playerId);
+  }
+  async function removeSeasonPlayer(
+    id: string,
+    playerId: string,
+    expected: SeasonPlayerRecord,
+  ) {
+    if (auth.live) {
+      if (!auth.captain) throw new Error("Captain access required.");
+      await deleteSeasonPlayer(id, playerId, expected);
+      try {
+        await refresh();
+      } catch {
+        setLoadError(
+          "Player removed, but the latest club data could not be refreshed. Reload before making another edit.",
+        );
+      }
+    } else setData((previous) => withoutSeasonPlayer(previous, id, playerId));
+    setResetVersion((version) => version + 1);
+  }
   async function saveSeasonDetails(season: Season, details: SeasonDetails) {
     if (auth.live) {
       if (!auth.captain) throw new Error("Captain access required.");
@@ -563,6 +602,8 @@ export function PrototypeProvider({
         restoreFixture,
         setSeasonComplete,
         savePlayer,
+        previewSeasonPlayerRemoval,
+        removeSeasonPlayer,
         saveSeasonDetails,
         deleteSeason,
         changeGuest,

@@ -98,6 +98,8 @@
 
 **Verified.** In the existing hosted project, `list_migrations` returned 26 rows. In a read-only query against `supabase_migrations.schema_migrations`, each had one stored statement. All names matched the repository in the same order. Comparing checksums of the SQL after trimming surrounding whitespace and trailing semicolons matched **26 of 26**. Versions 18–26 match exactly. This check establishes migration history equivalence, not the absence of later out-of-band schema changes.
 
+Migration 27, `remove_season_player`, was applied on 25 December 2026 as version 20261225181819. Its filename and SQL checksum match the hosted record, and row counts were unchanged.
+
 **Best-supported explanation.** The hosted Supabase connector’s `apply_migration` accepts a project, a snake-case name and SQL. It generates a version when applied. The earlier local filenames kept their authoring prefixes, sometimes days before approval. The team-account deployment was interrupted and the confirmation expired. Later work aligned filenames to the returned hosted version, demonstrated by rename-only commits `bec439d` and `100edc5`. There is no complete call log to attribute every early timestamp to a specific attempt.
 
 <details>
