@@ -58,10 +58,19 @@ def layout(page,width):
         info=row.locator('.match-information').bounding_box();end=row.locator('.match-row-end').bounding_box()
         assert info['x']+info['width']<=end['x']+1 or info['y']+info['height']<=end['y']+1,(width,info,end)
 
-def completed_home_order(page, finish):
-    sections = [page.locator(selector).bounding_box() for selector in
+def completed_home_layout(page, finish, width):
+    record, outcome, latest, standings = sections = [page.locator(selector).bounding_box() for selector in
                 ['.home-record', finish, '.home-result-card', '.home-standings']]
-    assert all(a['y'] + a['height'] <= b['y'] + 1 for a, b in zip(sections, sections[1:])), sections
+    below = lambda a, b: a['y'] + a['height'] <= b['y'] + 1
+    if width > 680:
+        # Same grid as a current season, with the outcome in the next-match spot.
+        assert below(record, outcome) and below(outcome, latest), sections
+        assert abs(outcome['x'] - latest['x']) <= 1 and abs(outcome['width'] - latest['width']) <= 1, sections
+        assert abs(outcome['y'] - standings['y']) <= 1 and outcome['x'] + outcome['width'] <= standings['x'], sections
+        assert abs(record['x'] - standings['x']) <= 1, sections
+        assert latest['y'] - outcome['y'] - outcome['height'] <= 24, sections
+    else:
+        assert all(below(a, b) for a, b in zip(sections, sections[1:])), sections
 
 Path('artifacts').mkdir(exist_ok=True)
 with sync_playwright() as p:
@@ -86,13 +95,13 @@ with sync_playwright() as p:
     context.close()
     for kind in ['captain','player',None]:
         context,page,_,_=new_context(browser,kind,390)
-        for width in [1440,390,320]:
+        for width in [1440,768,390,320]:
             page.set_viewport_size(dict(width=width,height=1000))
             page.goto(BASE+'/',wait_until='networkidle')
             expect(page.locator('.home-champions')).to_contain_text('1–1');expect(page.locator('.home-champions')).to_contain_text('Won on penalties')
             expect(page.get_by_role('heading',name='Next match',exact=True)).to_have_count(0)
             expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('6')
-            completed_home_order(page, '.home-champions')
+            completed_home_layout(page, '.home-champions', width)
             layout(page,width);page.screenshot(path=f'artifacts/season-champions-{kind or "public"}-{width}.png',full_page=True)
             page.goto(BASE+'/results/',wait_until='networkidle')
             winner=page.locator('.match-row.championship-result');expect(winner).to_contain_text('Champions!');expect(winner).to_contain_text('Won on penalties');expect(winner.locator('.form-badge')).to_have_text('W')
@@ -115,10 +124,10 @@ with sync_playwright() as p:
     for phase,title in [('semifinals','Semifinalists.'),('quarterfinals','Quarterfinalists.')]:
         final['playoffRound']=phase;page.reload(wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text(title)
     final['playoffRound']=None;data['league']['standings'][0]['position']=2
-    for width in [1440,390,320]:
+    for width in [1440,768,390,320]:
         page.set_viewport_size(dict(width=width,height=1000));page.reload(wait_until='networkidle')
         expect(page.get_by_label('Season finish')).to_contain_text('5th place.')
-        completed_home_order(page, '.home-season-finish')
+        completed_home_layout(page, '.home-season-finish', width)
         layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
     page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('In progress', exact=True)).to_be_visible()
     page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.get_by_role('heading',name='Next match',exact=True)).to_be_visible()

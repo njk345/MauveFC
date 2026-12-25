@@ -4339,14 +4339,37 @@ footer {
   font-weight: 600;
 }
 .home-dashboard .home-match-grid { gap: 1.15rem; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.home-dashboard .home-match-grid-complete { grid-template-columns: minmax(0, 1fr); }
-.home-dashboard > :is(.home-season-finish, .home-champions) { padding-inline: 0; margin: 0 0 1.15rem; }
+.home-match-grid-complete > :is(.home-season-finish, .home-champions) {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  margin: 0;
+}
 .home-dashboard .home-standings { border-radius: 10px; }
 .home-dashboard .standings-heading { padding: 1rem 1.15rem .7rem; }
 @media (min-width: 681px) {
   .home-match-grid:has(.home-next-match):has(.home-result-card) .home-standings {
     grid-column: 2;
     grid-row: 1 / 3;
+  }
+  .home-match-grid-complete:has(.home-season-finish, .home-champions):has(.home-result-card) {
+    grid-template-rows: auto 1fr;
+  }
+  .home-match-grid-complete:has(.home-season-finish, .home-champions):has(.home-result-card) .home-standings {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .home-match-grid-complete :is(.season-finish-banner, .championship-banner) {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: clamp(1rem, 2.4vw, 1.45rem);
+    border-radius: 10px;
+  }
+  .home-match-grid-complete .championship-copy { flex: 1; }
+  .home-match-grid-complete :is(.season-finish-banner, .championship-banner) > .button {
+    flex-basis: 100%;
+    justify-content: center;
+    margin-left: 0;
   }
 }
 .home-dashboard .standings-heading h2,

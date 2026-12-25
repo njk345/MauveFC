@@ -94,9 +94,13 @@ export function HomePage() {
             </dl>
           </div>
         </div>
-        {season.completed && <HomeSeasonFinish season={season} matches={fixtures} />}
         <div className={season.completed ? "home-match-grid home-match-grid-complete" : "home-match-grid"}>
-          {season.completed ? latestResult : next ? (
+          {season.completed ? (
+            <>
+              <HomeSeasonFinish season={season} matches={fixtures} />
+              {latestResult}
+            </>
+          ) : next ? (
             <FixtureCard match={next} season={season} scheduleUrl={league?.scheduleUrl} />
           ) : latestResult || (
             <article className="home-empty-fixture">
