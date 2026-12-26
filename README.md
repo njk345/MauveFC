@@ -120,6 +120,8 @@ for isolated guest creation/reuse, stats, lineups, exports, directory and privac
 checks. All service requests are intercepted; tests make no production writes.
 `python tests/home_rsvp_browser.py` checks replying from Home by role and that a
 played score cannot be published before kickoff.
+`python tests/public_and_captain_views_browser.py` checks the result pop-up,
+Players list with photos, and captain phone menu for each role.
 `python tests/member_players_browser.py` checks private roster/profile access,
 directory filters, public visibility, retries, sign-out races and revocation at
 desktop and mobile widths using intercepted services.

@@ -88,6 +88,7 @@ with sync_playwright() as p:
   context,page,state=new_context(browser,'captain',width)
   page.goto(BASE+'/captain/fixtures/',wait_until='networkidle')
   page.screenshot(path=f'artifacts/captain-account-{width}.png');fits(page,width)
+  if width==390:page.get_by_role('button',name='Captain menu').click()
   page.get_by_role('link',name='Password',exact=True).click()
   page.get_by_label('New password',exact=True).fill(GOOD);page.get_by_label('Confirm password',exact=True).fill(GOOD)
   page.get_by_role('button',name='Save password',exact=True).click()

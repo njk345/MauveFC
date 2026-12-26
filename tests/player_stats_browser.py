@@ -176,7 +176,7 @@ with sync_playwright() as p:
         for path in ['/players/', '/stats/', '/results/']:
             page.goto(BASE+path, wait_until='networkidle')
             if path in ['/stats/', '/players/'] and kind=='player':
-                expect(page.locator('.leaderboard-table' if path=='/stats/' else '.player-grid')).to_contain_text(names[0])
+                expect(page.locator('.leaderboard-table' if path=='/stats/' else '.player-list')).to_contain_text(names[0])
             else:
                 for name in names: assert name not in page.locator('main').inner_text()
         context.close()
