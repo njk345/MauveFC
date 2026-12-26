@@ -14,6 +14,8 @@ import { PlayoffBadge, FinalsVictory } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { useSeasonTeamName } from "./use-season-team-name";
 import { useAuth } from "./auth/auth-provider";
+import { rsvpsOpen } from "@/features/matches/kickoff";
+import { HomeRsvp } from "./rsvp-control";
 export function FormBadge({ value }: { value: string | null }) {
   return <span className={`form-badge form-${value}`}>{value || "—"}</span>;
 }
@@ -206,6 +208,9 @@ export function FixtureCard({ match, season, scheduleUrl }: {
         </li>
         {venue && <li><MapPin size={16} aria-hidden="true" /> {venue}</li>}
       </ul>
+      {auth.live && auth.user && auth.member && rsvpsOpen(match) && (
+        <HomeRsvp key={`${auth.user.id}:${match.id}`} match={match} />
+      )}
       <div className="matchday-fixture-actions">
         <Link className="button light" href={auth.member ? matchdayHref(match.id) : "/schedule/"}>
           {auth.member ? "Matchday hub" : "View schedule"}

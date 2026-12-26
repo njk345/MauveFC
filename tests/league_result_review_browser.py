@@ -32,7 +32,8 @@ with sync_playwright() as p:
         writes=[]
         page.on('request',lambda request: writes.append(request.url) if '/rpc/save_' in request.url else None)
         page.goto(BASE+'/captain/',wait_until='networkidle')
-        selected(page,M,5,2,check_url=False)
+        # With every game reported, entry opens on the latest one.
+        selected(page,LATEST,1,1,check_url=False)
         panel=page.get_by_role('region',name='LeagueApps connection')
         message=panel.locator('.league-message').filter(has_text='Semifinal FC')
         expect(message).to_contain_text('LeagueApps has no final score posted for this match.')
@@ -40,6 +41,7 @@ with sync_playwright() as p:
         expect(message).to_contain_text('Your captain result and player stats are preserved.')
         expect(panel.locator('.league-message').filter(has_text='Forfeit FC')).to_contain_text('League score 3–1.')
         # Same route: changing only the query must select the requested result.
+        review(panel,'Forfeit FC');selected(page,forfeit['id'],3,0)
         review(panel,'Semifinal FC');selected(page,LATEST,1,1)
         expect(page.locator('.captain-page > .help-text')).to_contain_text('no final score')
         expect(page.locator('#result-editor')).to_be_in_viewport()

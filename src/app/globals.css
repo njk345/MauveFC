@@ -4441,6 +4441,11 @@ footer {
 }
 .home-next-details li { display: flex; align-items: start; gap: .45rem; }
 .home-next-details svg { flex: none; }
+.home-next-match .rsvp-buttons { margin-bottom: 0; }
+.home-next-match .rsvp-buttons button { flex: 1; min-height: 44px; }
+.home-next-match .rsvp-control { margin-bottom: 1rem; }
+.home-next-match .rsvp-control > .text-link { margin-top: .75rem; }
+.home-next-match .rsvp-control > .help-text { margin-top: .5rem; }
 .home-next-match .button { min-height: 44px; font-size: .875rem; }
 .home-next-match button.light {
   border: 1px solid #c8afc7b3;
@@ -5264,7 +5269,7 @@ footer {
 }
 .matchday-details li { display: flex; gap: .4rem; align-items: center; }
 .matchday-details svg { flex: none; color: #d5b5d2; }
-.matchday-fixture .rsvp-control {
+:is(.matchday-fixture, .home-next-match) .rsvp-control {
   min-width: 0;
   max-width: 100%;
   padding: 1rem;
@@ -5272,8 +5277,8 @@ footer {
   background: #fbf7f8;
   color: var(--plum);
 }
-.matchday-fixture .rsvp-control .eyebrow { color: #63445f; }
-.matchday-fixture .rsvp-buttons button { min-width: 0; padding-inline: .8rem; }
+:is(.matchday-fixture, .home-next-match) .rsvp-control .eyebrow { color: #63445f; }
+:is(.matchday-fixture, .home-next-match) .rsvp-buttons button { min-width: 0; padding-inline: .8rem; }
 .matchday-controls, .matchday-report-heading, .matchday-attendance {
   justify-content: space-between;
   gap: .6rem 1rem;
@@ -5286,6 +5291,9 @@ footer {
 .matchday-entry .entry-main { border-radius: 10px; }
 .matchday-report-heading { padding: 1rem clamp(1rem, 3vw, 1.75rem); border-bottom: 1px solid var(--line); }
 .matchday-report-heading h3 { font-size: 1.3rem; }
+.kickoff-note { display: flex; gap: .6rem; padding: .85rem 1rem; border-radius: 6px; background: #f1e6ca; }
+.entry-step .kickoff-note { margin-top: 1rem; color: #5e4811; font-size: .875rem; line-height: 1.5; }
+.kickoff-note svg { flex: none; margin-top: .15rem; }
 .matchday-feed-review, .matchday-attendance {
   margin: 1rem 0;
   padding: .9rem;

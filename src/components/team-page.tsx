@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";
 import {
-  CalendarDays, Check, Clock3, KeyRound, LockKeyhole, LogOut, MapPin, RefreshCw, UserRound, Users,
+  CalendarDays, Clock3, KeyRound, LockKeyhole, LogOut, MapPin, RefreshCw, UserRound, Users,
 } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
@@ -17,27 +17,17 @@ import { Crest, OpponentBadge } from "./brand";
 import { PlayoffBadge } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { MatchGuests } from "./match-guests";
+import { RsvpControl, rsvpChoices as choices } from "./rsvp-control";
 import { matchdayHref, resultHref } from "@/lib/matchday-link";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 import { orderMatches } from "@/features/matches/order";
+import { rsvpsOpen } from "@/features/matches/kickoff";
 import { captureSummary } from "@/features/matches/player-stats";
 import {
   readTeamClub,
-  writeRsvp,
   type TeamSnapshot,
 } from "@/lib/supabase/repository";
-import type { GuestChange, Match, MatchRsvp, Player, RsvpResponse } from "@/lib/types";
-const choices = [
-  ["in", "In"],
-  ["maybe", "Maybe"],
-  ["out", "Out"],
-] as const;
-function rsvpsOpen(match: Match) {
-  return (
-    match.status === "scheduled" &&
-    (!match.kickoff || Date.parse(match.kickoff) > Date.now())
-  );
-}
+import type { GuestChange, Match, MatchRsvp, Player } from "@/lib/types";
 function canReport(match: Match) {
   return match.status !== "cancelled" && (
     match.status === "completed" ||
@@ -510,89 +500,6 @@ function TeamWorkspace() {
           )}
         </section>
       )}
-    </div>
-  );
-}
-function RsvpControl({
-  match,
-  reply,
-  eligible,
-  onRefresh,
-}: {
-  match: Match;
-  reply?: MatchRsvp;
-  eligible: boolean;
-  onRefresh: () => Promise<void>;
-}) {
-  const auth = useAuth(),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  async function respond(response: RsvpResponse | null) {
-    setBusy(true);
-    setError("");
-    try {
-      await writeRsvp(match.id, response);
-      await onRefresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save RSVP.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (!eligible)
-    return (
-      <div className="rsvp-control">
-        <p>
-          {auth.captain
-            ? "Link your player profile to reply for yourself."
-            : "Ask your captain to link you to this season’s roster."}
-        </p>
-        {auth.captain && (
-          <Link className="text-link" href="/captain/access/">
-            Link my profile
-          </Link>
-        )}
-      </div>
-    );
-  return (
-    <div className="rsvp-control">
-      <span className="eyebrow">YOUR RSVP</span>
-      {reply?.needsConfirmation && (
-        <p className="rsvp-reconfirm">
-          Kickoff changed. Please confirm your reply.
-        </p>
-      )}
-      <div className="rsvp-buttons">
-        {choices.map(([id, label]) => (
-          <button
-            key={id}
-            className={`rsvp-${id} ${reply?.response === id && !reply.needsConfirmation ? "chosen" : ""}`}
-            aria-pressed={reply?.response === id && !reply.needsConfirmation}
-            disabled={busy}
-            onClick={() => void respond(id)}
-          >
-            {reply?.response === id && !reply.needsConfirmation && (
-              <Check size={13} />
-            )}{" "}
-            {label}
-          </button>
-        ))}
-      </div>
-      {reply && (
-        <button
-          className="text-link"
-          disabled={busy}
-          onClick={() => void respond(null)}
-        >
-          Clear reply
-        </button>
-      )}
-      {error && (
-        <p className="auth-error" role="alert">
-          {error}
-        </p>
-      )}
-      <span className="help-text">Visible to team members.</span>
     </div>
   );
 }
