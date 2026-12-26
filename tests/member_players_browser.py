@@ -55,12 +55,12 @@ with sync_playwright() as p:
         context,page,state,_=context_for(browser,kind);state['all_private']=True
         for width in [1440,390,320]:
             page.set_viewport_size(dict(width=width,height=1000));page.goto(BASE+'/players/',wait_until='networkidle')
-            expect(page.locator('.player-card')).to_have_count(15);expect(page.locator('.player-grid')).to_contain_text(names[1]);layout(page,width)
+            expect(page.locator('.player-row')).to_have_count(15);expect(page.locator('.player-list')).to_contain_text(names[1]);layout(page,width)
             page.screenshot(path=f'artifacts/member-players-{kind}-{width}.png',full_page=True)
-            page.get_by_role('textbox',name='Search players',exact=True).fill('Alexandra');expect(page.locator('.player-card')).to_have_count(1)
-            page.get_by_role('combobox',name='Filter by position',exact=True).select_option('Forward');expect(page.locator('.player-card')).to_have_count(0)
-            page.get_by_role('button',name='Clear filters',exact=True).click();expect(page.locator('.player-card')).to_have_count(15)
-            page.locator('.player-card').filter(has_text=names[1]).click();expect(page.get_by_role('heading',name=names[1],exact=True)).to_be_visible()
+            page.get_by_role('textbox',name='Search players',exact=True).fill('Alexandra');expect(page.locator('.player-row')).to_have_count(1)
+            page.get_by_role('combobox',name='Filter by position',exact=True).select_option('Forward');expect(page.locator('.player-row')).to_have_count(0)
+            page.get_by_role('button',name='Clear filters',exact=True).click();expect(page.locator('.player-row')).to_have_count(15)
+            page.locator('.player-row').filter(has_text=names[1]).click();expect(page.get_by_role('heading',name=names[1],exact=True)).to_be_visible()
             totals=page.locator('.profile-totals strong');expect(totals.nth(0)).to_have_text('1');expect(totals.nth(1)).to_have_text('2');expect(totals.nth(2)).to_have_text('4');expect(page.locator('.appearance-row')).to_have_count(1);layout(page,width)
             page.screenshot(path=f'artifacts/member-profile-{kind}-{width}.png',full_page=True)
             page.locator('.back-link').click();page.get_by_role('button',name='Club directory',exact=True).click()
@@ -69,7 +69,7 @@ with sync_playwright() as p:
             page.get_by_role('textbox',name='Search club directory',exact=True).fill('');page.get_by_role('combobox',name='Filter player directory',exact=True).select_option('past');expect(page.locator('.directory-player-card')).to_have_count(1);expect(page.locator('.directory-player-card')).to_contain_text('Former Squad Member')
             page.get_by_role('combobox',name='Filter player directory',exact=True).select_option('roster');expect(page.locator('.directory-player-card')).to_have_count(15)
             page.screenshot(path=f'artifacts/member-directory-{kind}-{width}.png',full_page=True)
-            page.get_by_role('button',name='Season profiles',exact=True).click();page.get_by_role('combobox',name='Season',exact=True).select_option(OLD);expect(page.locator('.player-card')).to_have_count(16);expect(page.locator('.player-grid')).to_contain_text('Former Squad Member');page.get_by_role('combobox',name='Season',exact=True).select_option(S)
+            page.get_by_role('button',name='Season profiles',exact=True).click();page.get_by_role('combobox',name='Season',exact=True).select_option(OLD);expect(page.locator('.player-row')).to_have_count(16);expect(page.locator('.player-list')).to_contain_text('Former Squad Member');page.get_by_role('combobox',name='Season',exact=True).select_option(S)
             page.goto(BASE+'/',wait_until='networkidle');no_private(page)
         assert state['profile_calls'] and state['directory_calls'];context.close()
     players[0]['isPublic']=True
@@ -79,13 +79,13 @@ with sync_playwright() as p:
             state['all_private']=all_private
             for width in [1440,390,320]:
                 page.set_viewport_size(dict(width=width,height=1000));page.goto(BASE+'/players/',wait_until='networkidle')
-                expect(page.locator('.player-card')).to_have_count(0 if all_private else 1);expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0);no_private(page);layout(page,width)
+                expect(page.locator('.player-row')).to_have_count(0 if all_private else 1);expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0);no_private(page);layout(page,width)
                 page.goto(BASE+'/players/profile/?id='+ids[1],wait_until='networkidle');expect(page.get_by_role('heading',name='Player not found.',exact=True)).to_be_visible();no_private(page)
         assert state['profile_calls']==0 and state['directory_calls']==0;context.close()
     # Retry a member-only read failure without showing incorrect zero stats.
     context,page,state,_=context_for(browser);state['profile_fail']=True
-    page.goto(BASE+'/players/',wait_until='networkidle');expect(page.get_by_role('button',name='Retry profiles',exact=True)).to_be_visible();expect(page.locator('.player-card')).to_have_count(0)
-    state['profile_fail']=False;page.get_by_role('button',name='Retry profiles',exact=True).click();expect(page.locator('.player-card')).to_have_count(15);context.close()
+    page.goto(BASE+'/players/',wait_until='networkidle');expect(page.get_by_role('button',name='Retry profiles',exact=True)).to_be_visible();expect(page.locator('.player-row')).to_have_count(0)
+    state['profile_fail']=False;page.get_by_role('button',name='Retry profiles',exact=True).click();expect(page.locator('.player-row')).to_have_count(15);context.close()
     # Pending private responses cannot repopulate the page after a real sign-out
     # in another tab. Exercise both profile and directory reads.
     for hold in ['profile_hold','directory_hold']:
@@ -97,10 +97,10 @@ with sync_playwright() as p:
         other=context.new_page();other.goto(BASE+'/team/',wait_until='networkidle');other.get_by_role('button',name='Sign out',exact=True).click()
         expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0)
         for route,value in state['pending']:respond(route,value)
-        state['pending'].clear();page.wait_for_timeout(250);no_private(page);expect(page.locator('.player-card')).to_have_count(0);context.close()
+        state['pending'].clear();page.wait_for_timeout(250);no_private(page);expect(page.locator('.player-row')).to_have_count(0);context.close()
     # Membership revocation is rechecked when the page regains focus.
-    context,page,state,_=context_for(browser);page.goto(BASE+'/players/',wait_until='networkidle');expect(page.locator('.player-card')).to_have_count(15)
-    state['kind']='outsider';page.evaluate('window.dispatchEvent(new Event("focus"))');expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0);expect(page.locator('.player-card')).to_have_count(1);no_private(page);context.close()
+    context,page,state,_=context_for(browser);page.goto(BASE+'/players/',wait_until='networkidle');expect(page.locator('.player-row')).to_have_count(15)
+    state['kind']='outsider';page.evaluate('window.dispatchEvent(new Event("focus"))');expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0);expect(page.locator('.player-row')).to_have_count(1);no_private(page);context.close()
     assert not errors,errors
     print('PASS member/captain private roster and profiles, published totals/history, directory search/filters, public/outsider privacy, retries, sign-out response races, revocation and 320/390/1440px layouts; no production writes')
     browser.close()

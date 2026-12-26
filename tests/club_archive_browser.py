@@ -96,7 +96,7 @@ if __name__ == '__main__':
                 expect(page.locator('.archive-records')).to_contain_text('No published results')
                 expect(page.locator('.leaderboard-table tbody tr')).to_have_count(3)
                 expect(page.locator('.private-stats-row')).to_have_count(0 if kind else 1)
-                expect(page.locator('.leaderboard-table')).to_contain_text(names[1] if kind else 'Private player')
+                expect(page.locator('.leaderboard-table')).to_contain_text(names[1] if kind else '1 private player')
                 assert_mobile_fit(page, width)
                 if not kind:
                     page.screenshot(path=str(artifact / f'stats-{width}.png'), full_page=True)
@@ -120,7 +120,7 @@ if __name__ == '__main__':
 
                 page.goto(BASE + '/players/', wait_until='networkidle')
                 page.get_by_role('button', name='All profiles', exact=True).click()
-                page.locator('.player-card').filter(has_text=names[2]).click()
+                page.locator('.player-row').filter(has_text=names[2]).click()
                 expect(page.locator('h1')).to_have_text(names[2])
                 expect(page.locator('.career-seasons')).to_contain_text('Winter 2025 · NYC Footy')
                 expect(page.locator('.profile-bio')).to_contain_text('Played three positions.')

@@ -26,11 +26,13 @@ with sync_playwright() as p:
  expect(page.locator('.form-errors')).to_contain_text('changed since you opened')
  expect(page.locator('.publish-success')).to_have_count(0)
  assert page.evaluate("localStorage.getItem('mauve-fc-prototype-v1')") is None
+ page.get_by_role('button',name='Captain menu').click()
  page.get_by_role('navigation',name='Captain tools').get_by_role('link',name='Fixtures',exact=True).click()
  expect(page.get_by_role('button',name='Add fixture',exact=True)).to_be_visible()
  page.get_by_role('button',name='Add fixture',exact=True).click()
  expect(page.get_by_role('textbox',name='Opponent',exact=True)).to_be_visible()
  assert page.evaluate('document.documentElement.scrollWidth')==390
+ page.get_by_role('button',name='Captain menu').click()
  page.get_by_role('button',name='Sign out',exact=True).click()
  expect(page.get_by_role('link',name='Captain sign-in',exact=True)).to_be_visible()
  expect(page.get_by_role('button',name='Add fixture',exact=True)).to_have_count(0)

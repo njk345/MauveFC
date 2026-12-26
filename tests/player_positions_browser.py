@@ -66,7 +66,7 @@ def verify(browser, width):
 
         page.goto(BASE + '/players/', wait_until='networkidle')
         page.get_by_role('combobox', name='Filter by position').select_option('Goalkeeper')
-        expect(page.locator('.player-card').filter(has_text=names[1])).to_be_visible()
+        expect(page.locator('.player-row').filter(has_text=names[1])).to_be_visible()
 
         page.goto(BASE + '/team/', wait_until='networkidle')
         page.get_by_role('combobox', name='Match', exact=True).select_option(M)

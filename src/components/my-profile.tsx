@@ -9,6 +9,7 @@ import { positionGroupLabel } from "@/lib/player-positions";
 import { readMyPlayerProfile, writeMyPlayerProfile } from "@/lib/supabase/repository";
 import { preferredPositions, type MyPlayerProfile, type PlayerProfileInput } from "@/lib/types";
 import { useAuth } from "./auth/auth-provider";
+import { forgetPhotos } from "./player-list";
 import { usePrototype } from "./prototype-provider";
 
 function profileFields(profile: MyPlayerProfile): PlayerProfileInput {
@@ -120,6 +121,7 @@ function MyProfileForm({ initial }: { initial: MyPlayerProfile }) {
     setError("");
     try {
       const result = await writeMyPlayerProfile(saved.version, draft);
+      forgetPhotos();
       setSaved(result);
       setDraft(profileFields(result));
       setNotice("Profile saved.");
