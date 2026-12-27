@@ -115,7 +115,7 @@ with sync_playwright() as p:
     context,page,_ = contract['new_context'](browser,None,390)
     context.route(contract['API']+'/rest/v1/rpc/get_public_club',lambda route:route.fulfill(status=503,content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body='{}'))
     page.goto(BASE+'/install/',wait_until='networkidle')
-    expect(page.get_by_role('heading',name='Your club. One tap away.')).to_be_visible()
+    expect(page.get_by_role('heading',name='Add to home screen')).to_be_visible()
     context.close()
     assert not contract['errors'],contract['errors']
     browser.close()

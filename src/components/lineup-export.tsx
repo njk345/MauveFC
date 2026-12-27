@@ -233,7 +233,7 @@ export function LineupExport({ match, teamName, payload, players, label }: Image
         }}
       >
         <div className="lineup-export-heading">
-          <h3 id="lineup-export-title">Save your formation.</h3>
+          <h3 id="lineup-export-title">Save as an image</h3>
           <button
             type="button"
             className="text-link"

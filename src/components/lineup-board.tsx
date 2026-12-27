@@ -241,14 +241,14 @@ export function LineupBoard({
           <span className="eyebrow">{count}v{count}</span>
           <h3>
             {editing
-              ? "Set the shape."
+              ? "Edit lineup"
               : savedDraft
-                ? "Your private draft."
+                ? "Your private draft"
                 : selected
                   ? selected.kind === "official"
-                    ? "The captain’s match plan."
-                    : "An idea from the team."
-                  : "Make a match plan."}
+                    ? "The captain’s match plan"
+                    : "A teammate’s idea"
+                  : "Match lineup"}
           </h3>
         </div>
         <span className="pill">

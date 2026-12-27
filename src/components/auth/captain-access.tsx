@@ -46,7 +46,8 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
         <div className="section page-section">
           <div className="access-panel">
             <ShieldCheck />
-            <h1>The captain’s corner.</h1>
+            <h1>Captain area</h1>
+            <p className="page-slogan">The captain’s corner.</p>
             <p>
               Sign in with your invited email to manage the squad and publish
               results.

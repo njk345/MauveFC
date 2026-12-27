@@ -112,9 +112,9 @@ export function PlayerAccounts() {
   return (
     <div className="section page-section account-management">
       <PageHeading
-        eyebrow="CAPTAIN / PLAYER ACCOUNTS"
-        title="Bring the squad inside."
-        description="Invite each player to their own account. Their team membership is separate from their public profile."
+        title="Player accounts"
+        slogan="Bring the squad inside."
+        note="Having an account doesn’t make a player’s profile public."
       />
       {!live ? (
         <div className="team-empty">
@@ -126,7 +126,7 @@ export function PlayerAccounts() {
           <div className="account-grid">
             <section className="management-form">
               <KeyRound size={25} />
-              <h2>A private invitation.</h2>
+              <h2>Invite a player</h2>
               <p className="account-intro">
                 Choose the player and their email. Copy the invitation and share
                 it directly with that person. No email is sent automatically.
@@ -221,7 +221,7 @@ export function PlayerAccounts() {
             </section>
             <section className="management-form">
               <UserCheck size={25} />
-              <h2>Your place on the roster.</h2>
+              <h2>Your own roster profile</h2>
               <p className="account-intro">
                 Link your captain account to yourself so you can RSVP without a
                 second account.
@@ -263,8 +263,7 @@ export function PlayerAccounts() {
           <section className="account-list" aria-label="Player access">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">MEMBERSHIP</span>
-                <h2>Who has access?</h2>
+                <h2>Who has access</h2>
               </div>
             </div>
             <div className="account-list-head" aria-hidden="true">

@@ -91,7 +91,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Accept invitation',exact=True).click();expect(page.get_by_label('New password',exact=True)).to_be_visible(timeout=15000)
  assert '#' not in page.url
  page.get_by_label('New password',exact=True).fill('a-good-test-password');page.get_by_label('Confirm password',exact=True).fill('wrong-but-long-password');page.get_by_role('button',name='Save password & open team').click();expect(page.locator('.auth-error[role="alert"]')).to_contain_text('do not match')
- page.get_by_label('Confirm password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Save password & open team').click();expect(page.get_by_role('heading',name='Our club. Our corner.')).to_be_visible(timeout=15000)
+ page.get_by_label('Confirm password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Save password & open team').click();expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000)
  assert counts['password']==1
  page.get_by_role('button',name='In',exact=True).click();expect(page.get_by_role('button',name='In',exact=True)).to_have_attribute('aria-pressed','true')
  page.get_by_role('button',name='Maybe',exact=True).click();expect(page.get_by_role('button',name='Maybe',exact=True)).to_have_attribute('aria-pressed','true')
@@ -121,7 +121,7 @@ with sync_playwright() as p:
  page.get_by_role('combobox',name='Your roster profile',exact=True).select_option(ids[0]);page.get_by_role('button',name='Link my profile',exact=True).click()
  print('PASS captain lineup drafts/sharing, responsive pitch, private invitation UI and access revocation',flush=True);context.close()
  context,page,state=new_context(browser,'player');page.goto(BASE+'/login/',wait_until='networkidle');page.evaluate('localStorage.clear()');context.close()
- context,page,state=new_context(browser);page.goto(BASE+'/login/',wait_until='networkidle');page.get_by_role('textbox',name='Email',exact=True).fill('player@example.com');page.get_by_label('Password',exact=True).fill('wrong-password');page.get_by_role('button',name='Sign in',exact=True).click();expect(page.locator('.auth-error[role="alert"]')).to_contain_text('could not be verified');page.get_by_label('Password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Sign in',exact=True).click();expect(page.get_by_role('heading',name='Our club. Our corner.')).to_be_visible();expect(page.get_by_role('heading',name='The captain’s match plan.')).to_be_visible()
+ context,page,state=new_context(browser);page.goto(BASE+'/login/',wait_until='networkidle');page.get_by_role('textbox',name='Email',exact=True).fill('player@example.com');page.get_by_label('Password',exact=True).fill('wrong-password');page.get_by_role('button',name='Sign in',exact=True).click();expect(page.locator('.auth-error[role="alert"]')).to_contain_text('could not be verified');page.get_by_label('Password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Sign in',exact=True).click();expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible();expect(page.get_by_role('heading',name='The captain’s match plan')).to_be_visible()
  expect(page.get_by_role('combobox',name='Official lineups',exact=True)).to_have_value('official-3')
  expect(page.get_by_role('button',name='Save lineup draft',exact=True)).to_have_count(0)
  page.get_by_role('button',name='Create a lineup from this',exact=True).click()

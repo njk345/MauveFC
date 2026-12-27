@@ -122,6 +122,8 @@ checks. All service requests are intercepted; tests make no production writes.
 played score cannot be published before kickoff.
 `python tests/public_and_captain_views_browser.py` checks the result pop-up,
 Players list with photos, and captain phone menu for each role.
+`python tests/page_headings_browser.py` checks that every page has one plain title
+with its slogan underneath, on phone and desktop.
 `python tests/member_players_browser.py` checks private roster/profile access,
 directory filters, public visibility, retries, sign-out races and revocation at
 desktop and mobile widths using intercepted services.

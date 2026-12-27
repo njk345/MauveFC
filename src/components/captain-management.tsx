@@ -79,9 +79,8 @@ function SeasonFixtureManagement() {
   return (
     <div className="section page-section management-page">
       <PageHeading
-        eyebrow="CAPTAIN / FIXTURES"
-        title="Set the next kickoff."
-        description="Maintain the schedule, including reschedules and postponements."
+        title="Fixtures"
+        slogan="Set the next kickoff."
       />
       <div className="management-grid">
         <div>
@@ -356,7 +355,7 @@ function SeasonFixtureManagement() {
           </form>
         ) : (
           <div className="management-empty">
-            <h2>The next chapter starts here.</h2>
+            <h2>No fixture selected</h2>
             <p>Choose a fixture to edit or add the next match.</p>
           </div>
         )}
@@ -458,9 +457,8 @@ function SeasonRosterManagement() {
   return (
     <div className="section page-section management-page">
       <PageHeading
-        eyebrow="CAPTAIN / ROSTER"
-        title="Build the squad."
-        description="Add season players and approve the profile details the club shares publicly."
+        title="Roster"
+        slogan="Build the squad."
       />
       <div className="management-grid">
         <div>
@@ -547,8 +545,7 @@ function SeasonRosterManagement() {
             aria-label="Add an existing player"
             onSubmit={addKnownPlayer}
           >
-            <span className="eyebrow">CLUB DIRECTORY</span>
-            <h2>A familiar face.</h2>
+            <h2>Add from the club directory</h2>
             <p className="help-text">
               Add a known player to {season?.name || "this season"}. Their
               existing profile and past appearances stay together.
@@ -774,7 +771,7 @@ function SeasonRosterManagement() {
           </form>
         ) : (
           <div className="management-empty">
-            <h2>Everyone has a part to play.</h2>
+            <h2>No player selected</h2>
             <p>
               Choose a teammate, add someone from the club directory, or create
               a new player for this season.

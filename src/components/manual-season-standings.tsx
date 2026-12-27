@@ -126,8 +126,7 @@ export function ManualSeasonStandings({ season }: { season: Season }) {
     >
       <div className="section-heading">
         <div>
-          <span className="eyebrow">{season.name} / LEAGUE RECORD</span>
-          <h2>Your league, as recorded.</h2>
+          <h2>League table</h2>
           <p>
             Our fixtures and player stats stay in the usual Fixtures and Results
             tools. Add other teams’ regular-season games here to fill in the

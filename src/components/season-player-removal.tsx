@@ -86,7 +86,6 @@ export function RemoveSeasonPlayerButton({
             aria-labelledby="season-player-remove-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="eyebrow">CAPTAIN / ROSTER</span>
             <h2 id="season-player-remove-title">
               Remove {player.name} from {season.name}?
             </h2>

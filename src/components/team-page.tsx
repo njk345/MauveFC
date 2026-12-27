@@ -56,8 +56,8 @@ export function TeamPage() {
       <div className="section page-section">
         <section className="access-panel">
           <LockKeyhole size={30} />
-          <span className="eyebrow">MEMBERS ONLY</span>
-          <h1>The dressing room.</h1>
+          <h1>Team</h1>
+          <p className="page-slogan">The dressing room.</p>
           <p>
             {auth.user
               ? "Your account does not have team access. Ask your captain for an invitation or to restore your membership."
@@ -231,7 +231,7 @@ function TeamWorkspace() {
       <div className="section page-section">
         <div className="access-panel" role="status">
           <h1>
-            {error ? "Team data is unavailable." : "Loading the dressing room…"}
+            {error ? "Team data is unavailable." : "Loading team…"}
           </h1>
           {error && (
             <>
@@ -263,9 +263,8 @@ function TeamWorkspace() {
   return (
     <div className="section page-section team-page">
       <PageHeading
-        eyebrow="MEMBERS ONLY / THE DRESSING ROOM"
-        title="Our club. Our corner."
-        description="Your fixtures, RSVP, and the captain’s match plan."
+        title="Team"
+        slogan="Our club. Our corner."
       >
         <div className="team-account">
           {auth.playerId && (
@@ -521,7 +520,6 @@ function Availability({
     });
   return (
     <article className="availability-panel">
-      <span className="eyebrow">THE HEADCOUNT</span>
       <h3>Match availability</h3>
       <p className="help-text">RSVPs show who plans to come.</p>
       <div className="availability-counts">

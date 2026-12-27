@@ -90,7 +90,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', headless=True, args=['--no-sandbox'])
     context, page = context_for(browser)
     page.goto(BASE+'/captain/stats/', wait_until='networkidle')
-    expect(page.get_by_role('heading', name='Every contribution counts.')).to_be_visible()
+    expect(page.get_by_role('heading', name='Player stats', exact=True)).to_be_visible()
     expect(page.get_by_role('combobox', name='Choose a game')).to_have_value(M)
     expect(page.get_by_role('spinbutton', name=names[0]+' goals')).to_be_disabled()
     page.get_by_role('checkbox', name=names[0]+' played').check()

@@ -84,7 +84,7 @@ with sync_playwright() as p:
             expect(page.get_by_role('dialog')).to_contain_text('Playoffs · Finals');expect(page.get_by_role('dialog')).to_contain_text('Champions!');page.get_by_role('button',name='Close match details').click()
             page.goto(BASE+'/stats/',wait_until='networkidle')
             expect(card(page,'MATCHES PLAYED')).to_have_text('4');expect(card(page,'GOALS SCORED')).to_have_text('14');expect(card(page,'ASSISTS RECORDED')).to_have_text('5')
-            expect(page.locator('.coverage-panel')).to_contain_text('Playoff matches are included')
+            expect(page.locator('.coverage-panel')).to_contain_text('Playoffs count here')
     context.close()
     context,page=context_for(browser,'captain',390)
     # A real captain result correction from win to loss removes celebrations,
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     page.get_by_role('spinbutton',name='Mauve FC official score').fill('0')
     page.get_by_role('spinbutton',name='Opponent official score').fill('1')
     page.get_by_role('button',name='Add player details',exact=True).click();page.get_by_role('button',name='Preview result',exact=True).click();page.get_by_role('button',name='Publish result',exact=True).click()
-    expect(page.get_by_role('heading',name='Another chapter, published.')).to_be_visible()
+    expect(page.get_by_role('heading',name='Result published')).to_be_visible()
     page.goto(BASE+'/',wait_until='networkidle');home_record(page);expect(page.locator('.home-champions')).to_have_count(0);expect(page.locator('.finals-victory')).to_have_count(0)
     for home,away in [(1,1),(4,1)]:
         final['result'].update(home=home,away=away,onFieldHome=home,onFieldAway=away)

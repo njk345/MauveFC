@@ -91,8 +91,7 @@ export function LeagueConnectionPanel() {
       aria-label="LeagueApps connection"
     >
       <div>
-        <span className="eyebrow">CONNECTED TO LEAGUEAPPS</span>
-        <h2>{league.teamName}</h2>
+        <h2>LeagueApps: {league.teamName}</h2>
         {league.standings[0]?.divisionName && (
           <p>{league.standings[0].divisionName}</p>
         )}
