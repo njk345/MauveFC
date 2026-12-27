@@ -254,9 +254,8 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
     >
       {!matchday && (
         <PageHeading
-          eyebrow="THE CAPTAIN’S CORNER"
-          title="From final whistle to final score."
-          description="A minute for the basics. A little more for the moments that mattered."
+          title="Enter a result"
+          slogan="From final whistle to final score."
         />
       )}
       {!live && (
@@ -280,7 +279,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
       )}
       {!fixtures.length ? (
         <div className="empty-state">
-          <h2>Set the first kickoff.</h2>
+          <h2>No fixtures yet</h2>
           <p>Add a fixture before recording a result.</p>
           <Link className="button" href="/captain/fixtures/">
             Add fixture
@@ -289,8 +288,8 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
       ) : success ? (
         <section className="publish-success">
           <CheckCircle2 size={52} />
-          <span className="eyebrow">THAT’S IN THE BOOKS</span>
-          <h2>Another chapter, published.</h2>
+          <h2>Result published</h2>
+          <p className="page-slogan">That’s in the books.</p>
           <p>
             {teamName} {r.home} – {r.away} {match?.opponent}
           </p>
@@ -319,7 +318,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
           <section className="entry-main">
             {!matchday ? (
               <label className="fixture-select">
-                <span className="eyebrow">CHOOSE A MATCH</span>
+                <span className="eyebrow">Choose a match</span>
                 <select
                   aria-label="Choose a match"
                   disabled={saving || guestBusy}
@@ -419,8 +418,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
             )}
             {step === 0 && (
               <div className="entry-step">
-                <span className="eyebrow">01 / THE SCORE</span>
-                <h2>{matchday && match?.source ? "Review the final score" : "How did we finish?"}</h2>
+                <h2>{matchday && match?.source ? "Review the final score" : "Final score"}</h2>
                 <p>
                   Enter the official result. You can add player details next.
                 </p>
@@ -628,8 +626,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
             )}
             {step === 1 && (
               <div className="entry-step squad-entry">
-                <span className="eyebrow">02 / THE SQUAD</span>
-                <h2>Who made it happen?</h2>
+                <h2>Who played and scored</h2>
                 <p>
                   Record what you know. Leave the rest marked as not recorded.
                 </p>
@@ -644,8 +641,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
             )}
             {step === 2 && (
               <div className="entry-step preview-step">
-                <span className="eyebrow">03 / ONE LAST LOOK</span>
-                <h2>Ready for the club?</h2>
+                <h2>Check and publish</h2>
                 <p>
                   Publishing updates the result and all related statistics
                   together.
@@ -761,42 +757,6 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
               </div>
             </div>
           </section>
-          {!matchday && (
-            <aside className="entry-aside">
-              <span className="eyebrow">A GOOD MATCH REPORT</span>
-              <h3>
-                Keep it simple.
-                <br />
-                Make it count.
-              </h3>
-              <div>
-                <span className="aside-step">01</span>
-                <p>
-                  <strong>Start with the score.</strong>The result is enough to
-                  update the club record.
-                </p>
-              </div>
-              <div>
-                <span className="aside-step">02</span>
-                <p>
-                  <strong>Capture what you know.</strong>Unknown stats stay
-                  unknown. You can add the details later.
-                </p>
-              </div>
-              <div>
-                <span className="aside-step">03</span>
-                <p>
-                  <strong>Preview, then publish.</strong>Corrections update every
-                  affected view.
-                </p>
-              </div>
-              <p className="aside-note">
-                {live
-                  ? "Private drafts and corrections are saved to the club account."
-                  : "Demo drafts and corrections are saved in this browser. Reset the demo any time."}
-              </p>
-            </aside>
-          )}
         </div>
       )}
     </div>

@@ -45,22 +45,23 @@ import { PlayerList } from "./player-list";
 import { PlayerPositionStats } from "./player-position-stats";
 import { MatchStoryPanel } from "./match-story";
 export function PageHeading({
-  eyebrow,
   title,
-  description,
+  slogan,
+  note,
   children,
 }: {
-  eyebrow: string;
   title: string;
-  description: string;
+  slogan: string;
+  /** Only for something the page needs you to know. */
+  note?: string;
   children?: React.ReactNode;
 }) {
   return (
     <div className="page-heading">
       <div>
-        <span className="eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
-        <p>{description}</p>
+        <p className="page-slogan">{slogan}</p>
+        {note && <p>{note}</p>}
       </div>
       {children}
     </div>
@@ -258,16 +259,15 @@ export function SchedulePage() {
   return (
     <div className="section page-section">
       <PageHeading
-        eyebrow={`${season.name} / THE FIXTURE LIST`}
-        title="See you on Thursday."
-        description="The next whistle, the next challenge, the next reason to get together."
+        title="Schedule"
+        slogan="See you on Thursday."
       >
         <span className="outline-label">
           {season.competition} · {season.format}
         </span>
       </PageHeading>
       <LeaguePageNote />
-      <div className="schedule-layout">
+      <div className={live ? undefined : "schedule-layout"}>
         <div>
           <div className="list-toolbar">
             <div className="tabs" aria-label="Schedule filter">
@@ -300,12 +300,12 @@ export function SchedulePage() {
                 <Crest />
                 <h2>
                   {live && !fixtures.length
-                    ? "The next kickoff is on its way."
-                    : "All played out."}
+                    ? "No fixtures yet"
+                    : "No upcoming matches"}
                 </h2>
                 <p>
                   {live
-                    ? "No upcoming fixtures have been announced."
+                    ? "The next kickoff will show here once it’s announced."
                     : "No upcoming fixtures in this sample season."}
                 </p>
                 <button
@@ -318,32 +318,13 @@ export function SchedulePage() {
             )}
           </div>
         </div>
-        {live ? (
+        {!live && (
           <aside className="schedule-aside">
-            <span className="eyebrow">THE NEXT KICKOFF</span>
-            <h3>
-              Same club.
-              <br />
-              New chapter.
-            </h3>
-            <p>
-              Fixtures and scores come from the LeagueApps schedule. Times are
-              shown in New York time. Check the league page for match-day
-              changes.
-            </p>
-          </aside>
-        ) : (
-          <aside className="schedule-aside">
-            <span className="eyebrow">OUR THURSDAY HOME</span>
             <div className="pitch-illustration" aria-hidden="true">
               <div />
               <span>5</span>
             </div>
-            <h3>
-              Under the lights.
-              <br />
-              By the water.
-            </h3>
+            <h3>Pier 5</h3>
             <p>Our sample fixtures are set at Brooklyn Bridge Park, Pier 5.</p>
             <a
               href="https://www.google.com/maps/search/?api=1&query=Brooklyn+Bridge+Park+Pier+5"
@@ -367,11 +348,10 @@ export function SchedulePage() {
   );
 }
 export function ResultsPage() {
-  const { matches, seasonId, setSeasonId, seasons } = usePrototype();
+  const { matches, seasonId, setSeasonId } = usePrototype();
   const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const linkOpened = useRef(false);
-  const season = seasons.find((s) => s.id === seasonId)!;
   const selected = matches.find((match) => match.id === selectedId && match.status === "completed" && match.result?.published);
 
   useEffect(() => {
@@ -393,9 +373,8 @@ export function ResultsPage() {
   return (
     <div className="section page-section">
       <PageHeading
-        eyebrow={`${season.name} / THE FINAL WHISTLE`}
-        title="The results are in."
-        description="Every win earned. Every lesson taken. Every chapter in mauve."
+        title="Results"
+        slogan="The results are in."
       />
       <LeaguePageNote />
       <div className="results-summary">
@@ -460,8 +439,8 @@ export function ResultsPage() {
           ))
         ) : (
           <div className="empty-state">
-            <h3>No results here yet.</h3>
-            <p>Try another filter or publish a result in the captain’s area.</p>
+            <h3>No results here yet</h3>
+            <p>Scores show here once a captain publishes them.</p>
           </div>
         )}
       </div>

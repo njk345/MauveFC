@@ -148,18 +148,20 @@ export function LoginPage() {
     <div className="section page-section login-page">
       <section className="access-panel">
         <ShieldCheck size={30} />
-        <span className="eyebrow">PRIVATE TEAM TOOLS</span>
         <h1>
           {invitation
-            ? "Your place in the squad."
+            ? "Accept your invitation"
             : auth.passwordSetup && auth.user
               ? "Set your password."
               : auth.user
                 ? changingPassword
                   ? "Your password."
                   : "You’re signed in."
-                : "Welcome to the club."}
+                : "Sign in"}
         </h1>
+        {!invitation && !auth.user && (
+          <p className="page-slogan">Welcome to the club.</p>
+        )}
         <p>
           {invitation
             ? "Accept your captain’s private invitation, then choose a password."

@@ -141,7 +141,7 @@ if __name__=='__main__':
             layout(page,width)
             for route in ['/','/schedule/','/results/','/stats/','/team/']:
                 page.goto(BASE+route,wait_until='networkidle')
-                expect(page.locator('main')).to_contain_text('A new season awaits.')
+                expect(page.locator('main')).to_contain_text('No seasons yet')
                 layout(page,width)
             page.goto(BASE+'/players/',wait_until='networkidle')
             page.get_by_role('button',name='Club directory',exact=True).click()

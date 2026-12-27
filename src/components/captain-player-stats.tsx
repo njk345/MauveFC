@@ -21,9 +21,8 @@ export function CaptainPlayerStats() {
   return (
     <div className="section page-section captain-stats-page">
       <PageHeading
-        eyebrow="CAPTAIN / PLAYER STATS"
-        title="Every contribution counts."
-        description="Record goals, assists and attendance for this season’s games, including past matches."
+        title="Player stats"
+        slogan="Every contribution counts."
       />
       <p className="stats-privacy-note">
         <LockKeyhole size={17} /> Player names and individual stats stay private
@@ -204,7 +203,6 @@ function SeasonStatsEditor({
     <>
       <div className="stats-season-summary">
         <div>
-          <span className="eyebrow">SEASON RECORD</span>
           <h2>{seasons.find((s) => s.id === seasonId)?.name}</h2>
           <p>
             {recordedGames} of{" "}
@@ -408,7 +406,6 @@ function SeasonStatsEditor({
             )}
           </form>
           <aside className="stats-match-history" aria-label="Match history">
-            <span className="eyebrow">BACKFILL & REVIEW</span>
             <h2>Match history</h2>
             <p>Choose a game to fill in the gaps.</p>
             {fixtures.map((m) => (

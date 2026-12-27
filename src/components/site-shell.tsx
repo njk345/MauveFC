@@ -163,13 +163,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   ? "Loading the club…"
                   : loadError
                     ? "We couldn’t load the club."
-                    : "A new season awaits."}
+                    : "No seasons yet"}
               </h1>
               <p>
                 {loadError ||
                   (!ready
                     ? "One moment, please."
-                    : "Your captain is preparing the first season.")}
+                    : "Your captain is still setting up the first season.")}
               </p>
               {loadError && (
                 <button

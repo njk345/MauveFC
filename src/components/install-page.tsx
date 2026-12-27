@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Download, Share, Smartphone } from "lucide-react";
+import { ArrowUpRight, Check, Download, Share } from "lucide-react";
 import { useInstall, type InstallPlatform } from "./install-provider";
 import { PageHeading } from "./season-pages";
 
@@ -13,9 +13,8 @@ export function InstallPage() {
   return (
     <div className="section page-section install-page">
       <PageHeading
-        eyebrow="MAUVE FC / ON YOUR HOME SCREEN"
-        title="Your club. One tap away."
-        description="Keep the next match, your RSVP, and the match plan close. Add Mauve FC to your phone or computer."
+        title="Add to home screen"
+        slogan="Your club. One tap away."
       />
       <div className="install-grid">
         <aside className="install-preview">
@@ -26,8 +25,7 @@ export function InstallPage() {
             alt="Mauve FC app icon"
           />
           <h2>Mauve FC</h2>
-          <span className="eyebrow">THURSDAY NIGHTS. MAUVE FOREVER.</span>
-          <p>A little club football on your home screen.</p>
+          <p>Thursday nights. Mauve forever.</p>
           <ul>
             <li>
               <Check size={16} />
@@ -55,7 +53,7 @@ export function InstallPage() {
             <>
               <span className="install-ready">
                 <Check size={18} />
-                READY FOR KICKOFF
+                Installed
               </span>
               <h2 id="install-title">You’re all set.</h2>
               <p>
@@ -68,10 +66,7 @@ export function InstallPage() {
             </>
           ) : (
             <>
-              <span className="eyebrow">
-                <Smartphone size={16} /> TAKE THE CLUB WITH YOU
-              </span>
-              <h2 id="install-title">Add Mauve FC.</h2>
+              <h2 id="install-title">Add Mauve FC</h2>
               {available && (
                 <div className="install-native">
                   <button

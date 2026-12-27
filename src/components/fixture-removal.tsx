@@ -52,7 +52,6 @@ export function RemoveFixtureButton({
             aria-labelledby="fixture-remove-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="eyebrow">CAPTAIN / FIXTURES</span>
             <h2 id="fixture-remove-title">Remove this fixture?</h2>
             <p>
               <strong>Mauve FC vs {match.opponent}</strong>

@@ -90,11 +90,8 @@ export function StatsPage() {
   return (
     <div className="section page-section stats-page">
       <PageHeading
-        eyebrow={
-          scope === "current" ? season?.name || "Season" : "CLUB ARCHIVE"
-        }
-        title="Our game, by the numbers."
-        description="Compare club results and player contributions across seasons."
+        title="Stats"
+        slogan="Our game, by the numbers."
       >
         <span className="outline-label">Published results only</span>
       </PageHeading>
@@ -156,7 +153,7 @@ export function StatsPage() {
       {scope === "current" && <LeaguePageNote />}
       <div className="stat-cards">
         {[
-          [stats.played, "MATCHES PLAYED", "Every chapter so far"],
+          [stats.played, "MATCHES PLAYED", `${stats.wins}W ${stats.draws}D ${stats.losses}L`],
           [stats.goalsFor, "GOALS SCORED", "Official team total"],
           [
             `${stats.goalDifference > 0 ? "+" : ""}${stats.goalDifference}`,
@@ -202,7 +199,7 @@ export function StatsPage() {
         <div className="panel-top">
           <div>
             <h2>
-              {compare ? "Scoring across seasons" : "Goals, game by game."}
+              {compare ? "Scoring across seasons" : "Goals by match"}
             </h2>
           </div>
           <div className="chart-legend">
@@ -302,8 +299,8 @@ export function StatsPage() {
       </div>
       <div className="section-heading leaderboard-heading">
         <div>
-          <span className="eyebrow">INDIVIDUAL IMPACT</span>
-          <h2>The difference makers.</h2>
+          <h2>Player leaders</h2>
+          <p className="page-slogan">The difference makers.</p>
         </div>
         <div className="tabs" aria-label="Rank players by">
           {(["goals", "assists", "appearances"] as const).map((m) => (
@@ -453,7 +450,7 @@ export function StatsPage() {
       <div className="coverage-panel">
         <Info size={22} />
         <div>
-          <h3>The numbers need context.</h3>
+          <h3>About these numbers</h3>
           {data?.appearanceRecords != null && data.goalRecords != null && (
             <ul className="archive-coverage">
               <li>
@@ -477,17 +474,13 @@ export function StatsPage() {
             </ul>
           )}
           <p>
-            Playoff matches are included in these totals. Home’s record and
-            league standings cover the regular season. Matches, team goals and
-            goal difference come exclusively from final match results. Assists
-            are the sum of recorded player assists, including players with
-            private profiles.{" "}
+            Playoffs count here, but not in Home’s record or the league table.
+            Assists include players with private profiles
             {data
-              ? `Coverage includes partial records. Assists were fully recorded for ${data.assistsCompleteMatches} of ${stats.played} matches.`
-              : "Assist recording coverage is currently unavailable."}{" "}
-            Unknown counts stay unknown. Individual goal totals can differ from
-            the team score when attribution is incomplete, own goals are
-            recorded, or the result is adjusted.
+              ? `, and were fully recorded for ${data.assistsCompleteMatches} of ${stats.played} matches`
+              : ""}
+            . Player goals may not add up to the team score when a scorer wasn’t
+            recorded, there was an own goal, or the result was adjusted.
           </p>
         </div>
       </div>

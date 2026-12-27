@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { CheckCircle2, Save } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
-import { PageHeading } from "./season-pages";
 import { HomeSeasonFinish } from "./season-finish";
 import { ordinal } from "@/features/matches/season-finish";
 import type { LeagueConnection, Match, Season } from "@/lib/types";
@@ -52,10 +51,10 @@ export function CaptainSeason() {
       )}
       {!settingUp && !season && (
         <div className="section page-section">
-          <h1>A new season awaits.</h1>
+          <h2>No seasons yet</h2>
           <p>
-            Add a season to start the next chapter. All players remain in your
-            club directory.
+            Add a season to get started. All players remain in your club
+            directory.
           </p>
         </div>
       )}
@@ -94,11 +93,10 @@ function SeasonForm({
   };
   return (
     <div className="section page-section season-management">
-      <PageHeading
-        eyebrow="THE CAPTAIN’S CORNER"
-        title="Make this season yours."
-        description="Update season details, close the campaign, or manage its history."
-      />
+      <div className="season-edit-heading">
+        <h2>Edit this season</h2>
+        <p className="page-slogan">Make this season yours.</p>
+      </div>
       <SeasonPropertiesForm
         key={`${season.id}:${season.settingsRevision || 0}`}
         season={season}

@@ -12,6 +12,7 @@ import type {
   SeasonImportTeamChoice,
   SeasonSetupInput,
 } from "@/lib/types";
+import { PageHeading } from "./season-pages";
 
 const terms = ["Winter", "Spring", "Summer", "Fall"] as const;
 const teamNames = (text: string) =>
@@ -180,21 +181,17 @@ export function SeasonSetup({
   }
   return (
     <section className="section season-setup" aria-label="Season setup">
-      <div className="season-setup-heading">
-        <div>
-          <span className="eyebrow">ONE CLUB / EVERY CHAPTER</span>
-          <h1>Your seasons, together.</h1>
-          <p>
-            Create a season manually or bring in a LeagueApps team’s results.
-            Use the season selector above to explore each chapter.
-          </p>
-        </div>
+      <PageHeading
+        title="Seasons"
+        slogan="Your seasons, together."
+        note="Create a season by hand or bring in a LeagueApps team’s results. The season selector above switches between them."
+      >
         {!input && (
           <button className="button" onClick={start} disabled={!live}>
             <Plus size={17} /> Add a season
           </button>
         )}
-      </div>
+      </PageHeading>
       {!live && (
         <p className="help-text">
           Season creation is available in the connected club.
@@ -278,7 +275,7 @@ export function SeasonSetup({
             <fieldset disabled={busy}>
               {step === 1 && (
                 <>
-                  <h2>Start with the season.</h2>
+                  <h2>Season details</h2>
                   <div
                     className="season-source-options"
                     role="group"
@@ -740,7 +737,7 @@ export function SeasonSetup({
               )}
               {step === 3 && (
                 <div className="season-review">
-                  <h2>A new chapter, ready to save.</h2>
+                  <h2>Check and save</h2>
                   <dl>
                     {[
                       [

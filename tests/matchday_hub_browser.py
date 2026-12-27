@@ -109,7 +109,7 @@ if __name__ == "__main__":
             fixture = page.locator(".matchday-fixture")
             expect(fixture).to_contain_text(VENUE)
             expect(fixture).to_contain_text("4:00 PM PDT")
-            expect(page.get_by_role("heading", name="The captain’s match plan.")).to_be_visible()
+            expect(page.get_by_role("heading", name="The captain’s match plan")).to_be_visible()
             expect(page.get_by_role("button", name="Result & player stats")).to_have_count(0)
             page.get_by_role("button", name="In", exact=True).click()
             expect(page.get_by_role("button", name="In", exact=True)).to_have_attribute("aria-pressed", "true")
@@ -131,7 +131,7 @@ if __name__ == "__main__":
                 continue
             expect(page.get_by_text("LeagueApps score needs review")).to_be_visible()
             page.get_by_role("button", name="Availability & lineup").click()
-            expect(page.get_by_role("heading", name="The captain’s match plan.")).to_be_visible()
+            expect(page.get_by_role("heading", name="The captain’s match plan")).to_be_visible()
             page.get_by_role("button", name="Result & player stats").click()
             expect(page).to_have_url(REPORT_URL)
             expect(page.get_by_text("LeagueApps reports 6–3")).to_be_visible()
@@ -150,7 +150,7 @@ if __name__ == "__main__":
             assert not saved
             page.once("dialog", lambda dialog: dialog.dismiss())
             page.get_by_role("button", name="Availability & lineup").click()
-            expect(page.get_by_role("heading", name="Who made it happen?")).to_be_visible()
+            expect(page.get_by_role("heading", name="Who played and scored")).to_be_visible()
             for width in [320, 390, 1440]:
                 page.set_viewport_size({"width": width, "height": 1080})
                 assert page.evaluate("document.documentElement.scrollWidth") <= width
@@ -158,7 +158,7 @@ if __name__ == "__main__":
             page.get_by_role("button", name="Preview result").click()
             assert not saved
             page.get_by_role("button", name="Publish result", exact=True).click()
-            expect(page.get_by_role("heading", name="Another chapter, published.")).to_be_visible()
+            expect(page.get_by_role("heading", name="Result published")).to_be_visible()
             expect(fixture).to_contain_text("6 – 3")
             assert len(saved) == 1
             context.close()

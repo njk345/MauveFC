@@ -50,7 +50,7 @@ def publish(page):
     page.get_by_role('button',name='Add player details',exact=True).click()
     page.get_by_role('button',name='Preview result',exact=True).click()
     page.get_by_role('button',name='Publish result',exact=True).click()
-    expect(page.get_by_role('heading',name='Another chapter, published.')).to_be_visible()
+    expect(page.get_by_role('heading',name='Result published')).to_be_visible()
 
 def layout(page,width):
     assert page.evaluate('document.documentElement.scrollWidth')<=width

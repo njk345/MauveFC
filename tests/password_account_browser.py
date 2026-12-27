@@ -63,7 +63,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Use my password instead',exact=True).click()
  expect(page.get_by_role('textbox',name='Email',exact=True)).to_have_value('player@example.com')
  page.get_by_label('Password',exact=True).fill(GOOD);page.get_by_role('button',name='Sign in',exact=True).click()
- expect(page.get_by_role('heading',name='Our club. Our corner.')).to_be_visible(timeout=15000)
+ expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000)
  print('PASS password-first sign-in, optional emailed link and return to password',flush=True)
  # A signed-in player reaches the form from the Team area.
  page.get_by_role('link',name='Password',exact=True).click()
