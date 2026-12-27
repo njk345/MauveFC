@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
+  LockKeyhole,
   Mail,
   MapPin,
   Pencil,
@@ -28,7 +29,7 @@ import {
 import { CalendarButton, FormBadge, MatchRow } from "./matches";
 import { Crest, Jersey, OpponentBadge } from "./brand";
 import { date, time } from "@/lib/format";
-import type { Match } from "@/lib/types";
+import type { Match, Player, Result } from "@/lib/types";
 import { LeaguePageNote } from "./league-connection";
 import { useAuth } from "./auth/auth-provider";
 import { playerPhotoSrc } from "@/lib/player-photo";
@@ -40,6 +41,7 @@ import { usePlayerProfileExtras, usePlayerProfiles } from "./use-player-profiles
 import { useSeasonTeamName } from "./use-season-team-name";
 import { seasonSelectorLabel } from "@/features/seasons/details";
 import { PlayerCareer } from "./player-career";
+import { PlayerList } from "./player-list";
 import { PlayerPositionStats } from "./player-position-stats";
 import { MatchStoryPanel } from "./match-story";
 export function PageHeading({
@@ -61,6 +63,71 @@ export function PageHeading({
         <p>{description}</p>
       </div>
       {children}
+    </div>
+  );
+}
+/** Only captains receive every player's stats here, so counts and recording
+ * gaps would mislead anyone else. They see the public scorers instead. */
+function MatchScoresheet({
+  result: r,
+  players,
+  fullRecord,
+}: {
+  result: Result;
+  players: Player[];
+  fullRecord: boolean;
+}) {
+  const scorers = r.stats.filter((s) => s.goals > 0);
+  if (!fullRecord && !scorers.length && !r.ownGoals && r.basis === "played")
+    return null;
+  return (
+    <div className="detail-stats">
+      {(fullRecord || scorers.length > 0 || r.ownGoals > 0) && (
+        <h3>On the scoresheet</h3>
+      )}
+      {scorers.map((s) => (
+        <div key={s.playerId}>
+          <Link href={playerHref(s.playerId)}>
+            {players.find((p) => p.id === s.playerId)?.name}
+          </Link>
+          <strong>
+            {s.goals} {s.goals === 1 ? "goal" : "goals"}
+          </strong>
+        </div>
+      ))}
+      {r.ownGoals > 0 && (
+        <div>
+          Opposition own goals <strong>{r.ownGoals}</strong>
+        </div>
+      )}
+      {!fullRecord && scorers.length > 0 && (
+        <p>Only players with public profiles are named.</p>
+      )}
+      {fullRecord && r.scorers !== "complete" && (
+        <p>
+          Scorer attribution is{" "}
+          {r.scorers === "unrecorded" ? "not recorded" : "partial"}.
+        </p>
+      )}
+      {fullRecord && r.assists === "unrecorded" && (
+        <p>Assists were not recorded for this match.</p>
+      )}
+      {r.basis !== "played" && (
+        <p>
+          Official score adjusted: {r.reason}. On-field: {r.onFieldHome}–
+          {r.onFieldAway}.
+        </p>
+      )}
+      {fullRecord && (
+        <div>
+          Attendance{" "}
+          <strong>
+            {r.attendance === "unrecorded"
+              ? "Not recorded"
+              : `${r.stats.filter((s) => s.appeared).length} recorded · ${r.attendance}`}
+          </strong>
+        </div>
+      )}
     </div>
   );
 }
@@ -123,49 +190,11 @@ export function MatchDetails({
               timeZone={seasons.find((season) => season.id === match.seasonId)?.timeZone}
               live={live}
             />
-            <div className="detail-stats">
-              <h3>On the scoresheet</h3>
-              {r.stats
-                .filter((s) => s.goals > 0)
-                .map((s) => (
-                  <div key={s.playerId}>
-                    <Link href={playerHref(s.playerId)}>
-                      {players.find((p) => p.id === s.playerId)?.name}
-                    </Link>
-                    <strong>
-                      {s.goals} {s.goals === 1 ? "goal" : "goals"}
-                    </strong>
-                  </div>
-                ))}
-              {r.ownGoals > 0 && (
-                <div>
-                  Opposition own goals <strong>{r.ownGoals}</strong>
-                </div>
-              )}
-              {r.scorers !== "complete" && (
-                <p>
-                  Scorer attribution is{" "}
-                  {r.scorers === "unrecorded" ? "not recorded" : "partial"}.
-                </p>
-              )}
-              {r.assists === "unrecorded" && (
-                <p>Assists were not recorded for this match.</p>
-              )}
-              {r.basis !== "played" && (
-                <p>
-                  Official score adjusted: {r.reason}. On-field: {r.onFieldHome}
-                  –{r.onFieldAway}.
-                </p>
-              )}
-              <div>
-                Attendance{" "}
-                <strong>
-                  {r.attendance === "unrecorded"
-                    ? "Not recorded"
-                    : `${r.stats.filter((s) => s.appeared).length} recorded · ${r.attendance}`}
-                </strong>
-              </div>
-            </div>
+            <MatchScoresheet
+              result={r}
+              players={players}
+              fullRecord={!live || auth.captain}
+            />
             <Link
               className="button secondary"
               href={`/captain/?match=${match.id}`}
@@ -527,6 +556,21 @@ export function PlayersPage() {
             Retry profiles
           </button>
         </div>
+      ) : live && !profiles.teamView && !roster.length ? (
+        <div className="empty-state">
+          <LockKeyhole size={24} aria-hidden="true" />
+          <h2>No public profiles to show.</h2>
+          <p>
+            {auth.user
+              ? "Your account doesn’t have team access. Ask your captain for an invitation."
+              : "Sign in with your team account to see the squad."}
+          </p>
+          {!auth.user && (
+            <Link className="button" href="/login/">
+              Team sign-in
+            </Link>
+          )}
+        </div>
       ) : (
         <>
           <div className="roster-toolbar">
@@ -566,37 +610,11 @@ export function PlayersPage() {
                 ))}
               </select>
             </label>
-            <span className="muted small-text">{filtered.length} players</span>
+            <span className="muted small-text">{filtered.length} {filtered.length === 1 ? "player" : "players"}</span>
           </div>
-          <div className="player-grid">
-            {filtered.map((p, i) => (
-              <Link className="player-card" href={playerHref(p.id)} key={p.id}>
-                <div className={`player-shirt jersey-tone-${i % 3}`}>
-                  <span className="shirt-number">
-                    {String(p.number).padStart(2, "0")}
-                  </span>
-                  <Jersey number={p.number} />
-                  <span className="player-initials">{p.initials}</span>
-                  <ArrowUpRight size={20} />
-                </div>
-                <div className="player-info">
-                  <span className="eyebrow">{positionGroupLabel(p)}</span>
-                  <h2>{p.name}</h2>
-                  <div className="player-mini-stats">
-                    <span>
-                      <b>{p.appearancesKnown ? p.appearances : "—"}</b> APPS
-                    </span>
-                    <span>
-                      <b>{p.goalsKnown ? p.goals : "—"}</b> GOALS
-                    </span>
-                    <span>
-                      <b>{p.assistsKnown ? p.assists : "—"}</b> ASSISTS
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {filtered.length > 0 && (
+            <PlayerList players={filtered} photoOwner={profiles.teamView ? auth.user?.id : undefined} />
+          )}
           {!filtered.length && (
             <div className="empty-state">
               <h2>No teammates found.</h2>
@@ -614,12 +632,9 @@ export function PlayersPage() {
           )}
           <p className="muted coverage-note">
             {profiles.teamView && "Private team view · "}
-            {live
-              ? "Player profiles and shirt illustrations."
-              : "Sample profiles and shirt illustrations."}{" "}
             {view === "all"
-              ? "Career totals reflect all published results."
-              : "Player totals reflect the selected season’s published results."}
+              ? "Career totals from all published results."
+              : "Totals from the selected season’s published results."}
           </p>
         </>
       )}

@@ -1409,105 +1409,6 @@ a svg {
 .roster-toolbar > .muted {
   margin-left: auto;
 }
-.player-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 28px 22px;
-}
-.player-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  overflow: hidden;
-  background: #fcfbf7;
-  transition: transform 0.2s;
-}
-.player-card:hover {
-  transform: translateY(-4px);
-}
-.player-shirt {
-  flex-shrink: 0;
-  position: relative;
-  background: #eae4e7;
-  height: 215px;
-  overflow: hidden;
-}
-.player-shirt.jersey-tone-1 {
-  background: #e1e5dc;
-}
-.player-shirt.jersey-tone-2 {
-  background: #e7e1d7;
-}
-.player-shirt > svg:not(.lucide) {
-  position: absolute;
-  width: 210px;
-  height: 210px;
-  bottom: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  transition: transform 0.2s;
-}
-.player-card:hover .player-shirt > svg:not(.lucide) {
-  transform: translateX(-50%) rotate(-3deg);
-}
-.shirt-number {
-  font-family: var(--display);
-  font-size: 50px;
-  line-height: 1;
-  position: absolute;
-  top: 10px;
-  left: 16px;
-  color: #a891a33b;
-}
-.player-initials {
-  position: absolute;
-  bottom: 17px;
-  left: 15px;
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  color: #7c6277;
-}
-.player-shirt > .lucide {
-  position: absolute;
-  bottom: 15px;
-  right: 13px;
-  color: #8a6a81;
-}
-.player-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 20px 17px 17px;
-}
-.player-info .eyebrow {
-  font-size: 7px;
-  letter-spacing: 1.2px;
-  color: #8e7589;
-}
-.player-info h2 {
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-  font-family: var(--body);
-  font-size: 16px;
-  font-weight: 600;
-  margin: 7px 0 18px;
-}
-.player-mini-stats {
-  margin-top: auto;
-  display: flex;
-  gap: 18px;
-  font-size: 6px;
-  letter-spacing: 0.5px;
-  color: #9a8c98;
-}
-.player-mini-stats b {
-  font-size: 12px;
-  margin-right: 3px;
-  font-weight: 600;
-  color: var(--plum);
-}
 .coverage-note {
   font-size: 10px;
   margin-top: 30px;
@@ -2611,25 +2512,6 @@ footer {
   .entry-step {
     padding: 25px;
   }
-  .player-grid {
-    gap: 22px 17px;
-  }
-  .player-info {
-    padding: 17px 13px;
-  }
-  .player-info h2 {
-    font-size: 14px;
-  }
-  .player-mini-stats {
-    gap: 12px;
-  }
-  .player-shirt {
-    height: 190px;
-  }
-  .player-shirt > svg:not(.lucide) {
-    width: 185px;
-    height: 185px;
-  }
   .page-heading h1 {
     font-size: 58px;
   }
@@ -2816,22 +2698,6 @@ footer {
     grid-column: 2/4;
     margin: 0;
     padding: 8px 0 0;
-  }
-  .player-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .player-info h2 {
-    font-size: 16px;
-  }
-  .player-mini-stats {
-    gap: 15px;
-  }
-  .player-shirt {
-    height: 210px;
-  }
-  .player-shirt > svg:not(.lucide) {
-    width: 205px;
-    height: 205px;
   }
   .entry-layout {
     grid-template-columns: 1fr;
@@ -3560,55 +3426,6 @@ footer {
     width: 100%;
     margin-top: 1px;
   }
-  .player-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px 13px;
-  }
-  .player-shirt {
-    height: 169px;
-  }
-  .player-shirt > svg:not(.lucide) {
-    width: 166px;
-    height: 166px;
-    bottom: -5px;
-  }
-  .shirt-number {
-    font-size: 39px;
-    left: 12px;
-    top: 10px;
-  }
-  .player-initials {
-    font-size: 7px;
-    left: 11px;
-    bottom: 12px;
-  }
-  .player-shirt > .lucide {
-    width: 16px;
-    right: 10px;
-    bottom: 11px;
-  }
-  .player-info {
-    padding: 15px 12px;
-  }
-  .player-info .eyebrow {
-    font-size: 6px;
-    letter-spacing: 0.7px;
-  }
-  .player-info h2 {
-    font-size: 12px;
-    margin: 7px 0 14px;
-    white-space: normal;
-  }
-  .player-mini-stats {
-    gap: 9px;
-    flex-wrap: wrap;
-    font-size: 5px;
-    letter-spacing: 0;
-  }
-  .player-mini-stats b {
-    font-size: 10px;
-    margin-right: 2px;
-  }
   .coverage-note {
     font-size: 8px;
     margin-top: 20px;
@@ -4111,19 +3928,6 @@ footer {
   }
   .hero-bottom > span {
     display: none;
-  }
-  .player-mini-stats {
-    gap: 7px;
-  }
-  .player-info h2 {
-    font-size: 11px;
-  }
-  .player-shirt {
-    height: 148px;
-  }
-  .player-shirt > svg:not(.lucide) {
-    width: 148px;
-    height: 148px;
   }
   .leader-preview-info h3 {
     font-size: 10px;
@@ -5644,11 +5448,6 @@ footer {
 .stats-page .leaderboard-table td {font-size:1rem;}
 .stats-page .table-player strong {font-size:1rem;line-height:1.45;}
 .stats-page .table-player small {font-size:.75rem;line-height:1.5;}
-.stats-page .private-stats-row td {color:#827781;background:#f0edef;}
-.stats-page .private-stats-row .table-player strong,.stats-page .private-stats-row .table-player small {color:#827781;}
-.stats-page .private-stats-row .initial-avatar {background:#e2dde1;color:#827781;}
-.stats-page .private-stats-row .leader-bar {background:#dfd9de;}
-.stats-page .private-stats-row .rank {display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;background:transparent;color:#827781;}
 .stats-table-hint {display:none;}
 
 .archive-scope {
@@ -6167,7 +5966,7 @@ footer {
 @media(max-width:1000px){.guest-panel-heading {flex-direction:column;gap:1rem;}}
 @media(max-width:600px){.match-guests-panel {padding:1rem;}.guest-panel-heading .button {width:100%;justify-content:center;}.guest-create-fields {grid-template-columns:minmax(0,1fr);}.guest-name-field,.guest-name-confirm {grid-column:auto;}.match-guest-list li {padding:.75rem;}.directory-grid {grid-template-columns:minmax(0,1fr);}}
 @media(max-width:380px){.directory-player-heading {grid-template-columns:auto minmax(0,1fr);}.directory-roster-status {grid-column:2;justify-self:start;}}
-.stats-ranking-note,.stats-loading {font-size:.875rem;line-height:1.65;color:#705568;margin:1rem 0;}
+.stats-loading {font-size:.875rem;line-height:1.65;color:#705568;margin:1rem 0;}
 .stats-page .coverage-panel p {font-size:1rem;line-height:1.7;}
 .stats-page .leaderboard-heading .tabs {flex-wrap:wrap;}
 .stats-page .leaderboard-heading .tabs button {font-size:.875rem;min-height:44px;}
@@ -6459,4 +6258,111 @@ footer {
   .match-story-vote .form-field {
     width: 100%;
   }
+}
+
+/* Compact player list */
+.player-list {
+  --stat-columns: repeat(3, 72px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.player-list ul { list-style: none; margin: 0; padding: 0; }
+.player-list-head,
+.player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stat-columns);
+  align-items: center;
+  gap: .5rem;
+  padding: .7rem 1.15rem;
+}
+.player-row { grid-template-columns: 48px minmax(0, 1fr) var(--stat-columns); }
+.player-list-head { font-size: .75rem; color: var(--muted); }
+.player-list-head span:not(:first-child),
+.player-row-stat { text-align: center; }
+.player-list li { border-top: 1px solid var(--line); }
+.player-row:hover { background: #f4eef4; }
+.player-row:focus-visible { outline: 2px solid #815573; outline-offset: -2px; }
+.player-picture {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #eadfea;
+  color: var(--plum);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.player-picture img { width: 100%; height: 100%; object-fit: cover; }
+.player-row-name { min-width: 0; padding-left: .4rem; }
+.player-row-name strong { display: block; font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.player-row-name small { display: block; margin-top: .1rem; font-size: .8125rem; line-height: 1.4; color: var(--muted); }
+.player-row-stat { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 650px) {
+  .player-list { --stat-columns: 34px 36px 44px; }
+  .player-list-head, .player-row { gap: .15rem; padding: .6rem .75rem; }
+}
+@media (max-width: 360px) {
+  .player-list { --stat-columns: 28px 34px 42px; }
+  .player-list-head { padding-inline: .6rem; }
+  .player-row { grid-template-columns: 36px minmax(0, 1fr) var(--stat-columns); padding-inline: .6rem; }
+  .player-picture { width: 36px; height: 36px; }
+  .player-row-name strong { font-size: .875rem; }
+}
+
+/* One line for everyone whose stats are private */
+.stats-page .private-stats-row td { background: #f0edef; color: #665b68; }
+.private-stats-row td > div { display: flex; align-items: center; gap: .75rem; max-width: calc(100vw - 6rem); white-space: normal; }
+.private-stats-row svg { flex: none; }
+.private-stats-row strong, .private-stats-row small { display: block; line-height: 1.5; }
+.private-stats-row small { font-size: .8125rem; }
+
+/* Captain tools: a row of links on desktop, one menu on phones */
+.captain-menu { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 20px; }
+.captain-menu nav a[aria-current="page"] { background: #e9e0e8; font-weight: 600; }
+.captain-menu-button { display: none; }
+@media (max-width: 650px) {
+  .captain-navigation { display: block; }
+  .captain-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: .6rem 1rem;
+    border: 1px solid #cfc5ce;
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--muted);
+    font: inherit;
+    font-size: .875rem;
+  }
+  .captain-menu-button strong { margin-left: .6rem; color: var(--plum); font-size: 1rem; }
+  .captain-navigation.open .captain-menu-button svg { transform: rotate(180deg); }
+  .captain-menu { display: none; }
+  .captain-navigation.open .captain-menu {
+    display: block;
+    margin-top: .4rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    overflow: hidden;
+  }
+  .captain-menu nav { display: block; padding: 0; border: 0; }
+  .captain-menu nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: .5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    font-size: 1rem;
+  }
+  .captain-menu .captain-account { flex-direction: row; align-items: center; gap: 1.5rem; }
+  .captain-menu .captain-account, .captain-menu > .text-link { padding: .4rem 1rem; min-height: 48px; }
+  .captain-menu .text-link { min-height: 40px; font-size: .875rem; }
 }

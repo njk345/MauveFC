@@ -93,7 +93,7 @@ if __name__ == '__main__':
         for kind in [None,'outsider','player','captain']:
             context,page,state,_=new_context(browser,kind)
             page.goto(BASE+'/stats/',wait_until='networkidle')
-            expect(page.locator('.leaderboard-table tbody tr')).to_have_count(15)
+            expect(page.locator('.leaderboard-table tbody tr')).to_have_count(15 if kind in ['player','captain'] else 2)
             totals(page)
             if kind in ['player','captain']:
                 expect(page.locator('.private-stats-row')).to_have_count(0)
@@ -102,9 +102,8 @@ if __name__ == '__main__':
                 expect(page.locator('.leaderboard-table a').filter(has_text=names[1])).to_have_count(0)
                 expect(page.locator('.stats-visibility-note')).to_contain_text('Team view')
             else:
-                expect(page.locator('.private-stats-row')).to_have_count(14)
+                expect(page.locator('.private-stats-row')).to_contain_text('14 private players')
                 for name in names[1:]: assert name not in page.locator('main').inner_text()
-                expect(page.locator('.private-stats-row').first.locator('td').nth(3)).to_have_text('—')
                 assert not page.locator('.private-stats-row a').count()
             for width in [1440,390,320]:
                 page.set_viewport_size(dict(width=width,height=1000))
@@ -122,7 +121,7 @@ if __name__ == '__main__':
             if kind is None:
                 state['all_private']=True
                 page.get_by_role('button',name='Refresh stats',exact=True).click()
-                expect(page.locator('.private-stats-row')).to_have_count(15)
+                expect(page.locator('.private-stats-row')).to_contain_text('15 private players')
                 assert names[0] not in page.locator('.leaderboard-table').inner_text()
                 totals(page)
                 state['zero']=True
@@ -134,7 +133,7 @@ if __name__ == '__main__':
                 expect(card(page,'GOALS SCORED')).to_have_text('8')
                 state['fail']=False
                 page.get_by_role('button',name='Try again',exact=True).click()
-                expect(page.locator('.private-stats-row')).to_have_count(15)
+                expect(page.locator('.private-stats-row')).to_contain_text('15 private players')
             context.close()
         # Another tab signs out while a private response is in flight. The old
         # response must not restore private rows after identity changes.
@@ -147,10 +146,10 @@ if __name__ == '__main__':
         expect(page.get_by_text('Loading player stats…',exact=True)).to_be_visible()
         assert state['pending']
         other.get_by_role('button',name='Sign out',exact=True).click()
-        expect(page.locator('.private-stats-row')).to_have_count(14)
+        expect(page.locator('.private-stats-row')).to_contain_text('14 private players')
         for route,payload in state['pending']:respond(route,payload)
         expect(page.locator('.leaderboard-table')).not_to_contain_text(names[1])
-        expect(page.locator('.private-stats-row')).to_have_count(14)
+        expect(page.locator('.private-stats-row')).to_contain_text('14 private players')
         context.close()
         assert not errors,errors
         print('PASS main Stats public/member/captain views, anonymization, complete team assists, official totals, season changes, unknown/zero, retries and sign-out response races')

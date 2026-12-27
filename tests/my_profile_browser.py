@@ -46,7 +46,10 @@ def setup(browser, kind, width=1440, owner=False):
                 data['players'][1][key] = profile[key]
             respond(route, profile)
         elif name == 'get_member_profile_extras':
-            assert state['kind'] and args['p_player_id'] == PLAYER
+            assert state['kind']
+            if args['p_player_id'] != PLAYER:
+                respond(route, {})
+                return
             extras = {}
             if profile['photo']:
                 extras['photo'] = profile['photo']
@@ -150,6 +153,11 @@ if __name__ == '__main__':
                 expect(view.get_by_label('Contact email', exact=True)).to_have_count(0)
             other.close()
 
+        # The list was already open before the photo was added.
+        page.get_by_role('link', name='The squad').click()
+        row = page.locator('.player-row').filter(has_text=profile['name'])
+        expect(row.locator('img')).to_have_count(1)
+        row.click()
         page.get_by_role('link', name='Edit my profile').click()
         page.get_by_role('checkbox', name='Show my profile on the public site').uncheck()
         page.get_by_role('button', name='Remove photo', exact=True).click()
@@ -169,14 +177,14 @@ if __name__ == '__main__':
         view.goto(BASE+'/players/',wait_until='networkidle')
         for season in [S, OLD]:
             view.get_by_role('combobox', name='Season', exact=True).select_option(season)
-            expect(view.locator('.player-card').filter(has_text=profile['name'])).to_have_count(0)
+            expect(view.locator('.player-row').filter(has_text=profile['name'])).to_have_count(0)
         page.get_by_role('link', name='Edit my profile').click()
         page.get_by_role('checkbox', name='Show my profile on the public site').check()
         page.get_by_role('button', name='Save profile', exact=True).click()
         expect(page.get_by_text('Profile saved.', exact=True)).to_be_visible()
         assert writes[-1]['isPublic'] is True
         view.reload(wait_until='networkidle')
-        expect(view.locator('.player-card').filter(has_text=profile['name'])).to_have_count(1)
+        expect(view.locator('.player-row').filter(has_text=profile['name'])).to_have_count(1)
         public.close()
         assert not errors, errors
         context.close()

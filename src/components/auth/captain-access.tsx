@@ -1,13 +1,26 @@
 "use client";
 import Link from "next/link";
-import { KeyRound, ShieldCheck, LogOut } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, KeyRound, ShieldCheck, LogOut } from "lucide-react";
 import { useAuth } from "./auth-provider";
 import { usePrototype } from "../prototype-provider";
-import type { ReactNode } from "react";
 import { LeagueConnectionPanel } from "../league-connection";
+const tools = [
+  ["Results", "/captain/"],
+  ["Player stats", "/captain/stats/"],
+  ["Fixtures", "/captain/fixtures/"],
+  ["Season", "/captain/season/"],
+  ["Roster", "/captain/roster/"],
+  ["Player accounts", "/captain/access/"],
+  ["Matchday hub", "/team/"],
+] as const;
 export function CaptainAccess({ children }: { children: ReactNode }) {
   const auth = useAuth(),
-    { setNotice } = usePrototype();
+    { setNotice } = usePrototype(),
+    [menu, setMenu] = useState(false),
+    path = usePathname().replace(/\/?$/, "/"),
+    current = tools.find(([, href]) => href === path)?.[0];
   if (auth.live) {
     if (!auth.configured)
       return (
@@ -68,38 +81,60 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
   }
   return (
     <>
-      <div className="section captain-navigation">
-        <nav aria-label="Captain tools">
-          <Link href="/captain/">Results</Link>
-          <Link href="/captain/stats/">Player stats</Link>
-          <Link href="/captain/fixtures/">Fixtures</Link>
-          <Link href="/captain/season/">Season</Link>
-          <Link href="/captain/roster/">Roster</Link>
-          <Link href="/captain/access/">Player accounts</Link>
-          <Link href="/team/">Matchday hub</Link>
-        </nav>
-        {auth.live ? (
-          <div className="captain-account">
-            <Link className="text-link" href="/login/?account=password">
-              <KeyRound size={14} />
-              Password
+      <div
+        className={`section captain-navigation${menu ? " open" : ""}`}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenu(false);
+        }}
+      >
+        <button
+          type="button"
+          className="captain-menu-button"
+          aria-expanded={menu}
+          aria-controls="captain-menu"
+          onClick={() => setMenu(!menu)}
+        >
+          <span>
+            Captain menu{current && <strong>{current}</strong>}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+        <div className="captain-menu" id="captain-menu">
+          <nav aria-label="Captain tools">
+            {tools.map(([label, href]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={href === path ? "page" : undefined}
+                onClick={() => setMenu(false)}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          {auth.live ? (
+            <div className="captain-account">
+              <Link className="text-link" href="/login/?account=password">
+                <KeyRound size={14} />
+                Password
+              </Link>
+              <button
+                className="text-link"
+                onClick={() =>
+                  void auth.signOut().catch((e) => setNotice(e.message))
+                }
+              >
+                <LogOut size={14} />
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <Link className="text-link" href="/login/">
+              <ShieldCheck size={14} />
+              Captain sign-in
             </Link>
-            <button
-              className="text-link"
-              onClick={() =>
-                void auth.signOut().catch((e) => setNotice(e.message))
-              }
-            >
-              <LogOut size={14} />
-              Sign out
-            </button>
-          </div>
-        ) : (
-          <Link className="text-link" href="/login/">
-            <ShieldCheck size={14} />
-            Captain sign-in
-          </Link>
-        )}
+          )}
+        </div>
       </div>
       {auth.live && <LeagueConnectionPanel />}
       {children}

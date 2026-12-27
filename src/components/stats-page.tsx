@@ -355,7 +355,9 @@ export function StatsPage() {
           </button>
         </div>
       )}
-      <p className="stats-table-hint">Swipe the table to see all stats.</p>
+      {leaders.length > 0 && (
+        <p className="stats-table-hint">Swipe the table to see all stats.</p>
+      )}
       <div className="table-scroll leaderboard-table" aria-busy={loading}>
         <table>
           <thead>
@@ -419,34 +421,24 @@ export function StatsPage() {
                 </td>
               </tr>
             ))}
-            {Array.from({ length: data?.privatePlayerCount || 0 }, (_, i) => (
-              <tr
-                className="private-stats-row"
-                key={`private-${i}`}
-                aria-label="Private player · individual stats hidden"
-              >
-                <td>
-                  <span className="rank">—</span>
-                </td>
-                <td>
-                  <div className="table-player">
-                    <span className="initial-avatar">
-                      <LockKeyhole size={17} />
-                    </span>
+            {!!data?.privatePlayerCount && (
+              <tr className="private-stats-row">
+                <td colSpan={6}>
+                  <div>
+                    <LockKeyhole size={17} aria-hidden="true" />
                     <span>
-                      <strong>Private player</strong>
-                      <small>Team members only</small>
+                      <strong>
+                        {data.privatePlayerCount} private{" "}
+                        {data.privatePlayerCount === 1 ? "player" : "players"}
+                      </strong>
+                      <small>
+                        Not ranked here. Teammates can sign in to see their stats.
+                      </small>
                     </span>
                   </div>
                 </td>
-                <td>—</td>
-                <td>—</td>
-                <td>—</td>
-                <td className="bar-column">
-                  <span className="leader-bar" />
-                </td>
               </tr>
-            ))}
+            )}
             {!loading &&
               !error &&
               !leaders.length &&
@@ -458,12 +450,6 @@ export function StatsPage() {
           </tbody>
         </table>
       </div>
-      {!!data?.privatePlayerCount && (
-        <p className="stats-ranking-note">
-          Rankings show public players only. Private players are excluded from
-          public rankings.
-        </p>
-      )}
       <div className="coverage-panel">
         <Info size={22} />
         <div>

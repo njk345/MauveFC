@@ -149,7 +149,7 @@ with sync_playwright() as p:
     for kind in [None,'outsider']:
         context,page=new_context(browser,kind)
         page.goto(BASE+'/players/',wait_until='networkidle');expect(page.get_by_role('button',name='Club directory',exact=True)).to_have_count(0);assert 'Jordan Guest' not in page.locator('main').inner_text()
-        page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'ASSISTS RECORDED')).to_have_text('2');assert 'Jordan Guest' not in page.locator('main').inner_text();expect(page.locator('.private-stats-row')).to_have_count(10)
+        page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'ASSISTS RECORDED')).to_have_text('2');assert 'Jordan Guest' not in page.locator('main').inner_text();expect(page.locator('.private-stats-row')).to_contain_text('10 private players')
         context.close()
     assert not errors,errors
     print('PASS existing/new/distinct-name guests, preserved unsaved stats and formations, captain publishing, member suggestions, image export, shared directory and public privacy')
