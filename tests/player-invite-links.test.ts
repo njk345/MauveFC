@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 type Handler = (request: Request) => Response | Promise<Response>;
-const currentSite = "https://mauve-fc-club-prototype.njk345.chatgpt.site";
-const legacySite = "https://mauve-fc-club-prototype.deluxehill3.chatgpt.site";
+const currentSite = "https://sundayclub.app";
+const legacySites = [
+  "https://mauve-fc-club-prototype.njk345.chatgpt.site",
+  "https://mauve-fc-club-prototype.deluxehill3.chatgpt.site",
+];
 const api = "https://project.example.test";
 
 test("player invitations always open on the current club site", async (t) => {
@@ -63,7 +66,7 @@ test("player invitations always open on the current club site", async (t) => {
     for (const type of ["invite", "recovery"])
       await t.test(`${type} links`, async () => {
         inviteType = type;
-        for (const origin of [currentSite, legacySite]) {
+        for (const origin of [currentSite, ...legacySites]) {
           redirects = [];
           const { link } = await invite(origin);
           const url = new URL(link);
@@ -79,7 +82,7 @@ test("player invitations always open on the current club site", async (t) => {
     await t.test("existing accounts get a plain sign-in link", async () => {
       inviteType = "existing";
       redirects = [];
-      assert.deepEqual(await invite(legacySite), {
+      assert.deepEqual(await invite(legacySites[0]), {
         link: `${currentSite}/login/`,
         existingAccount: true,
       });
