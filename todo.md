@@ -6,7 +6,7 @@ See the [approved multi-organization roadmap](docs/multi-organization-roadmap.md
 
 - [ ] **0 · Protect Mauve FC.** Capture production totals, rehearse staging recovery and rollback, and review LeagueApps access.
 - [ ] **1A · Accounts and roles.** Keep existing accounts. Add username or email sign-in with password, explicit invitations, co-owners, ownership handoff and multiple captains per season.
-- [ ] **1B · Two clubs.** Create and switch organizations, teams and seasons. Share club history and directory access while keeping matchday tools private to each season.
+- [ ] **1B · Two clubs.** Create clubs by invitation at `sundayclub.app/club-name` and switch between clubs and seasons. Several teams per club comes later. Share club history and directory access while keeping matchday tools private to each season.
 - [ ] **1C · Personal tracking.** Add private My Teams, recurring free-agent teams, My Career and upcoming fixtures. Only I can see my linked history across clubs and personal seasons.
 - [ ] **2 · Pilot with 5–10 clubs.** Test setup, branding, captain collaboration, roster removal and season rollover.
 - [ ] **3 · League integrations.** Support more sources through a common import workflow, with a file fallback and reliable refreshes.
