@@ -47,6 +47,14 @@ Pending membership invitations expire after seven days. The generated Auth link
 can expire sooner according to the project’s Auth settings; create a fresh link
 if needed. Public sign-ups remain disabled. This flow does not require SMTP.
 
+### Email wording
+
+Sign-in and reset emails are branded Sunday Club and name the team. Their source
+is `supabase/templates/sign-in.html` and `supabase/templates/reset-password.html`.
+Copy changes by hand into the hosted **Magic Link** and **Reset Password**
+templates. Their links open `/login/` directly, so a site that accepts
+`type=email` links must be published before the sign-in template is pasted in.
+
 ## Player details and finding subs
 
 Captains can edit optional contact email, phone, a private “how we know this

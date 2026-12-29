@@ -16,7 +16,7 @@ export function LoginPage() {
     [mode, setMode] = useState<"password" | "link" | "reset">("password"),
     [invitation, setInvitation] = useState<{
       token_hash: string;
-      type: "invite" | "recovery";
+      type: "invite" | "recovery" | "email";
     } | null>(null),
     [matchdayPath, setMatchdayPath] = useState<string>(),
     [code, setCode] = useState(""),
@@ -35,7 +35,7 @@ export function LoginPage() {
     const params = new URLSearchParams(window.location.hash.slice(1)),
       token_hash = params.get("token_hash"),
       type = params.get("type");
-    if (token_hash && (type === "invite" || type === "recovery"))
+    if (token_hash && (type === "invite" || type === "recovery" || type === "email"))
       setInvitation({ token_hash, type });
     else if (params.has("error_description")) {
       setError(
@@ -59,17 +59,21 @@ export function LoginPage() {
     if (!invitation) return;
     setBusy(true);
     setError("");
-    auth.startPasswordSetup();
+    const signingIn = invitation.type === "email";
+    if (!signingIn) auth.startPasswordSetup();
     window.history.replaceState({}, "", window.location.pathname);
     try {
       const { error } = await getBrowserClient().auth.verifyOtp(invitation);
       if (error)
         throw new Error(
-          "That link is invalid or expired. Ask your captain for a new invitation.",
+          invitation.type === "invite"
+            ? "That link is invalid or expired. Ask your captain for a new invitation."
+            : "That link is invalid or expired. Go back to sign in to request a new one, or ask your captain for a link.",
         );
+      if (signingIn) await openWorkspace();
       setInvitation(null);
     } catch (e) {
-      auth.finishPasswordSetup();
+      if (!signingIn) auth.finishPasswordSetup();
       setError(e instanceof Error ? e.message : "Could not accept invitation.");
     } finally {
       setBusy(false);
@@ -163,7 +167,11 @@ export function LoginPage() {
         <ShieldCheck size={30} />
         <h1>
           {invitation
-            ? "Accept your invitation"
+            ? invitation.type === "invite"
+              ? "Accept your invitation"
+              : invitation.type === "recovery"
+                ? "Choose a new password"
+                : "Finish signing in"
             : auth.passwordSetup && auth.user
               ? "Set your password."
               : auth.user
@@ -179,7 +187,11 @@ export function LoginPage() {
         )}
         <p>
           {invitation
-            ? "Accept your captain’s private invitation, then choose a password."
+            ? invitation.type === "invite"
+              ? "Accept your captain’s private invitation, then choose a password."
+              : invitation.type === "recovery"
+                ? "Continue to choose the password for your account."
+                : "Continue to open your team area."
             : auth.passwordSetup && auth.user
               ? "Choose a password for future team sign-ins."
               : auth.user
@@ -220,12 +232,28 @@ export function LoginPage() {
               onClick={() => void acceptInvitation()}
             >
               {busy
-                ? "Accepting…"
+                ? invitation.type === "invite"
+                  ? "Accepting…"
+                  : "Please wait…"
                 : invitation.type === "recovery"
-                  ? "Continue account setup"
-                  : "Accept invitation"}
+                  ? "Continue"
+                  : invitation.type === "email"
+                    ? "Sign in"
+                    : "Accept invitation"}
               <ArrowRight size={15} />
             </button>
+            {error && invitation.type !== "invite" && (
+              <button
+                className="text-link"
+                type="button"
+                onClick={() => {
+                  setInvitation(null);
+                  setError("");
+                }}
+              >
+                Back to sign in
+              </button>
+            )}
           </div>
         ) : auth.passwordSetup && auth.user ? (
           <PasswordForm
