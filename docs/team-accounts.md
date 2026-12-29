@@ -23,7 +23,9 @@ the captain has shared. Only captains can manage access, save private lineup dra
 3. Use **Link my profile** to connect the current captain account to their own
    roster entry, so the captain can RSVP without creating a second account.
 4. Anyone signed in can use **Password** in the team or captain area to set or
-   change their own password. A forgotten password still needs a recovery link.
+   change their own password. **Forgot password?** on the sign-in page emails a
+   reset link; it reaches teammates only once custom SMTP is connected. A
+   captain's recovery link remains the fallback.
 5. To remove access, revoke the player’s membership. Their roster profile, match
    statistics and historical RSVPs remain. Pending invitations are cancelled.
 

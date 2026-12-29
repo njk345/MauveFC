@@ -3,6 +3,7 @@ Synthetic accounts only; no emails are sent and nothing reaches production.
 """
 import base64,json,os,time
 from pathlib import Path
+from urllib.parse import parse_qs,urlencode,urlparse
 from playwright.sync_api import sync_playwright,expect
 BASE=os.getenv('MAUVE_BASE_URL','http://127.0.0.1:3000')
 settings=dict(line.split('=',1) for line in Path('.env.production.local').read_text().splitlines() if '=' in line and not line.startswith('#'))
@@ -18,7 +19,7 @@ def session(kind):
  jwt=encode({'alg':'HS256','typ':'JWT'})+'.'+encode({'sub':identity(kind)['id'],'exp':int(time.time())+3600,'aud':'authenticated','role':'authenticated'})+'.contract-only'
  return {'access_token':jwt,'refresh_token':'contract-only','expires_in':3600,'expires_at':int(time.time())+3600,'token_type':'bearer','user':identity(kind)}
 def new_context(browser,kind=None,width=390):
- state={'kind':kind,'saved':[],'emails':[],'reject':None}
+ state={'kind':kind,'saved':[],'emails':[],'resets':[],'reject':None}
  context=browser.new_context(viewport={'width':width,'height':1000})
  if kind:context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session(kind)))+')')
  def stub(route):
@@ -29,6 +30,9 @@ def new_context(browser,kind=None,width=390):
    else:state['saved'].append(body['password']);payload=identity(state['kind'])
   elif path.startswith('/auth/v1/user'):payload=identity(state['kind']) if state['kind'] else {};status=200 if state['kind'] else 401
   elif path.startswith('/auth/v1/otp'):assert body['create_user'] is False;state['emails'].append(body['email'])
+  elif path.startswith('/auth/v1/recover'):
+   if state['reject']:status=429;payload={'code':state['reject'],'error_code':state['reject'],'msg':'Rejected'}
+   else:state['resets'].append((body['email'],parse_qs(urlparse(req.url).query)['redirect_to'][0]))
   elif path.startswith('/auth/v1/token'):
    if body.get('password')!=GOOD:status=400;payload={'message':'Invalid credentials'}
    else:state['kind']='player';payload=session('player')
@@ -95,6 +99,33 @@ with sync_playwright() as p:
   expect(page.get_by_role('status').filter(has_text='Password saved.')).to_be_visible();assert state['saved']==[GOOD]
   expect(page.get_by_role('link',name='Open captain’s area')).to_be_visible();context.close()
  print('PASS captain sets a first password at mobile and desktop widths',flush=True)
+ # A forgotten password: request the email, then open its link and choose a new one.
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/',wait_until='networkidle')
+ page.get_by_role('textbox',name='Email',exact=True).fill('player@example.com')
+ page.get_by_role('button',name='Forgot password?',exact=True).click()
+ expect(page.get_by_role('heading',name='Reset your password',exact=True)).to_be_visible()
+ expect(page.get_by_role('textbox',name='Email',exact=True)).to_have_value('player@example.com')
+ expect(page.get_by_label('Password',exact=True)).to_have_count(0)
+ page.screenshot(path='artifacts/reset-request-390.png');fits(page,390)
+ send=page.get_by_role('button',name='Send reset link',exact=True)
+ state['reject']='over_email_send_rate_limit';send.click();expect(alert(page)).to_contain_text('couldn’t send the reset email')
+ state['reject']=None;send.click()
+ expect(page.get_by_role('status').filter(has_text='password reset email is on its way')).to_be_visible()
+ assert state['resets']==[('player@example.com',BASE+'/login/')],state['resets'];assert not state['emails']
+ expect(send).to_have_count(0);expect(page.get_by_role('button',name='Use a sign-in code instead',exact=True)).to_have_count(0)
+ page.screenshot(path='artifacts/reset-sent-390.png');fits(page,390);context.close()
+ context,page,state=new_context(browser);state['kind']='player';link=session('player')
+ page.goto(BASE+'/login/#'+urlencode({k:link[k] for k in ('access_token','refresh_token','expires_in','expires_at','token_type')}|{'type':'recovery'}),wait_until='networkidle')
+ expect(page.get_by_role('heading',name='Set your password.',exact=True)).to_be_visible(timeout=15000)
+ page.screenshot(path='artifacts/reset-choose-390.png')
+ page.get_by_label('New password',exact=True).fill('a-brand-new-password');page.get_by_label('Confirm password',exact=True).fill('a-brand-new-password')
+ page.get_by_role('button',name='Save password & open team',exact=True).click()
+ expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000);assert state['saved']==['a-brand-new-password'];context.close()
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',wait_until='networkidle')
+ expect(alert(page)).to_contain_text('invalid or expired');expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
+ print('PASS forgotten password email request, reset link and expired link',flush=True)
  # Signed-out visitors never see the form.
  context,page,state=new_context(browser)
  page.goto(BASE+'/login/?account=password',wait_until='networkidle')

@@ -13,7 +13,7 @@ export function LoginPage() {
     router = useRouter(),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
-    [mode, setMode] = useState<"password" | "link">("password"),
+    [mode, setMode] = useState<"password" | "link" | "reset">("password"),
     [invitation, setInvitation] = useState<{
       token_hash: string;
       type: "invite" | "recovery";
@@ -39,7 +39,7 @@ export function LoginPage() {
       setInvitation({ token_hash, type });
     else if (params.has("error_description")) {
       setError(
-        "That sign-in link is invalid or expired. Ask your captain for a new link.",
+        "That email link is invalid or expired. Request a new one, or ask your captain for a link.",
       );
       window.history.replaceState({}, "", window.location.pathname);
     }
@@ -86,12 +86,17 @@ export function LoginPage() {
     setError("");
     window.history.replaceState({}, "", window.location.pathname);
   }
-  function changeMode(next: "password" | "link") {
+  function changeMode(next: "password" | "link" | "reset") {
     setMode(next);
     setSent(false);
     setCodeMode(false);
     setCode("");
     setError("");
+  }
+  function startCooldown() {
+    setSent(true);
+    setCooldown(true);
+    setTimeout(() => setCooldown(false), 60000);
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -107,10 +112,20 @@ export function LoginPage() {
         });
         if (error)
           throw new Error(
-            "That email and password could not be verified. Check them or ask your captain for an account recovery link.",
+            "That email and password could not be verified. Check them, or choose “Forgot password?” to set a new one.",
           );
         setPassword("");
         await openWorkspace();
+      } else if (mode === "reset") {
+        // Supabase reports success for unknown emails too, so accounts stay private.
+        const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: window.location.origin + "/login/",
+        });
+        if (error)
+          throw new Error(
+            "We couldn’t send the reset email. Wait a minute and try again, or ask your captain for a recovery link.",
+          );
+        startCooldown();
       } else if (!sent) {
         const { error } = await client.auth.signInWithOtp({
           email: email.trim(),
@@ -123,9 +138,7 @@ export function LoginPage() {
           throw new Error(
             "We couldn’t send the sign-in email. Check your invited email and try again.",
           );
-        setSent(true);
-        setCooldown(true);
-        setTimeout(() => setCooldown(false), 60000);
+        startCooldown();
       } else {
         const { error } = await client.auth.verifyOtp({
           email: email.trim(),
@@ -157,9 +170,11 @@ export function LoginPage() {
                 ? changingPassword
                   ? "Your password."
                   : "You’re signed in."
-                : "Sign in"}
+                : mode === "reset"
+                  ? "Reset your password"
+                  : "Sign in"}
         </h1>
-        {!invitation && !auth.user && (
+        {!invitation && !auth.user && mode !== "reset" && (
           <p className="page-slogan">Welcome to the club.</p>
         )}
         <p>
@@ -171,7 +186,9 @@ export function LoginPage() {
                 ? changingPassword
                   ? "Set or change the password you use with your email."
                   : `Signed in as ${auth.user.email}`
-                : "Sign in to see the private roster, match availability and shared lineups."}
+                : mode === "reset"
+                  ? "Enter your email and we’ll send you a link to choose a new password."
+                  : "Sign in to see the private roster, match availability and shared lineups."}
         </p>
         {!auth.configured ? (
           <div className="connection-note">
@@ -285,25 +302,35 @@ export function LoginPage() {
               </label>
             )}
             {mode === "password" && (
+              <button
+                className="text-link"
+                type="button"
+                disabled={busy}
+                onClick={() => changeMode("reset")}
+              >
+                Forgot password?
+              </button>
+            )}
+            {mode === "password" && (
               <p className="help-text">
-                New player? Open your captain’s invitation first. For a
-                forgotten password, ask your captain for a recovery link.
+                New player? Open your captain’s invitation first.
               </p>
             )}
             {mode === "link" && !sent && (
               <p className="help-text">
-                We’ll email a one-time link to an existing account. These emails
-                don’t reach every address yet. If yours doesn’t arrive, ask your
-                captain for a recovery link.
+                We’ll email a one-time link to an existing account.
               </p>
             )}
             {sent && (
               <>
                 <p className="help-text" role="status">
-                  If this email has an account, a sign-in email is on its way.
-                  Open the link in your inbox to continue.
+                  {mode === "reset"
+                    ? "If this email has an account, a password reset email is on its way. Open its link to choose a new password."
+                    : "If this email has an account, a sign-in email is on its way. Open the link in your inbox to continue."}{" "}
+                  If it doesn’t arrive, check your spam folder or ask your
+                  captain for a recovery link.
                 </p>
-                {codeMode ? (
+                {mode === "reset" ? null : codeMode ? (
                   <label className="form-field">
                     <span>Email code</span>
                     <input
@@ -345,7 +372,9 @@ export function LoginPage() {
                     ? "Sign in"
                     : sent
                       ? "Verify & sign in"
-                      : "Send sign-in link"}
+                      : mode === "reset"
+                        ? "Send reset link"
+                        : "Send sign-in link"}
                 <ArrowRight size={15} />
               </button>
             )}
