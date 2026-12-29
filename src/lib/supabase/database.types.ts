@@ -547,6 +547,10 @@ export type Database = {
         Returns: Json
       }
       begin_league_sync: { Args: { p_token: string }; Returns: Json }
+      answer_player_invite: {
+        Args: { p_accept: boolean; p_club_id: string; p_generation: string }
+        Returns: undefined
+      }
       cancel_player_invite: {
         Args: { p_club_id: string; p_generation: string; p_player_id: string }
         Returns: undefined

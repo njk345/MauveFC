@@ -208,9 +208,9 @@ of roster, lineup or account data. See [installation details](docs/home-screen-i
 ## Checks
 
 The private `/mauve-fc/team/` area adds roster-linked player accounts, match RSVPs and
-captain-shared 7v7 lineups, member suggestions and local PNG formation export. `/mauve-fc/captain/access/` manages private invitation links,
+captain-shared 7v7 lineups, member suggestions and local PNG formation export. `/mauve-fc/captain/access/` sends invitations,
 account recovery, revocation and the captain’s own player link. Players set a
-password after accepting an invitation. No invitation email is sent automatically.
+password after accepting an invitation. Invitations are emailed.
 Public profile approval is independent of team membership. See
 [the team workflow and deployment guide](docs/team-accounts.md).
 

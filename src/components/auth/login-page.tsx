@@ -42,7 +42,7 @@ export function LoginPage() {
     else if (token_hash && type === "email") void signInFromEmail(token_hash);
     else if (params.has("error_description")) {
       setError(
-        "That email link is invalid or expired. Request a new one, or ask your captain for a link.",
+        "That email link is invalid or expired. Request a new one, or ask your captain to invite you again.",
       );
       window.history.replaceState({}, "", window.location.pathname);
     }
@@ -75,7 +75,7 @@ export function LoginPage() {
       setEmailSignIn(false);
     }
   }
-  async function acceptInvitation() {
+  async function openEmailLink() {
     if (!invitation) return;
     setBusy(true);
     setError("");
@@ -87,12 +87,12 @@ export function LoginPage() {
         throw new Error(
           invitation.type === "invite"
             ? "That link is invalid or expired. Ask your captain for a new invitation."
-            : "That link is invalid or expired. Go back to sign in to request a new one, or ask your captain for a link.",
+            : "That link is invalid or expired. Go back to sign in to request a new one.",
         );
       setInvitation(null);
     } catch (e) {
       auth.finishPasswordSetup();
-      setError(e instanceof Error ? e.message : "Could not accept invitation.");
+      setError(e instanceof Error ? e.message : "Could not open that link.");
     } finally {
       setBusy(false);
     }
@@ -145,7 +145,7 @@ export function LoginPage() {
         });
         if (error)
           throw new Error(
-            "We couldn’t send the reset email. Wait a minute and try again, or ask your captain for a recovery link.",
+            "We couldn’t send the reset email. Wait a minute and try again.",
           );
         startCooldown();
       } else if (!sent) {
@@ -195,7 +195,7 @@ export function LoginPage() {
         <h1>
           {invitation
             ? invitation.type === "invite"
-              ? "Accept your invitation"
+              ? "Welcome to Sunday Club"
               : "Choose a new password"
             : auth.passwordSetup && auth.user
               ? "Set your password."
@@ -213,7 +213,7 @@ export function LoginPage() {
         <p>
           {invitation
             ? invitation.type === "invite"
-              ? "Accept your captain’s private invitation, then choose a password."
+              ? "Continue to choose a password. Then you can accept your team’s invitation."
               : "Continue to choose the password for your account."
             : auth.passwordSetup && auth.user
               ? "Choose a password for future team sign-ins."
@@ -252,15 +252,11 @@ export function LoginPage() {
             <button
               className="button"
               disabled={busy}
-              onClick={() => void acceptInvitation()}
+              onClick={() => void openEmailLink()}
             >
               {busy
-                ? invitation.type === "invite"
-                  ? "Accepting…"
-                  : "Please wait…"
-                : invitation.type === "recovery"
-                  ? "Continue"
-                  : "Accept invitation"}
+                ? "Please wait…"
+                : "Continue"}
               <ArrowRight size={15} />
             </button>
             {error && invitation.type !== "invite" && (
@@ -362,7 +358,7 @@ export function LoginPage() {
             )}
             {mode === "password" && (
               <p className="help-text">
-                New player? Open your captain’s invitation first.
+                New player? Open your invitation email first.
               </p>
             )}
             {mode === "link" && !sent && (

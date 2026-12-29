@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Invitation links open here. Previous addresses stay allowed for open tabs.
+// Invitation emails and sign-in links open here. Previous addresses stay allowed for open tabs.
 const site = "https://sundayclub.app";
 const allowedOrigins = new Set([
   site,
@@ -71,8 +71,8 @@ Deno.serve(async (req: Request) => {
       },
       prepareError.code === "42501" ? 403 : 400,
     );
-  // Existing identities outside this roster must sign in normally; a captain
-  // cannot obtain a recovery credential for another club or captain account.
+  // People who already use the site sign in normally, then accept there. A
+  // captain never receives a credential for anyone's account.
   if (invite.type === "existing")
     return response({ link: site + "/login/", existingAccount: true });
   try {
@@ -82,24 +82,22 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, secret, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    // Generates a one-use credential; sends no email and changes no password.
-    const { data, error } = await admin.auth.admin.generateLink({
-      type: invite.type as "invite" | "recovery",
-      email: body.email.trim().toLowerCase(),
-      options: { redirectTo: site + "/login/" },
-    });
-    if (error || !data.properties?.hashed_token) throw new Error();
-    // Fragments stay out of HTTP logs/referrers. Acceptance requires a button
-    // press, so merely previewing the link cannot consume the invitation.
-    return response({
-      link:
-        site +
-        "/login/#" +
-        new URLSearchParams({
-          token_hash: data.properties.hashed_token,
-          type: invite.type,
-        }).toString(),
-    });
+    // The email goes only to the invited address, so opening it proves the
+    // address is theirs. Signing in joins nothing: they still accept the club.
+    const club = invite.clubName;
+    if (invite.accountId) {
+      // Supabase ignores new details when it invites an unused account again.
+      const { error } = await admin.auth.admin.updateUserById(invite.accountId, {
+        user_metadata: { club },
+      });
+      if (error) throw error;
+    }
+    const { error } = await admin.auth.admin.inviteUserByEmail(
+      body.email.trim().toLowerCase(),
+      { redirectTo: site + "/login/", data: { club } },
+    );
+    if (error) throw error;
+    return response({ link: site + "/login/", emailed: true });
   } catch {
     await caller.rpc("cancel_player_invite", {
       p_club_id: body.clubId,
@@ -109,7 +107,7 @@ Deno.serve(async (req: Request) => {
     return response(
       {
         error:
-          "The sign-in link could not be generated. No email was sent. Try again shortly.",
+          "The invitation email could not be sent, so nobody was invited. Wait a few minutes and try again.",
       },
       502,
     );

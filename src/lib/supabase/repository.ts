@@ -11,6 +11,7 @@ import type {
   LineupPost,
   LineupPayload,
   PlayerAccount,
+  PlayerInvitation,
   RsvpResponse,
   SeasonPlayerRecord,
   SeasonStatsSnapshot,
@@ -140,10 +141,19 @@ export const answerOwnerInvite = (accept: boolean) =>
   teamWrite("answer_owner_invite", { p_club_id: clubId, p_accept: accept });
 export const removeClubOwner = (playerId: string) =>
   teamWrite("remove_club_owner", { p_club_id: clubId, p_player_id: playerId });
+export const answerPlayerInvite = (
+  invitation: Pick<PlayerInvitation, "clubId" | "generation">,
+  accept: boolean,
+) =>
+  teamWrite("answer_player_invite", {
+    p_club_id: invitation.clubId,
+    p_generation: invitation.generation,
+    p_accept: accept,
+  });
 export async function createPlayerInvite(
   playerId: string,
   email: string,
-): Promise<{ link: string }> {
+): Promise<{ link: string; emailed?: boolean }> {
   const { data, error } = await getBrowserClient().functions.invoke(
     "player-invite",
     { body: { clubId, playerId, email } },

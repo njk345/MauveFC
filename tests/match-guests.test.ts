@@ -39,7 +39,7 @@ test("game guests retain one club identity across roster seasons, stats and line
       ),
     );
   await db.exec(
-    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${MEMBER}'),('${OUTSIDE}'),('${SECOND}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${SECOND}','owner'),('${C}','${MEMBER}','player'),('${OTHER}','${OUTSIDE}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Current','League','7v7'),('${OLD}','${C}','Earlier','League','7v7');`,
+    `insert into clubs(id,name,published) values('${C}','Club',true),('${OTHER}','Other',true);insert into auth.users(id) values('${CAP}'),('${MEMBER}'),('${OUTSIDE}'),('${SECOND}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${SECOND}','owner'),('${C}','${MEMBER}','player'),('${OTHER}','${OUTSIDE}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Current','League','7v7'),('${OLD}','${C}','Earlier','League','7v7');`,
   );
   for (const [i, id] of ids.entries())
     await db.query(

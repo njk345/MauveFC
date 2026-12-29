@@ -45,7 +45,7 @@ test("archive totals count unique players, preserve unknowns and hide private id
     .sort())
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
   await db.exec(`
-    insert into clubs(id,name) values ('${club}','Club'),('${other}','Other');
+    insert into clubs(id,name,published) values ('${club}','Club',true),('${other}','Other',true);
     insert into auth.users(id) values ('${captain}'),('${member}'),('${outsider}');
     insert into club_memberships(club_id,user_id,role) values
       ('${club}','${captain}','owner'),('${club}','${member}','player'),('${other}','${outsider}','owner');

@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getBrowserClient } from "@/lib/supabase/client";
+import type { PlayerInvitation } from "@/lib/types";
 import { clubId, configured, liveMode } from "@/lib/supabase/config";
 type Auth = {
   user: User | null;
@@ -24,6 +25,8 @@ type Auth = {
   roleKey: string;
   captainSeasonIds: string[];
   ownerInvite: boolean;
+  /** Clubs waiting for this person to accept or decline. */
+  invitations: PlayerInvitation[];
   member: boolean;
   playerId: string | null;
   passwordSetup: boolean;
@@ -39,7 +42,12 @@ type Auth = {
 const Context = createContext<Auth | null>(null);
 type VerifiedAccess = Pick<
   Auth,
-  "owner" | "captainSeasonIds" | "ownerInvite" | "member" | "playerId"
+  | "owner"
+  | "captainSeasonIds"
+  | "ownerInvite"
+  | "invitations"
+  | "member"
+  | "playerId"
 > & {
   user: User;
   /** Null when the server does not report seasons; it still checks access. */
@@ -124,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           captainSeasonIds: data?.captainSeasonIds ?? [],
           teamSeasonIds: data?.teamSeasonIds ?? null,
           ownerInvite: Boolean(data?.ownerInvite),
+          invitations: data?.invitations ?? [],
           member: Boolean(data?.member),
           playerId: data?.playerId || null,
         });
@@ -197,6 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         roleKey: owner ? "owner" : [...captainSeasonIds].sort().join(),
         captainSeasonIds,
         ownerInvite: access?.ownerInvite ?? false,
+        invitations: access?.invitations ?? [],
         member: access?.member ?? false,
         playerId: access?.playerId ?? null,
         passwordSetup,

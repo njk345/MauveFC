@@ -29,7 +29,7 @@ test("recaps are public and MVP votes stay private, eligible, and unique", async
       await db.exec(await readFile(new URL(filename, directory), "utf8"));
   }
   await db.exec(`
-    insert into clubs(id, name) values ('${club}', 'Club'), ('${other}', 'Other');
+    insert into clubs(id, name,published) values ('${club}', 'Club',true), ('${other}', 'Other',true);
     insert into auth.users(id) values ('${captain}'), ('${member}'), ('${outsider}'), ('${unlinked}');
     insert into seasons(id,club_id,name,competition,format) values ('${season}','${club}','Season','League','7v7');
     insert into matches(id,club_id,season_id,opponent,opponent_code,venue,round,status,revision)

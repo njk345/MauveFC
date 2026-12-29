@@ -19,6 +19,7 @@ import { Crest } from "./brand";
 import { usePrototype } from "./prototype-provider";
 import { useAuth } from "./auth/auth-provider";
 import { OwnerInvitation } from "./owner-invitation";
+import { PlayerInvitationBanner } from "./player-invitation";
 import { useInstall } from "./install-provider";
 import { seasonSelectorLabel } from "@/features/seasons/details";
 const nav = [
@@ -157,6 +158,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main-content">
         {auth.ownerInvite && <OwnerInvitation />}
+        {/* New players choose a password first. */}
+        {!auth.passwordSetup &&
+          auth.invitations.map((invitation) => (
+            <PlayerInvitationBanner
+              key={invitation.generation}
+              invitation={invitation}
+            />
+          ))}
         {live &&
         // Sign-in and forwarded old links don't need the club to load first.
         pathname !== address &&
