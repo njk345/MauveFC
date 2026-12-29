@@ -18,7 +18,7 @@ Phase 1 now includes season-specific roles, multiple owners and captains, and pe
 | --- | --- | --- |
 | 0 · Protect Mauve | Preserve existing links, accounts and history. Review LeagueApps access in parallel | Isolated restore, matching baseline totals and a rehearsed rollback |
 | 1A · Accounts and permissions | One login, explicit invitations, multiple owners and season-specific captains and players | Role changes, transfers and revocation work across overlapping seasons |
-| 1B · Two organizations | Create and switch clubs, choose teams and seasons, share history and control publication | The same user has different rights in two clubs and three seasons, including in stale tabs |
+| 1B · Two organizations | Create clubs by invitation, switch between them, choose seasons, share history and control publication | The same user has different rights in two clubs and three seasons, including in stale tabs |
 | 1C · Personal tracking | Private free-agent teams, manual and supported league imports, My Career and upcoming matches | Mixed club and personal records stay private and count each appearance once |
 | 2 · 5–10 pilot clubs | Branding, guided setup, roster corrections and collaboration | Owners and captains independently reach a published result and return for another match |
 | 3 · Repeatable imports | Supported LeagueApps sync, import review and a file fallback | Replay, outage, duplicate and provider-change tests pass |
@@ -38,7 +38,7 @@ Phase 1 now includes season-specific roles, multiple owners and captains, and pe
 
 **Resolve access with LeagueApps early.** The current adapter reads public schedule and standings widgets. LeagueApps’ published terms restrict automated access, and its help center says generating either public or private API keys requires an organizer account. A team URL identifies the team. Provider authorization is a separate question. Review the existing refresh arrangement and confirm a permitted integration before expanding automated collection. [LeagueApps terms](https://leagueapps.com/terms/) · [API access](https://support.leagueapps.com/hc/en-us/articles/360039865553-Downloading-API-Keys)
 
-Ask LeagueApps and one willing league operator about schedules, final scores, division standings, stable game IDs, historical seasons, correction signals, quotas, caching and redistribution on public club pages. Confirm which capabilities are available under the agreement. A league-approved connection could onboard many teams together. Use manual seasons and recorded examples for the pilot while access is under review. Prioritize file import if partner access takes time.
+Ask LeagueApps and one willing league operator about schedules, final scores, division standings, stable game IDs, historical seasons, correction signals, quotas, caching and redistribution on public club pages. Confirm which capabilities are available under the agreement. A league-approved connection could onboard many teams together. Pilot clubs can use the existing import or manual seasons from the start. Keep manual entry fully usable in case a provider limits or withdraws access.
 
 ## Phase 1A · Accounts and permissions
 
@@ -94,19 +94,41 @@ A future owner setting could restrict historical player details to a member’s 
 
 ### Create and switch clubs
 
-Let pilot users create a club, reserve its address and become owner in one operation. Retrying should return the same club. Start new clubs privately until an owner publishes them. Preserve Mauve’s existing public site.
+**Approved December 29, 2026.** Sunday Club at `sundayclub.app` is the shared home for every club. At first, only people the Sunday Club operator invites can start a club. Clubs begin as one team with many seasons. Support for several teams comes later, with its addresses reserved now. Build this after the move to `sundayclub.app` and the Phase 1A roles are both live.
 
-Use a stable address such as **/c/mauve-fc/**. Put the organization switcher above the team and season selectors. Remember the last selection separately for each club. Show the current role for the selected season. Open direct links to a result, matchday, profile or invitation in the right club first. Keep legacy Mauve links, calendar event IDs and home-screen launches working. Give unknown clubs a clear unavailable page.
+Let an invited user create a club, reserve its address and become owner in one operation. Retrying should return the same club. Start new clubs privately until an owner publishes them. Preserve Mauve’s existing public site.
 
-Today the app reads a build-time club ID, the root layout loads a club snapshot and the install icon is Mauve-specific. Resolve clubs at request time on a host that handles dynamic routes, or use a shared static shell with runtime lookup during the pilot. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../src/app/manifest.webmanifest)
+| Address | What opens |
+| --- | --- |
+| `sundayclub.app` | Front page. Signed-in members of one club go straight to it, and members of several choose one. |
+| `sundayclub.app/login` | One sign-in for every club |
+| `sundayclub.app/mauve-fc` | A club’s home page |
+| `sundayclub.app/mauve-fc/players` | A page inside the club |
+| `sundayclub.app/club-name/team-name` | One team in a club with several, added later |
+
+Reserve existing page names so no club or team can take them. When a club changes its address, forward the old one and never give it to another club. Forward Mauve’s current root links, such as `/players` and `/results/?match=…`, to `/mauve-fc`.
+
+Put the organization switcher above the season selector. Remember the last selection separately for each club. Show the current role for the selected season. Open direct links to a result, matchday, profile or invitation in the right club first. Keep legacy Mauve links, calendar event IDs and home-screen launches working. Give unknown clubs a clear unavailable page.
+
+Today the app reads a build-time club ID, the root layout loads a club snapshot and the install icon is Mauve-specific. Use one shared set of static club pages with runtime lookup, and a small server function that sends each club address to them. A local prototype of this routing worked for club names unknown at build time. Confirm it on a separate ChatGPT Sites test site before changing Mauve’s links. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../src/app/manifest.webmanifest)
 
 Scope client state and pending requests by account, club, team, season and effective role. Clear private data on switches, cancel obsolete reads and reject late responses. Bind saves to their original destination. Warn about unsaved edits on an explicit switch. Returning to a tab should preserve the current workflow.
 
 Apply club publication rules to direct reads, statistics views, match recaps, image metadata, caches and calendar feeds. A private calendar needs its own revocable subscription link if offered.
 
+Before a second club connects to LeagueApps, spread out the scheduled refreshes and add one switch that pauses every import. Pausing keeps existing data and leaves manual entry available.
+
+### Release order
+
+1. Confirm club addresses on a separate test site.
+2. Move Mauve FC to `/mauve-fc` and forward its old links.
+3. Take a fresh backup, then add club publication settings and explicit invitation acceptance with owner approval.
+4. Add the front page, club switcher and club setup. Test with synthetic clubs.
+5. Invite one real club for several matches before inviting more.
+
 ### Two-club acceptance test
 
-Use synthetic versions of Mauve and Penguins. Start with a manual season so provider discussions can proceed independently. Run the same checks against the database, API and browser.
+Use synthetic versions of Mauve and Penguins. Cover one manual season and one season imported from recorded examples. Run the same checks against the database, API and browser.
 
 | Same account, different contexts | Expected outcome |
 | --- | --- |
@@ -142,7 +164,7 @@ Give every account one permanently private **My Teams** space alongside its club
 
 ## Phase 2 · Run a pilot with 5–10 clubs
 
-Expand from the two-club test to independent owners and captains. Include a manual season, overlapping seasons and a club with years of prior results. Test multi-division imports with recorded examples until an authorized live connection is available. Observe the first run without coaching.
+Expand from the two-club test to independent owners and captains. Include a manual season, overlapping seasons and a club with years of prior results. Test multi-division imports with recorded examples before relying on them live. Observe the first run without coaching.
 
 1. Create a club, choose a name, crest, colors and time zone, and preview its public page.
 2. Set up a season, confirm the team and division, review the fixtures and bring over known players.

@@ -328,7 +328,7 @@ The [multi-organization roadmap](multi-organization-roadmap.md) is the approved 
 | --- | --- |
 | 0 | Preserve Mauve’s existing IDs, links, visibility and history. Snapshot baseline totals, rehearse an isolated restore and test rollback with intervening writes. Review permitted LeagueApps access in parallel. |
 | 1A | Separate the account, organization membership, season permissions and local player link. Require explicit acceptance of each invitation. |
-| 1B | Resolve the organization at runtime. Add club, team and season selection and verify access with two clubs and overlapping seasons. |
+| 1B | Resolve the organization at runtime. Add club and season selection and verify access with two clubs and overlapping seasons. |
 | 1C | Reuse the season and match tools in a private personal organization. Add an account-only career view and upcoming matches. |
 | 2 | Pilot with 5–10 clubs. Validate owner onboarding, co-captain edits, roster corrections and season rollover. |
 | 3 | Isolate provider-specific import rules. Support manual and file fallback, repeatable reconciliation and scheduled refresh with provider limits. |
@@ -337,7 +337,7 @@ The [multi-organization roadmap](multi-organization-roadmap.md) is the approved 
 
 ### Planned access model
 
-A standard organization contains teams. Each season belongs to a team and keeps its competition, historical name and roster. Give Mauve a default team and hide the team selector for single-team clubs. A recurring team can change names or enter simultaneous competitions.
+Clubs start with one team, and support for several comes later. In the full model, a standard organization contains teams. Each season belongs to a team and keeps its competition, historical name and roster. Give Mauve a default team and hide the team selector for single-team clubs. A recurring team can change names or enter simultaneous competitions.
 
 | Scope | Authority and data |
 | --- | --- |
