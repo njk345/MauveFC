@@ -83,7 +83,7 @@ export function TeamPage() {
         </section>
       </div>
     );
-  return <TeamWorkspace key={`${auth.user.id}:${auth.captain}`} />;
+  return <TeamWorkspace key={`${auth.user.id}:${auth.roleKey}`} />;
 }
 function TeamWorkspace() {
   const auth = useAuth(),
@@ -189,8 +189,15 @@ function TeamWorkspace() {
         : current,
     );
   }
+  // Guests can open only the match they joined.
+  const onSeasonTeam = auth.teamOf(seasonId);
   const seasonFixtures =
-    data?.matches.filter((m) => m.seasonId === seasonId) || [];
+    data?.matches.filter(
+      (m) =>
+        m.seasonId === seasonId &&
+        (onSeasonTeam ||
+          (!!auth.playerId && m.guestPlayerIds?.includes(auth.playerId))),
+    ) || [];
   const fixtures = orderMatches(seasonFixtures);
   const match =
     fixtures.find((m) => m.id === selected) ||
@@ -208,7 +215,7 @@ function TeamWorkspace() {
         if (linked.seasonId !== seasonId) setSeasonId(linked.seasonId);
         setSelected(linked.id);
         setTab("matches");
-        setView(auth.captain && query.get("view") === "report" && canReport(linked) ? "report" : "lineup");
+        setView(auth.captainOf(linked.seasonId) && query.get("view") === "report" && canReport(linked) ? "report" : "lineup");
         return;
       }
     }
@@ -225,7 +232,7 @@ function TeamWorkspace() {
         window.history.replaceState(null, "", href);
       }
     }
-  }, [auth.captain, data, matchId, requested, seasonId, selected, setSeasonId]);
+  }, [auth.roleKey, data, matchId, requested, seasonId, selected, setSeasonId]);
   if (!data)
     return (
       <div className="section page-section">
@@ -255,8 +262,9 @@ function TeamWorkspace() {
   const teamName = season?.teamName || "Mauve FC";
   const posts = data.lineupPosts.filter((p) => p.matchId === match?.id);
   const latestOfficial = posts.find((p) => p.kind === "official");
-  const captainMatch = auth.captain ? clubMatches.find((m) => m.id === match?.id) : undefined;
-  const showReport = !!match && auth.captain && canReport(match);
+  const captain = auth.captainOf(seasonId);
+  const captainMatch = captain ? clubMatches.find((m) => m.id === match?.id) : undefined;
+  const showReport = !!match && captain && canReport(match);
   const reportOpen = showReport && view === "report" && selected === match.id;
   const busy = guestBusy || reportBusy || openingReport;
   const missingMatch = requestedMatch && !data.matches.some((m) => m.id === requestedMatch);
@@ -309,7 +317,7 @@ function TeamWorkspace() {
           disabled={refreshing || busy}
           onClick={() => {
             void refresh();
-            if (auth.captain) void refreshClub().catch((e) => setNotice(e.message));
+            if (auth.anyCaptain) void refreshClub().catch((e) => setNotice(e.message));
           }}
         >
           <RefreshCw size={14} />
@@ -375,7 +383,16 @@ function TeamWorkspace() {
           {missingMatch && (
             <p className="form-errors" role="status">That fixture is unavailable. Choose a match from the current season.</p>
           )}
-          {!match ? (
+          {!match && !onSeasonTeam ? (
+            <div className="team-empty">
+              <Users size={24} />
+              <h3>You’re not on this season’s team.</h3>
+              <p>
+                RSVPs and lineups are for its players. You can still see its
+                results, stats and roster, or choose another season.
+              </p>
+            </div>
+          ) : !match ? (
             <div className="team-empty">
               <Users size={24} />
               <h3>No fixtures for this season.</h3>

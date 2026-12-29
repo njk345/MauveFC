@@ -39,7 +39,7 @@ test("game guests retain one club identity across roster seasons, stats and line
       ),
     );
   await db.exec(
-    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${MEMBER}'),('${OUTSIDE}'),('${SECOND}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','captain'),('${C}','${SECOND}','captain'),('${C}','${MEMBER}','player'),('${OTHER}','${OUTSIDE}','captain');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Current','League','7v7'),('${OLD}','${C}','Earlier','League','7v7');`,
+    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${MEMBER}'),('${OUTSIDE}'),('${SECOND}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${SECOND}','owner'),('${C}','${MEMBER}','player'),('${OTHER}','${OUTSIDE}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Current','League','7v7'),('${OLD}','${C}','Earlier','League','7v7');`,
   );
   for (const [i, id] of ids.entries())
     await db.query(
@@ -260,6 +260,14 @@ test("game guests retain one club identity across roster seasons, stats and line
       await assert.rejects(
         scalar("save_match_lineup", [B, 0, JSON.stringify(lineup()), true]),
       );
+      await as("authenticated", MEMBER);
+      // An account outside this season's team cannot suggest a lineup.
+      await assert.rejects(
+        scalar("post_lineup_suggestion", [A, JSON.stringify(lineup())]),
+        /membership/,
+      );
+      await as("postgres");
+      await db.query("update club_memberships set player_id=$1 where user_id=$2", [ids[0], MEMBER]);
       await as("authenticated", MEMBER);
       await scalar("post_lineup_suggestion", [A, JSON.stringify(lineup())]);
       await assert.rejects(

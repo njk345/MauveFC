@@ -105,7 +105,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
     [position, setPosition] = useState("all"),
     [editingId, setEditingId] = useState(""),
     [reload, setReload] = useState(0);
-  const owner = `${auth.user?.id}:${auth.member}:${auth.captain}:${auth.loading}:${reload}`;
+  const owner = `${auth.user?.id}:${auth.member}:${auth.roleKey}:${auth.loading}:${reload}`;
   const latestAppearances = useMemo(() => {
     const appearances = new Map<string, Match>();
     for (const match of publishedMatches(matches, "newest-first")) {
@@ -146,7 +146,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
   const filtered = (players || []).filter(
     (p) =>
       (p.name.toLocaleLowerCase().includes(search) ||
-        (auth.captain &&
+        (auth.anyCaptain &&
           [
             p.captainDetails?.email,
             p.captainDetails?.phone,
@@ -185,7 +185,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
               maxLength={100}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
-                auth.captain
+                auth.anyCaptain
                   ? "Name, contact details or notes"
                   : "Player name"
               }
@@ -235,7 +235,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
       )}
       {players && (
         <>
-          {auth.captain && editing && (
+          {auth.anyCaptain && editing && (
             <DirectoryDetailsEditor
               key={`${owner}:${editing.id}:${editing.captainDetails?.revision ?? 0}`}
               player={editing}
@@ -276,7 +276,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
                     timeZone: seasons.find((season) => season.id === latest.seasonId)?.timeZone ?? "America/New_York",
                   }).format(new Date(latest.kickoff))
                 : undefined;
-              const details = auth.captain ? p.captainDetails : undefined;
+              const details = auth.anyCaptain ? p.captainDetails : undefined;
               return (
                 <article key={p.id} className="directory-player-card">
                   <div className="directory-player-heading">
@@ -321,7 +321,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
                       </div>
                     )}
                   </dl>
-                  {auth.captain && (
+                  {auth.anyCaptain && (
                     <div className="directory-captain-details">
                       <div className="directory-contact-actions">
                         {(details?.email || details?.phone || details?.relationshipNote) && (
@@ -334,7 +334,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
                             </div>
                           </details>
                         )}
-                        <button
+                        {p.canEdit !== false && <button
                           type="button"
                           className="text-link directory-edit"
                           onClick={() => {
@@ -346,7 +346,7 @@ export function PlayerDirectory({ matches }: { matches: Match[] }) {
                           }}
                         >
                           Edit player details
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   )}

@@ -208,7 +208,7 @@ export function FixtureCard({ match, season, scheduleUrl }: {
         </li>
         {venue && <li><MapPin size={16} aria-hidden="true" /> {venue}</li>}
       </ul>
-      {auth.live && auth.user && auth.member && rsvpsOpen(match) && (
+      {auth.live && auth.user && auth.member && auth.teamOf(match.seasonId) && rsvpsOpen(match) && (
         <HomeRsvp key={`${auth.user.id}:${match.id}`} match={match} />
       )}
       <div className="matchday-fixture-actions">

@@ -43,6 +43,7 @@ export function MatchGuests({
     [secondaryPosition, setSecondaryPosition] = useState<
       Player["position"] | ""
     >("");
+  const captain = auth.captainOf(match.seasonId);
   const [allowSameName, setAllowSameName] = useState(false),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
@@ -56,7 +57,7 @@ export function MatchGuests({
     };
   }, [onBusy]);
   useEffect(() => {
-    if (!open || !auth.captain) return;
+    if (!open || !captain) return;
     let active = true;
     void readPlayerDirectory().then(
       (data) => {
@@ -72,8 +73,8 @@ export function MatchGuests({
     return () => {
       active = false;
     };
-  }, [open, auth.captain]);
-  if (!auth.live || !auth.captain) return null;
+  }, [open, captain]);
+  if (!auth.live || !captain) return null;
   const guests = players.filter((p) => match.guestPlayerIds?.includes(p.id));
   const sameNames = (directory || []).filter(
     (p) => normalized(p.name) === normalized(name),

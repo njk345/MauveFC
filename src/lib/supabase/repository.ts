@@ -120,6 +120,26 @@ export const linkCaptainProfile = (playerId: string) =>
     p_club_id: clubId,
     p_player_id: playerId,
   });
+export const writeSeasonCaptain = (
+  seasonId: string,
+  playerId: string,
+  captain: boolean,
+) =>
+  teamWrite("set_season_captain", {
+    p_season_id: seasonId,
+    p_player_id: playerId,
+    p_captain: captain,
+  });
+export const writeOwnerInvite = (playerId: string, invited: boolean) =>
+  teamWrite("set_owner_invite", {
+    p_club_id: clubId,
+    p_player_id: playerId,
+    p_invited: invited,
+  });
+export const answerOwnerInvite = (accept: boolean) =>
+  teamWrite("answer_owner_invite", { p_club_id: clubId, p_accept: accept });
+export const removeClubOwner = (playerId: string) =>
+  teamWrite("remove_club_owner", { p_club_id: clubId, p_player_id: playerId });
 export async function createPlayerInvite(
   playerId: string,
   email: string,

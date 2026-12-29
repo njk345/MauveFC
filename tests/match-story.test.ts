@@ -39,8 +39,8 @@ test("recaps are public and MVP votes stay private, eligible, and unique", async
       ('${guest}','${club}','Private Guest',3,'Defender','PG'),
       ('${absent}','${club}','Absent Player',7,'Midfielder','AP');
     insert into club_memberships(club_id,user_id,role,player_id) values
-      ('${club}','${captain}','captain',null), ('${club}','${member}','player','${starter}'),
-      ('${club}','${unlinked}','player',null), ('${other}','${outsider}','captain',null);
+      ('${club}','${captain}','owner',null), ('${club}','${member}','player','${starter}'),
+      ('${club}','${unlinked}','player',null), ('${other}','${outsider}','owner',null);
     insert into season_roster(club_id,season_id,player_id) values
       ('${club}','${season}','${starter}'), ('${club}','${season}','${absent}');
     insert into private.match_guests(club_id,match_id,player_id) values ('${club}','${match}','${guest}');

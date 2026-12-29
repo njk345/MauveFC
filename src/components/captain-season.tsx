@@ -2,14 +2,20 @@
 import { useState } from "react";
 import { CheckCircle2, Save } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
+import { useAuth } from "./auth/auth-provider";
+import { SeasonCaptains } from "./season-captains";
 import { HomeSeasonFinish } from "./season-finish";
 import { ordinal } from "@/features/matches/season-finish";
 import type { LeagueConnection, Match, Season } from "@/lib/types";
+import { PageHeading } from "./season-pages";
 import { SeasonSetup } from "./season-setup";
 import { ManualSeasonStandings } from "./manual-season-standings";
 import { SeasonPropertiesForm, SeasonDeletePanel } from "./season-properties";
 
 export function CaptainSeason() {
+  const auth = useAuth();
+  // Creating and deleting seasons, and choosing captains, belong to the owner.
+  const owner = !auth.live || auth.owner;
   const [settingUp, setSettingUp] = useState(false);
   const {
     seasons,
@@ -26,7 +32,13 @@ export function CaptainSeason() {
   // Prefix each key: siblings sharing a key can be left behind on other pages.
   return (
     <>
-      <SeasonSetup onOpenChange={setSettingUp} />
+      {owner ? (
+        <SeasonSetup onOpenChange={setSettingUp} />
+      ) : (
+        <div className="section season-setup">
+          <PageHeading title="Season" slogan="Your season, your call." />
+        </div>
+      )}
       {!settingUp && season && (
         <SeasonForm
           key={`status:${season.id}:${season.revision ?? 0}`}
@@ -43,7 +55,10 @@ export function CaptainSeason() {
           season={season}
         />
       )}
-      {!settingUp && season && (
+      {!settingUp && live && owner && season && (
+        <SeasonCaptains key={`captains:${season.id}`} season={season} />
+      )}
+      {!settingUp && owner && season && (
         <SeasonDeletePanel
           key={`delete:${season.id}:${season.settingsRevision || 0}`}
           season={season}

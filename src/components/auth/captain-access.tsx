@@ -17,7 +17,7 @@ const tools = [
 ] as const;
 export function CaptainAccess({ children }: { children: ReactNode }) {
   const auth = useAuth(),
-    { setNotice } = usePrototype(),
+    { setNotice, seasonId, setSeasonId, seasons, ready } = usePrototype(),
     [menu, setMenu] = useState(false),
     path = usePathname().replace(/\/?$/, "/"),
     current = tools.find(([, href]) => href === path)?.[0];
@@ -58,15 +58,15 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
           </div>
         </div>
       );
-    if (!auth.captain)
+    if (!auth.anyCaptain)
       return (
         <div className="section page-section">
           <div className="access-panel">
             <ShieldCheck />
             <h1>You’re signed in.</h1>
             <p>
-              Your account doesn’t have captain access for this club. Ask an
-              existing captain to arrange an invitation.
+              Your account doesn’t have captain access. The club’s owner chooses
+              the captains for each season.
             </p>
             <button
               className="button secondary"
@@ -79,6 +79,36 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
           </div>
         </div>
       );
+    // A captain's tools follow the selected season.
+    if (ready && !auth.captainOf(seasonId)) {
+      const selected = seasons.find((s) => s.id === seasonId);
+      return (
+        <div className="section page-section">
+          <div className="access-panel">
+            <ShieldCheck />
+            <h1>You don’t captain this season.</h1>
+            <p>
+              {selected ? `You can’t edit ${selected.name}. ` : ""}Open a season
+              you captain:
+            </p>
+            {seasons
+              .filter((s) => auth.captainOf(s.id))
+              .map((s) => (
+                <button
+                  key={s.id}
+                  className="button secondary"
+                  onClick={() => setSeasonId(s.id)}
+                >
+                  {s.name}
+                </button>
+              ))}
+            <Link className="text-link" href="/team/">
+              Back to Team
+            </Link>
+          </div>
+        </div>
+      );
+    }
   }
   return (
     <>

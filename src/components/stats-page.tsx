@@ -484,7 +484,7 @@ export function StatsPage() {
           </p>
         </div>
       </div>
-      {auth.captain && played.length > 0 && (
+      {auth.anyCaptain && played.length > 0 && (
         <section
           className="archive-exports"
           aria-label="Captain archive exports"

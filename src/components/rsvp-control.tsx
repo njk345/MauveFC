@@ -38,15 +38,18 @@ export function RsvpControl({
       setBusy(false);
     }
   }
+  const canLink = auth.owner && !auth.playerId;
   if (!eligible && !loading)
     return (
       <div className="rsvp-control">
         <p>
-          {auth.captain
+          {canLink
             ? "Link your player profile to reply for yourself."
-            : "Ask your captain to link you to this season’s roster."}
+            : auth.captainOf(match.seasonId)
+              ? "Add yourself to this season’s roster to reply."
+              : "Ask your captain to link you to this season’s roster."}
         </p>
-        {auth.captain && (
+        {canLink && (
           <Link className="text-link" href="/captain/access/">
             Link my profile
           </Link>

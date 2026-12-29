@@ -39,7 +39,7 @@ After creating the Auth user, substitute the actual UUIDs below in the SQL edito
 
 ```sql
 insert into public.club_memberships(club_id,user_id,role)
-values ('CLUB_UUID','INVITED_AUTH_USER_UUID','captain');
+values ('CLUB_UUID','INVITED_AUTH_USER_UUID','owner');
 ```
 
 The current public Sites deployment uses static hosting with **live Supabase data**, built with `npm run build:preview` and the saved public project settings. The static snapshot can include club and match information. The browser fetches player identities, season rosters, and individual stats from Supabase under the current profile visibility settings. The preview build script clears the previous build’s fetch cache before exporting. Captain sessions and drafts stay out of the snapshot. New player profiles use a stable query route on static hosting. Demo mode remains available locally when `NEXT_PUBLIC_MAUVE_MODE=demo`. Its hosting manifest declares static assets. For the planned server deployment, use Vercel and leave `MAUVE_STATIC_EXPORT` unset; build-time `NEXT_PUBLIC_*` settings require a rebuild after changes. The owner approved public access on November 15, 2026. Public club pages and captain/player sign-in are reachable without the Sites owner gate; private team data still requires invited Supabase membership.
@@ -47,7 +47,7 @@ The current public Sites deployment uses static hosting with **live Supabase dat
 ## Data and authorization
 
 - Public reads use `get_public_club`: explicit profile fields, approved public players, season roster links, fixtures, and published results. Drafts, account IDs, memberships, editor IDs, and correction history are excluded. Public team totals and approved player totals also have SQL views.
-- Captain reads use `get_captain_club`, whose security-definer function checks `auth.uid()` against club membership. Base-table column grants expose only the published statistics columns needed by invoker views. All profile, editor, draft, and history fields remain inaccessible directly; self membership and the captain’s own drafts have RLS-protected reads.
+- Captain reads use `get_captain_club`, whose security-definer function checks that `auth.uid()` is an owner or captains a season. Base-table column grants expose only the published statistics columns needed by invoker views. All profile, editor, draft, and history fields remain inaccessible directly; self membership and the captain’s own drafts have RLS-protected reads.
 - `save_match_result` locks the fixture, verifies membership and the expected revision, validates roster eligibility, and writes the score, player totals, fixture revision and correction history atomically. A failure rolls back the whole operation.
 - Each captain has a private draft per fixture. Saving one preserves the published result. A draft retains its base revision; publishing a stale correction is rejected instead of overwriting newer work.
 - `save_fixture` and `save_roster_player` enforce the same club scope. New profiles are private by default. Captains and linked players can change the profile’s visibility across all seasons. Adding an existing player to another season creates an explicit roster entry.

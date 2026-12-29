@@ -202,7 +202,7 @@ test("match decisions and season completion are authorized, transactional and su
       ),
     );
   await db.exec(
-    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${SECOND}'),('${MEMBER}'),('${OUT}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','captain'),('${C}','${SECOND}','captain'),('${C}','${MEMBER}','player'),('${OTHER}','${OUT}','captain');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7'),('${EMPTY}','${C}','Empty season','League','7v7');insert into players(id,club_id,name,number,position,initials,is_public) values('${P}','${C}','Private Player',9,'Forward','PP',false);insert into season_roster values('${C}','${S}','${P}');insert into private.league_sources(club_id,season_id,program_id,team_id) values('${C}','${S}','5162244','8032635');`,
+    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${SECOND}'),('${MEMBER}'),('${OUT}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${SECOND}','owner'),('${C}','${MEMBER}','player'),('${OTHER}','${OUT}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7'),('${EMPTY}','${C}','Empty season','League','7v7');insert into players(id,club_id,name,number,position,initials,is_public) values('${P}','${C}','Private Player',9,'Forward','PP',false);insert into season_roster values('${C}','${S}','${P}');insert into private.league_sources(club_id,season_id,program_id,team_id) values('${C}','${S}','5162244','8032635');`,
   );
   const scalar = async (name: string, args: unknown[]) =>
     (

@@ -194,15 +194,19 @@ export function MatchDetails({
             <MatchScoresheet
               result={r}
               players={players}
-              fullRecord={!live || auth.captain}
+              fullRecord={!live || auth.captainOf(match.seasonId)}
             />
-            <Link
-              className="button secondary"
-              href={`/captain/?match=${match.id}`}
-            >
-              {live ? "Captain: add player details" : "Try editing this result"}{" "}
-              <ArrowUpRight size={16} />
-            </Link>
+            {(!live || auth.captainOf(match.seasonId)) && (
+              <Link
+                className="button secondary"
+                href={`/captain/?match=${match.id}`}
+              >
+                {live
+                  ? "Captain: add player details"
+                  : "Try editing this result"}{" "}
+                <ArrowUpRight size={16} />
+              </Link>
+            )}
           </>
         ) : (
           <>

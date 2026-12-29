@@ -78,13 +78,14 @@ export function LineupBoard({
     [notice, setNotice] = useState(""),
     [nameOverride, setNameOverride] = useState<boolean | null>(null),
     [numbersOverride, setNumbersOverride] = useState<boolean | null>(null);
+  const captain = auth.captainOf(match.seasonId);
   const seasonCount = seasonPlayerCount(seasonFormat);
   const official = posts.filter((p) => p.kind === "official"),
     suggestions = posts.filter((p) => p.kind === "suggestion"),
     selected =
       view === "latest" ? official[0] : posts.find((p) => p.id === view),
     savedDraft =
-      view === "draft" && auth.captain && lineup?.hasDraft
+      view === "draft" && captain && lineup?.hasDraft
         ? lineup.payload
         : null,
     payload = composer || savedDraft || selected?.payload || empty(defaultFormation(seasonCount)),
@@ -94,7 +95,7 @@ export function LineupBoard({
     editing = composer !== null,
     complete = payload.starters.length === count && payload.starters.every(Boolean),
     label = editing
-      ? auth.captain
+      ? captain
         ? "Captain draft"
         : "Lineup suggestion"
       : savedDraft
@@ -120,11 +121,11 @@ export function LineupBoard({
       setView("latest");
   }, [posts, view, editing]);
   useEffect(() => {
-    if (view === "draft" && auth.captain && lineup?.hasDraft && !composer) {
+    if (view === "draft" && captain && lineup?.hasDraft && !composer) {
       setComposer(lineup.payload);
       setRevision(lineup.revision || 0);
     }
-  }, [view, lineup, auth.captain, composer]);
+  }, [view, lineup, captain, composer]);
   function clearChanges() {
     setNameOverride(null);
     setNumbersOverride(null);
@@ -318,7 +319,7 @@ export function LineupBoard({
           <button className="button small" disabled={busy} onClick={begin}>
             {selected ? "Create a lineup from this" : "Create a lineup"}
           </button>
-          {auth.captain && lineup?.hasDraft && (
+          {captain && lineup?.hasDraft && (
             <button
               className="button secondary small"
               disabled={busy}
@@ -400,7 +401,7 @@ export function LineupBoard({
             </div>
           </details>
           <p className="help-text">
-            {auth.captain
+            {captain
               ? "Save a private draft, post an idea, or publish an official lineup. The team sees only posted versions."
               : "Try a formation and post it as a suggestion. Unposted changes last only while this page is open. Only the captain can save private drafts or publish official lineups."}
           </p>
@@ -556,7 +557,7 @@ export function LineupBoard({
       <div className="button-row lineup-actions">
         {editing && (
           <>
-            {auth.captain && (
+            {captain && (
               <button
                 className="button secondary small"
                 disabled={busy}
@@ -565,7 +566,7 @@ export function LineupBoard({
                 Save lineup draft
               </button>
             )}
-            {auth.captain && (
+            {captain && (
               <button
                 className="button small"
                 disabled={busy || !complete}
@@ -610,7 +611,7 @@ export function LineupBoard({
           </button>
         )}
         {!editing &&
-          auth.captain &&
+          captain &&
           lineup?.shared &&
           selected?.kind === "official" && (
             <button

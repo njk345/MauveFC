@@ -17,6 +17,7 @@ import { Modal } from "./modal";
 import { Crest } from "./brand";
 import { usePrototype } from "./prototype-provider";
 import { useAuth } from "./auth/auth-provider";
+import { OwnerInvitation } from "./owner-invitation";
 import { useInstall } from "./install-provider";
 import { seasonSelectorLabel } from "@/features/seasons/details";
 const nav = [
@@ -46,6 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false),
     [confirm, setConfirm] = useState(false);
   const selectedSeason = seasons.find((season) => season.id === seasonId);
+  const teamOnly = auth.member && !auth.captainOf(seasonId);
   const permitsEmptySeason =
     pathname.replace(/\/$/, "") === "/captain/season" ||
     pathname.startsWith("/players");
@@ -111,12 +113,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <ChevronDown size={13} />
             </label>
             <Link
-              href={auth.member && !auth.captain ? "/team/" : "/captain/"}
+              href={teamOnly ? "/team/" : "/captain/"}
               className={`captain-link ${pathname.includes("captain") ? "active" : ""}`}
             >
               <ShieldCheck size={15} />
               <span>
-                {auth.member && !auth.captain ? "Team area" : "Captain’s area"}
+                {teamOnly ? "Team area" : "Captain’s area"}
               </span>
               <ArrowUpRight size={14} />
             </Link>
@@ -138,9 +140,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 <ArrowUpRight size={17} />
               </Link>
             ))}
-            <Link onClick={() => setMenu(false)} href="/captain/">
-              Captain’s area <ShieldCheck size={17} />
-            </Link>
+            {!teamOnly && (
+              <Link onClick={() => setMenu(false)} href="/captain/">
+                Captain’s area <ShieldCheck size={17} />
+              </Link>
+            )}
             {!installed && (
               <Link onClick={() => setMenu(false)} href="/install/">
                 Add to home screen <Download size={17} />
@@ -150,6 +154,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         )}
       </header>
       <main id="main-content">
+        {auth.ownerInvite && <OwnerInvitation />}
         {live &&
         pathname !== "/login/" &&
         pathname !== "/login" &&
@@ -179,7 +184,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   Try again
                 </button>
               )}
-              {ready && !loadError && !seasons.length && auth.captain && (
+              {ready && !loadError && !seasons.length && auth.owner && (
                 <Link className="button" href="/captain/season/">
                   Add a season
                 </Link>
@@ -207,9 +212,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 Our league <ArrowUpRight size={14} />
               </a>
             )}
-            <Link href="/captain/">
-              Captain’s area <ArrowUpRight size={14} />
-            </Link>
+            {!teamOnly && (
+              <Link href="/captain/">
+                Captain’s area <ArrowUpRight size={14} />
+              </Link>
+            )}
             {!installed && (
               <Link href="/install/">
                 Add to home screen <Download size={14} />

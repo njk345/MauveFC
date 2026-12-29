@@ -6,8 +6,10 @@ import { usePrototype } from "./prototype-provider";
 import {
   createClubSeason,
   previewSeasonImport,
+  readPlayerAccounts,
 } from "@/lib/supabase/repository";
 import type {
+  PlayerAccount,
   SeasonImportPreview,
   SeasonImportTeamChoice,
   SeasonSetupInput,
@@ -38,6 +40,7 @@ export function SeasonSetup({
     [loadingPreview, setLoadingPreview] = useState(false),
     [error, setError] = useState(""),
     [savedId, setSavedId] = useState("");
+  const [captains, setCaptains] = useState<PlayerAccount[]>([]);
   const request = useRef(0);
   const autofilledTeamName = useRef("");
   function start() {
@@ -77,6 +80,12 @@ export function SeasonSetup({
     setRosterQuery("");
     setSavedId("");
     setLoadingPreview(false);
+    // Optional shortcut; captains can also be chosen after saving.
+    void readPlayerAccounts().then(
+      (accounts) =>
+        setCaptains(accounts.filter((a) => !a.owner && a.captainSeasonIds?.length)),
+      () => setCaptains([]),
+    );
   }
   function update(change: Partial<SeasonSetupInput>) {
     if (!input) return;
@@ -733,6 +742,38 @@ export function SeasonSetup({
                       )}
                     </div>
                   </div>
+                  {captains.length > 0 && (
+                    <div className="season-roster-choice">
+                      <h3>Bring captains forward · optional</h3>
+                      <p className="season-help">
+                        These people captain another season. Tick anyone who
+                        should captain this one too.
+                      </p>
+                      <div className="season-roster-options">
+                        {captains.map((account) => (
+                          <label key={account.playerId}>
+                            <input
+                              type="checkbox"
+                              checked={!!input.captainPlayerIds?.includes(account.playerId)}
+                              onChange={(e) =>
+                                update({
+                                  captainPlayerIds: [
+                                    ...(input.captainPlayerIds || []).filter(
+                                      (id) => id !== account.playerId,
+                                    ),
+                                    ...(e.target.checked ? [account.playerId] : []),
+                                  ],
+                                })
+                              }
+                            />
+                            <span>
+                              {players.find((p) => p.id === account.playerId)?.name}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
               {step === 3 && (

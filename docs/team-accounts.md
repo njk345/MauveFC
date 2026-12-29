@@ -1,15 +1,34 @@
 # Private team accounts and availability
 
-This guide describes **today’s single-club workflow**. The approved
-[roles and permissions](multi-organization-roadmap.md#roles-and-permissions)
-will add organization owners, season-specific captain and player access,
-and explicit acceptance of each invitation. Those changes are planned.
-
 The public club pages and private team workspace use separate projections.
 Signing in is not sufficient for team access: the verified Auth identity must
 have a club membership. A player account links to exactly one roster profile in
-that club. All players can see the private roster, match availability and lineups
-the captain has shared. Only captains can manage access, save private lineup drafts, or publish official lineups/results. Members can build and post suggested lineups.
+that club.
+
+## Owners, captains and teammates
+
+| Role | How someone gets it | What it covers |
+| --- | --- | --- |
+| Owner | Invited by an owner, then accepts on the site | Every season, plus adding and deleting seasons, LeagueApps imports, choosing captains and owners, and removing access |
+| Captain | Chosen by an owner in **Captain → Season → Captains**; needs an account | Fixtures, results, stats, lineups, roster and invitations in the seasons they captain |
+| Teammate | An account linked to a player on that season's roster | RSVPs, availability, shared lineups and suggestions in that season |
+
+- A person can captain one season and only play in another. In a season they do
+  not captain, captain tools explain this and link to the seasons they do.
+- Someone assigned as a guest sees the matchday data for that game only.
+- Any captain can read contact emails, phones and relationship notes for the
+  whole club. They can edit them only for players in seasons they captain.
+- The club always keeps at least one owner. An owner steps down, or removes
+  another owner, in **Captain → Player accounts**.
+- A new season can bring last season's captains forward; the owner picks which.
+- Role changes are recorded in `private.role_changes`, which no client can read.
+
+The database enforces this in `20261229170000_club_roles.sql`.
+`private.can_manage_season` and `private.can_manage_match` guard season work and
+`private.can_view_match` guards matchday reads. **`public.is_captain(club)` now
+means owner**, so a function not moved to a season check refuses captains.
+`get_team_access` still reports owners as `role: 'captain'` for sites published
+before this change; new code reads `owner`, `captainSeasonIds` and `teamSeasonIds`.
 
 ## Captain workflow
 
@@ -20,13 +39,12 @@ the captain has shared. Only captains can manage access, save private lineup dra
    password. Subsequent visits use email and password. Emailed links and code
    entry remain under **Other ways to sign in**; the default Supabase mailer only
    delivers those to addresses in the Supabase organization.
-3. Use **Link my profile** to connect the current captain account to their own
-   roster entry, so the captain can RSVP without creating a second account.
+3. An owner uses **Link my profile** to connect their own account to their
+   roster entry, so they can RSVP without creating a second account.
 4. Anyone signed in can use **Password** in the team or captain area to set or
    change their own password. **Forgot password?** on the sign-in page emails a
-   reset link; it reaches teammates only once custom SMTP is connected. A
-   captain's recovery link remains the fallback.
-5. To remove access, revoke the player’s membership. Their roster profile, match
+   reset link.
+5. To remove access, an owner revokes the player’s membership. Their roster profile, match
    statistics and historical RSVPs remain. Pending invitations are cancelled.
 
 Email addresses and account status are captain-only. Authentication links remain
@@ -35,11 +53,10 @@ no-store`, and are never stored in public club responses. Token hashes travel in
 the invitation fragment rather than request URLs; previewing the URL does not
 consume it. Acceptance requires an explicit button press.
 
-The `player-invite` Edge Function verifies the user JWT and captain membership
-before generating a one-use Auth link. Its elevated credential comes only from
-the function environment. It generates no recovery credential for a captain,
-another club’s account or an existing unlinked identity: those identities must
-sign in normally. A pending invite is claimed by `get_team_access` only for its
+The `player-invite` Edge Function verifies the user JWT and that the caller
+captains a season with that player before generating a one-use Auth link. Its elevated credential comes only from
+the function environment. It generates no recovery credential for anyone
+with an existing account: they sign in normally or reset their own password. A pending invite is claimed by `get_team_access` only for its
 verified email, before expiry, and is consumed once. User-editable metadata has
 no role in authorization. Captain roles are preserved when linking a profile.
 

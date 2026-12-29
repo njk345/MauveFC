@@ -433,7 +433,7 @@ test("player details follow historical identities with captain-only contacts and
       await assert.rejects(directory(), /membership/);
       await assert.rejects(
         rpc("save_player_details", [C, G, 0, "{}"]),
-        /Captain/,
+        /seasons you captain/,
       );
     },
   );

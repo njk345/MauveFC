@@ -41,7 +41,7 @@ export function MyProfilePage() {
       ) : !auth.playerId ? (
         <div className="my-profile-empty">
           <p>Link a roster profile to your account to edit it here.</p>
-          {auth.captain ? (
+          {auth.owner ? (
             <Link className="button small" href="/captain/access/">Link my profile</Link>
           ) : (
             <Link className="text-link" href="/team/">Back to Team</Link>

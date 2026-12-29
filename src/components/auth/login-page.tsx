@@ -301,7 +301,7 @@ export function LoginPage() {
             <Link className="button" href={matchdayPath ?? "/team/"}>
               {matchdayPath ? "Open matchday hub" : "Open team area"} <ArrowRight size={15} />
             </Link>
-            {auth.captain && (
+            {auth.anyCaptain && (
               <Link className="text-link" href="/captain/">
                 Open captain’s area <ArrowRight size={15} />
               </Link>

@@ -43,7 +43,7 @@ test("removing a season player clears that season only and keeps the person", as
     insert into auth.users(id,email) values('${CAP}','captain@example.test'),('${MEM}','member@example.test'),('${OUT}','other@example.test');
     insert into players(id,club_id,name,number,position,initials,is_public) values
       ${[P, Q, ...others].map((p, i) => `('${p}','${C}','Player ${i}',${i},'Midfielder','P${i}',true)`).join(",")};
-    insert into club_memberships(club_id,user_id,role,player_id) values('${C}','${CAP}','captain','${Q}'),('${C}','${MEM}','player','${P}'),('${O}','${OUT}','captain',null);
+    insert into club_memberships(club_id,user_id,role,player_id) values('${C}','${CAP}','owner','${Q}'),('${C}','${MEM}','player','${P}'),('${O}','${OUT}','owner',null);
     insert into seasons(id,club_id,name,competition,format,year,term,team_name) values
       ('${S}','${C}','Fall 2026','League','7v7',2026,'Fall','Our FC'),('${OLD}','${C}','Spring 2025','League','7v7',2025,'Spring','Our FC');
     insert into season_roster select '${C}','${S}',id from players;
