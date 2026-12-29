@@ -89,7 +89,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  context,page,state=new_context(browser)
  page.goto(BASE+'/team/',wait_until='networkidle');expect(page.get_by_role('link',name='Team sign-in',exact=True)).to_be_visible();assert 'Private Member' not in page.locator('main').inner_text()
- state['invitations']=[{'clubId':CLUB,'clubName':'Mauve FC','playerName':'Private Member 1','invitedBy':'Test Captain','generation':'invite-1'}]
+ state['invitations']=[{'clubId':CLUB,'clubName':'Mauve FC','clubSlug':'mauve-fc','playerName':'Private Member 1','invitedBy':'Test Captain','generation':'invite-1'}]
  page.goto(BASE+'/login/#token_hash=private-contract-token&type=invite',wait_until='networkidle');expect(page.get_by_role('button',name='Continue',exact=True)).to_be_visible();assert counts['verify']==0
  page.get_by_role('button',name='Continue',exact=True).click();expect(page.get_by_label('New password',exact=True)).to_be_visible(timeout=15000);expect(page.get_by_role('button',name='Join Mauve FC',exact=True)).to_have_count(0)
  assert '#' not in page.url

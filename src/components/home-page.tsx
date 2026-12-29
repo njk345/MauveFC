@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 
 import Link from "@/components/club-link";
 import { orderMatches } from "@/features/matches/order";
@@ -20,7 +21,7 @@ import { usePrototype } from "./prototype-provider";
 export function HomePage() {
   const { matches, seasonId, seasons, players, live, league } = usePrototype();
   const season = seasons.find((entry) => entry.id === seasonId)!;
-  const teamName = season.teamName || "Mauve FC";
+  const teamName = season.teamName || clubName();
   const fixtures = matches.filter((match) => match.seasonId === seasonId);
   const regular = regularSeasonMatches(fixtures);
   const latest = publishedMatches(fixtures, "newest-first")[0];

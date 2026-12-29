@@ -6,26 +6,18 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { configured, liveMode } from "@/lib/supabase/config";
 import { readPublicClub } from "@/lib/supabase/repository";
 import { connection } from "next/server";
+import { ClubProvider } from "@/components/club-provider";
 import { InstallProvider } from "@/components/install-provider";
 export const metadata: Metadata = {
   title: {
-    default: "Mauve FC — Thursday nights. Mauve forever.",
-    template: "%s · Mauve FC",
+    default: "Sunday Club",
+    template: "%s · Sunday Club",
   },
   description:
-    "Mauve FC: a Brooklyn football club. Fixtures, results, the squad, and season stats.",
+    "Fixtures, results, stats and who’s playing this week, in one place for your rec team.",
   icons: {
-    icon: "/icon.svg",
-    apple: [
-      {
-        url: "/icons/apple-touch-icon.png",
-        sizes: "180x180",
-        type: "image/png",
-      },
-    ],
+    icon: "/sunday-club.svg",
   },
-  appleWebApp: { capable: true, title: "Mauve FC", statusBarStyle: "default" },
-  other: { "apple-mobile-web-app-capable": "yes" },
 };
 export const viewport: Viewport = {
   width: "device-width",
@@ -57,13 +49,15 @@ export default async function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
-        <AuthProvider>
-          <PrototypeProvider bootstrap={bootstrap}>
-            <InstallProvider>
-              <SiteShell>{children}</SiteShell>
-            </InstallProvider>
-          </PrototypeProvider>
-        </AuthProvider>
+        <ClubProvider>
+          <AuthProvider>
+            <PrototypeProvider bootstrap={bootstrap}>
+              <InstallProvider>
+                <SiteShell>{children}</SiteShell>
+              </InstallProvider>
+            </PrototypeProvider>
+          </AuthProvider>
+        </ClubProvider>
       </body>
     </html>
   );

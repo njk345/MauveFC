@@ -110,7 +110,7 @@ Reserve existing page names so no club or team can take them. When a club change
 
 Put the organization switcher above the season selector. Remember the last selection separately for each club. Show the current role for the selected season. Open direct links to a result, matchday, profile or invitation in the right club first. Keep legacy Mauve links, calendar event IDs and home-screen launches working. Give unknown clubs a clear unavailable page.
 
-Today the app reads a build-time club ID, the root layout loads a club snapshot and the install icon is Mauve-specific. Use one shared set of static club pages with runtime lookup. On December 29, 2026 the live site was confirmed to return the exported `404.html` for any unknown address, so that page can look up the club and show its pages without a new publication or server code. Such an address still reports “not found” to link previews and search engines until the next publication builds its pages. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../src/app/manifest.webmanifest)
+Today the app reads a build-time club ID, the root layout loads a club snapshot and the install icon is Mauve-specific. Use one shared set of static club pages with runtime lookup. On December 29, 2026 the live site was confirmed to return the exported `404.html` for any unknown address, so that page can look up the club and show its pages without a new publication or server code. Such an address still reports “not found” to link previews and search engines until the next publication builds its pages. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../public/manifest.webmanifest)
 
 Scope client state and pending requests by account, club, team, season and effective role. Clear private data on switches, cancel obsolete reads and reject late responses. Bind saves to their original destination. Warn about unsaved edits on an explicit switch. Returning to a tab should preserve the current workflow.
 
@@ -123,7 +123,7 @@ Before a second club connects to LeagueApps, spread out the scheduled refreshes 
 1. Confirm the host can open club addresses that were not built. Done, see above.
 2. Move Mauve FC to `/mauve-fc` and forward its old links. Its pages live in `src/app/[club]`, and the short files left at the old addresses only forward.
 3. Take a fresh backup, then add club publication settings and explicit invitation acceptance with owner approval. Built in `20261229191640_separate_clubs.sql` and applied to the live project on December 29, 2026. Details are in [team accounts](team-accounts.md).
-4. Add the front page, club switcher and club setup. Test with synthetic clubs.
+4. Add the front page, club switcher and club setup. Test with synthetic clubs. Built in `20261229205659_club_addresses_and_setup.sql` and `20261229205708_staggered_leagueapps_hourly_refresh.sql`, applied to the live project on December 29, 2026. Details are in [team accounts](team-accounts.md#starting-and-switching-clubs).
 5. Invite one real club for several matches before inviting more.
 
 ### Two-club acceptance test

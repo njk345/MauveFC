@@ -52,7 +52,7 @@ if __name__ == "__main__":
 
             context.route("**/rpc/get_team_club", team_club)
             context.route("**/rpc/save_match_rsvp", save_rsvp)
-            page.goto(BASE + "/", wait_until="networkidle")
+            page.goto(BASE + "/mauve-fc/", wait_until="networkidle")
             card = page.locator(".home-next-match")
             expect(card).to_contain_text("Future United")
             answer = lambda name: card.get_by_role("button", name=name, exact=True)

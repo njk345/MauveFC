@@ -1,3 +1,4 @@
+import { clubName } from "@/lib/club-path";
 import Link from "@/components/club-link";
 import { Flag, Medal } from "lucide-react";
 import type { Match, Season } from "@/lib/types";
@@ -18,7 +19,7 @@ export function HomeSeasonFinish({
     return (
       <HomeChampions
         season={season.name}
-        teamName={season.teamName || "Mauve FC"}
+        teamName={season.teamName || clubName()}
         match={finish.match}
       />
     );
@@ -41,7 +42,7 @@ export function HomeSeasonFinish({
             finish.match.status === "completed" && (
               <div className="season-finish-result">
                 <span>
-                  {season.teamName || "Mauve FC"} {finish.match.result.home}–
+                  {season.teamName || clubName()} {finish.match.result.home}–
                   {finish.match.result.away} {finish.match.opponent}
                 </span>
                 <ResultDecision result={finish.match.result} />

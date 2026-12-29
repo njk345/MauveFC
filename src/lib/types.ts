@@ -163,9 +163,24 @@ export type LineupPost = {
   createdAt: string;
   canDelete: boolean;
 };
+export const clubColors = [
+  "mauve", "navy", "blue", "teal", "green", "gold", "orange", "red", "black",
+] as const;
+export type ClubDetails = {
+  name: string;
+  slug: string;
+  color: (typeof clubColors)[number];
+};
+export type Club = ClubDetails & { id: string; published: boolean };
+export type SiteAdmin = {
+  importsPaused: boolean;
+  invites: { email: string; generation: string; expired: boolean }[];
+};
 export type PlayerInvitation = {
   clubId: string;
   clubName: string;
+  /** Missing until the database gives clubs addresses. */
+  clubSlug?: string;
   playerName: string;
   invitedBy: string | null;
   generation: string;

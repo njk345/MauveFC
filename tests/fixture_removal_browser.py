@@ -79,12 +79,12 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Refresh now',exact=True).click();expect(page.locator('.management-list')).not_to_contain_text('The Long Named Finals FC');expect(queue).to_contain_text('The Long Named Finals FC');assert state['refreshes']==1 and data['removedFixtures'][0]['venue']=='Updated feed pitch'
     page.screenshot(path='artifacts/removed-queue-390.png',full_page=True)
     page.get_by_role('combobox',name='Season',exact=True).select_option(OLD);expect(queue).not_to_contain_text('The Long Named Finals FC');page.get_by_role('combobox',name='Season',exact=True).select_option(S);expect(queue).to_contain_text('The Long Named Finals FC')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Season finish')).to_contain_text('Playoff finish · Semifinals');expect(page.locator('.home-standings .mauve-standing td').first).to_have_text('5');page.screenshot(path='artifacts/removed-final-home-390.png',full_page=True)
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Season finish')).to_contain_text('Playoff finish · Semifinals');expect(page.locator('.home-standings .mauve-standing td').first).to_have_text('5');page.screenshot(path='artifacts/removed-final-home-390.png',full_page=True)
     page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'MATCHES PLAYED')).to_have_text('4');expect(card(page,'GOALS SCORED')).to_have_text('11');expect(card(page,'ASSISTS RECORDED')).to_have_text('7')
     fixtures(page);state['fail_restore']=True;queue=page.get_by_role('region',name='Removed feed fixtures',exact=True);button=queue.get_by_role('button',name='Add back fixture against The Long Named Finals FC',exact=True);button.click();expect(queue.get_by_role('alert')).to_contain_text('Fixture changed');expect(queue).to_contain_text('The Long Named Finals FC');button.click();expect(queue).not_to_contain_text('The Long Named Finals FC');expect(page.locator('.management-list')).to_contain_text('The Long Named Finals FC')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_be_visible();expect(page.locator('.home-champions')).to_contain_text('Won on penalties')
-    fixtures(page);remove(page,'The Long Named Finals FC');remove(page,'Semifinal FC');page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('Playoff finish · Quarterfinals')
-    fixtures(page);remove(page,'Quarterfinal FC');page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('5th place.');expect(page.locator('.home-champions')).to_have_count(0)
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.home-champions')).to_be_visible();expect(page.locator('.home-champions')).to_contain_text('Won on penalties')
+    fixtures(page);remove(page,'The Long Named Finals FC');remove(page,'Semifinal FC');page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('Playoff finish · Quarterfinals')
+    fixtures(page);remove(page,'Quarterfinal FC');page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('5th place.');expect(page.locator('.home-champions')).to_have_count(0)
     fixtures(page)
     for width in [1440,390,320]:
         page.set_viewport_size(dict(width=width,height=1000));layout(page,width);page.screenshot(path=f'artifacts/removed-queue-{width}.png',full_page=True)
@@ -92,7 +92,7 @@ with sync_playwright() as p:
     for kind in [None,'player','captain']:
         context,page,_=context_for(browser,kind)
         for width in [1440,390,320]:
-            page.set_viewport_size(dict(width=width,height=1000));page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('5th place.');expect(page.locator('.mauve-standing td').first).to_have_text('5');layout(page,width)
+            page.set_viewport_size(dict(width=width,height=1000));page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_contain_text('5th place.');expect(page.locator('.mauve-standing td').first).to_have_text('5');layout(page,width)
             page.goto(BASE+'/results/',wait_until='networkidle');expect(page.locator('.match-row')).to_have_count(2);expect(page.locator('.match-row')).not_to_contain_text(['The Long Named Finals FC','Semifinal FC']);layout(page,width)
             page.goto(BASE+'/schedule/',wait_until='networkidle');page.get_by_role('button',name='All matches (2)',exact=True).click();expect(page.locator('.match-row')).to_have_count(2)
             page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'MATCHES PLAYED')).to_have_text('2');expect(card(page,'GOALS SCORED')).to_have_text('8');expect(card(page,'ASSISTS RECORDED')).to_have_text('5')
@@ -101,7 +101,7 @@ with sync_playwright() as p:
         context.close()
     # Regular-season deletion updates Home record and Stats while the imported table stays fixed.
     context,page,_=context_for(browser);fixtures(page);remove(page,'Past United')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('3');expect(page.locator('.mauve-standing td').first).to_have_text('5');expect(page.locator('.mauve-standing td').last).to_have_text('6')
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('3');expect(page.locator('.mauve-standing td').first).to_have_text('5');expect(page.locator('.mauve-standing td').last).to_have_text('6')
     page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'MATCHES PLAYED')).to_have_text('1');expect(card(page,'GOALS SCORED')).to_have_text('3');expect(card(page,'ASSISTS RECORDED')).to_have_text('—')
     fixtures(page);page.get_by_role('button',name='Add back fixture against Past United',exact=True).click();page.goto(BASE+'/stats/',wait_until='networkidle');expect(card(page,'GOALS SCORED')).to_have_text('8')
     context.close();assert not errors,errors

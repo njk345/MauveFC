@@ -1,3 +1,4 @@
+import { clubName } from "@/lib/club-path";
 import type { Season, SeasonDetails } from "@/lib/types";
 
 export function seasonSelectorLabel(season: Season) {
@@ -26,7 +27,7 @@ export function editableSeasonDetails(season: Season): SeasonDetails {
       ? ""
       : season.name,
     competition: season.competition,
-    teamName: season.teamName || "Mauve FC",
+    teamName: season.teamName || clubName(),
     location: season.location || "",
     leagueWebsite: season.leagueWebsite || "",
     timeZone: season.timeZone || "America/New_York",

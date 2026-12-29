@@ -85,6 +85,33 @@ club private also needs a new publish.
 
 This and the invitation change are in `20261229191640_separate_clubs.sql`.
 
+## Starting and switching clubs
+
+- `sundayclub.app` is the front page. A signed-in member of one club goes
+  straight to it; with several, they choose. **All clubs** in the club menu
+  opens the list again (`/?clubs`).
+- Only people the site operator invites can start a club. The operator sends
+  those invitations, and pauses or resumes every LeagueApps import, under
+  **Your clubs → Run Sunday Club**. Operators are rows in
+  `private.site_operators`; the migration adds the existing owners once.
+- An invitation covers one club. The new club starts private and its creator is
+  its owner. Owners change the name, link, color and visibility in
+  **Captain → Club**.
+- `private.club_slugs` keeps every link a club has used. Old ones forward, and
+  no other club can take them. Page names such as `login` and `new` are reserved
+  in both `private.claim_club_slug` and `src/lib/club-path.ts`; add any new
+  top-level page to both.
+- Only `/mauve-fc` pages are built ahead of time. For any other club the host
+  answers with `404.html`, and `src/components/club-pages.tsx` finds the club and
+  shows the right page. Clubs that are private or don't exist get the same
+  message. Link previews for those clubs show Sunday Club, not the club's name.
+- LeagueApps refreshes run every five minutes, at most two teams at a time, and
+  each team about once an hour.
+
+`tests/club-setup.test.ts` covers the database rules and
+`tests/club_setup_browser.py` the screens. The browser test needs a server that
+answers unknown addresses with `out/404.html`.
+
 ## Player details and finding subs
 
 Captains can edit optional contact email, phone, a private “how we know this

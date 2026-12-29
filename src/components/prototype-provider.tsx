@@ -27,6 +27,8 @@ import type {
 import { validateDraft, validateResult } from "@/features/matches/validation";
 import { publishBlockedUntilKickoff } from "@/features/matches/kickoff";
 import { useAuth } from "./auth/auth-provider";
+import { useClub } from "./club-provider";
+import { mauveClubId, clubId } from "@/lib/supabase/config";
 import {
   readPublicClub,
   readCaptainClub,
@@ -50,6 +52,11 @@ import {
 } from "@/features/seasons/remove-player";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 const KEY = "mauve-fc-prototype-v1";
+/** Each club remembers its own season. */
+const seasonKey = () =>
+  clubId && clubId !== mauveClubId
+    ? `sunday-club-season:${clubId}`
+    : "mauve-fc-selected-season";
 const initial: PrototypeData = {
   seasons: sampleSeasons,
   version: 1,
@@ -108,11 +115,14 @@ type Context = {
 const Context = createContext<Context | null>(null);
 export function PrototypeProvider({
   children,
-  bootstrap,
+  bootstrap: mauveBootstrap,
 }: {
   children: ReactNode;
   bootstrap?: ClubSnapshot | null;
 }) {
+  // The published snapshot is Mauve FC's. No other club may start from it.
+  const isMauve = useClub()?.id === mauveClubId,
+    bootstrap = isMauve ? mauveBootstrap : null;
   const auth = useAuth(),
     [data, setData] = useState<PrototypeData>(
       auth.live
@@ -173,7 +183,7 @@ export function PrototypeProvider({
     if (!auth.captainOf(season)) throw new Error("Captain access required.");
   }
   async function refresh() {
-    if (!auth.live) return;
+    if (!auth.live || !clubId) return;
     const owner = identity.current;
     const snapshot = auth.anyCaptain
       ? await readCaptainClub()
@@ -211,6 +221,11 @@ export function PrototypeProvider({
           "Browser storage is unavailable. Changes will last for this visit.",
         );
       }
+      setReady(true);
+      return;
+    }
+    if (!clubId) {
+      // Shared pages, such as sign-in, belong to no club.
       setReady(true);
       return;
     }
@@ -262,7 +277,7 @@ export function PrototypeProvider({
   useEffect(() => {
     if (!auth.live) return;
     try {
-      const selected = localStorage.getItem("mauve-fc-selected-season");
+      const selected = localStorage.getItem(seasonKey());
       preferredSeason.current = selected;
       if (selected && seasons.some((s) => s.id === selected))
         setSeasonId(selected);
@@ -273,7 +288,7 @@ export function PrototypeProvider({
   useEffect(() => {
     if (!ready || !seasons.some((s) => s.id === seasonId)) return;
     try {
-      localStorage.setItem("mauve-fc-selected-season", seasonId);
+      localStorage.setItem(seasonKey(), seasonId);
     } catch {
       /* optional preference */
     }

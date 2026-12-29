@@ -70,7 +70,7 @@ with sync_playwright() as p:
             page.get_by_role('combobox',name='Filter player directory',exact=True).select_option('roster');expect(page.locator('.directory-player-card')).to_have_count(15)
             page.screenshot(path=f'artifacts/member-directory-{kind}-{width}.png',full_page=True)
             page.get_by_role('button',name='Season profiles',exact=True).click();page.get_by_role('combobox',name='Season',exact=True).select_option(OLD);expect(page.locator('.player-row')).to_have_count(16);expect(page.locator('.player-list')).to_contain_text('Former Squad Member');page.get_by_role('combobox',name='Season',exact=True).select_option(S)
-            page.goto(BASE+'/',wait_until='networkidle');no_private(page)
+            page.goto(BASE+'/mauve-fc/',wait_until='networkidle');no_private(page)
         assert state['profile_calls'] and state['directory_calls'];context.close()
     players[0]['isPublic']=True
     for kind in [None,'outsider']:

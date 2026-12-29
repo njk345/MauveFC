@@ -21,6 +21,8 @@ hidden inside standalone windows and after an installation-complete event.
 Normal browser tabs cannot reliably detect every app installed on a device.
 Browser menu wording and installation availability vary by operating system.
 
+Only Mauve FC has its own installable app for now. Other clubs can bookmark their page.
+
 ## Privacy and connectivity
 
 Installation uses the same invited sign-in and membership checks as the website.
@@ -35,7 +37,7 @@ There are no push notifications or background sync jobs in this feature.
 
 ## Implementation and checks
 
-`src/app/manifest.webmanifest` defines the stable app ID, standalone display,
+`public/manifest.webmanifest` defines the stable app ID, standalone display,
 launch URL, theme, icons and shortcuts. Root metadata includes Apple web-app tags,
 the 180px touch icon and a viewport that supports device safe areas while retaining
 zoom. App icons use the existing crest and fit inside the maskable safe zone.

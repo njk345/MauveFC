@@ -14,6 +14,7 @@ const tools = [
   ["Season", "/captain/season/"],
   ["Roster", "/captain/roster/"],
   ["Player accounts", "/captain/access/"],
+  ["Club", "/captain/club/"],
   ["Matchday hub", "/team/"],
 ] as const;
 export function CaptainAccess({ children }: { children: ReactNode }) {
@@ -133,7 +134,7 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
         </button>
         <div className="captain-menu" id="captain-menu">
           <nav aria-label="Captain tools">
-            {tools.map(([label, href]) => (
+            {tools.filter(([label]) => label !== "Club" || (auth.live && auth.owner)).map(([label, href]) => (
               <Link
                 key={href}
                 href={href}

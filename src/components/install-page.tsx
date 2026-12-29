@@ -3,7 +3,7 @@ import Link from "@/components/club-link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Download, Share } from "lucide-react";
 import { useInstall, type InstallPlatform } from "./install-provider";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 
 export function InstallPage() {
   const { installed, platform, available, busy, message, install } =

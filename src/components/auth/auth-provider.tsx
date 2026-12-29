@@ -10,7 +10,8 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getBrowserClient } from "@/lib/supabase/client";
-import type { PlayerInvitation } from "@/lib/types";
+import type { Club, PlayerInvitation } from "@/lib/types";
+import { mauveClub } from "../club-provider";
 import { clubId, configured, liveMode } from "@/lib/supabase/config";
 type Auth = {
   user: User | null;
@@ -27,6 +28,10 @@ type Auth = {
   ownerInvite: boolean;
   /** Clubs waiting for this person to accept or decline. */
   invitations: PlayerInvitation[];
+  clubs: (Club & { owner: boolean })[];
+  /** Runs the site: invites clubs and can pause imports. */
+  operator: boolean;
+  canStartClub: boolean;
   member: boolean;
   playerId: string | null;
   passwordSetup: boolean;
@@ -46,6 +51,9 @@ type VerifiedAccess = Pick<
   | "captainSeasonIds"
   | "ownerInvite"
   | "invitations"
+  | "clubs"
+  | "operator"
+  | "canStartClub"
   | "member"
   | "playerId"
 > & {
@@ -118,7 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           error: accessError,
           status,
         } = await client.rpc("get_team_access", {
-          p_club_id: clubId,
+          p_club_id: clubId || null,
         });
         if (!active || current !== sequence) return;
         if (accessError) {
@@ -133,6 +141,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           teamSeasonIds: data?.teamSeasonIds ?? null,
           ownerInvite: Boolean(data?.ownerInvite),
           invitations: data?.invitations ?? [],
+          // Before clubs had addresses there was only Mauve FC.
+          clubs:
+            data?.clubs ??
+            (data?.member || (!clubId && !data?.invitations?.length)
+              ? [{ ...mauveClub, owner: data?.role === "captain" }]
+              : []),
+          operator: Boolean(data?.operator),
+          canStartClub: Boolean(data?.canStartClub),
           member: Boolean(data?.member),
           playerId: data?.playerId || null,
         });
@@ -207,6 +223,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         captainSeasonIds,
         ownerInvite: access?.ownerInvite ?? false,
         invitations: access?.invitations ?? [],
+        clubs: access?.clubs ?? [],
+        operator: access?.operator ?? false,
+        canStartClub: access?.canStartClub ?? false,
         member: access?.member ?? false,
         playerId: access?.playerId ?? null,
         passwordSetup,

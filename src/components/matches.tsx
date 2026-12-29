@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import Link from "@/components/club-link";
 import { playerHref } from "@/lib/player-link";
 import { matchdayHref } from "@/lib/matchday-link";
@@ -152,7 +153,7 @@ export function CalendarButton({
       `SUMMARY:${live ? "" : "[SAMPLE] "}${teamName.replace(/[\r\n]/g, " ").replace(/[,;]/g, " ")} vs ${match.opponent.replace(/[\r\n]/g, " ").replace(/[,;]/g, " ")}`,
       `LOCATION:${match.venue.replace(/,/g, "\\,")}`,
       live
-        ? "DESCRIPTION:Mauve FC club fixture."
+        ? `DESCRIPTION:${clubName()} club fixture.`
         : "DESCRIPTION:Fictional fixture from the Mauve FC prototype.",
       "END:VEVENT",
       "END:VCALENDAR",
@@ -162,7 +163,7 @@ export function CalendarButton({
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `mauve-${match.id}${live ? "" : "-sample"}.ics`;
+    a.download = `fixture-${match.id}${live ? "" : "-sample"}.ics`;
     a.click();
     URL.revokeObjectURL(url);
   }

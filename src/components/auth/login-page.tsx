@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "@/components/club-link";
-import { clubHref } from "@/lib/club-path";
+import { clubHref, clubSlugIn, mauveSlug } from "@/lib/club-path";
 import { useRouter } from "next/navigation";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useAuth } from "./auth-provider";
-import { clubId } from "@/lib/supabase/config";
+import type { Club } from "@/lib/types";
 import { matchdayHref } from "@/lib/matchday-link";
 import { PasswordForm } from "./password-form";
 export function LoginPage() {
@@ -21,6 +21,7 @@ export function LoginPage() {
     } | null>(null),
     [emailSignIn, setEmailSignIn] = useState(false),
     [matchdayPath, setMatchdayPath] = useState<string>(),
+    [returnSlug, setReturnSlug] = useState<string>(),
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false),
     [codeMode, setCodeMode] = useState(false),
@@ -32,6 +33,9 @@ export function LoginPage() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const match = query.get("match");
+    // The club that sent this person here, checked before it goes in a link.
+    const club = clubSlugIn(`/${query.get("club") ?? ""}/`);
+    if (club) setReturnSlug(club);
     if (match) setMatchdayPath(matchdayHref(match, query.get("view") === "report"));
     if (query.get("account") === "password") setChangingPassword(true);
     const params = new URLSearchParams(window.location.hash.slice(1)),
@@ -47,15 +51,39 @@ export function LoginPage() {
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
+  /**
+   * Goes back to the club that asked. Links from before clubs had addresses
+   * are Mauve FC's. Otherwise a single club opens and several are listed.
+   */
+  function clubToOpen(clubs: Pick<Club, "slug">[]) {
+    if (returnSlug) return returnSlug;
+    if (matchdayPath) return mauveSlug;
+    return clubs.length === 1 ? clubs[0].slug : undefined;
+  }
+  function openPage(address: string) {
+    // Only Mauve FC and shared pages have files for the router to fetch.
+    const slug = clubSlugIn(address);
+    if (slug && slug !== mauveSlug) window.location.assign(address);
+    else router.push(address);
+  }
   async function openWorkspace() {
     const { data, error } = await getBrowserClient().rpc("get_team_access", {
-      p_club_id: clubId,
+      p_club_id: null,
     });
     if (error)
       throw new Error(
         "Your account signed in, but team access could not be checked. Try again.",
       );
-    router.push(clubHref(matchdayPath ?? (data?.role === "captain" ? "/captain/" : "/team/")));
+    const clubs: (Club & { owner: boolean })[] = data?.clubs ?? [
+      { slug: mauveSlug, owner: data?.role === "captain" },
+    ];
+    const slug = clubToOpen(data?.invitations?.length ? [] : clubs);
+    const owner = clubs.some((club) => club.slug === slug && club.owner);
+    openPage(
+      slug
+        ? clubHref(matchdayPath ?? (owner ? "/captain/" : "/team/"), slug)
+        : "/",
+    );
     router.refresh();
   }
   async function signInFromEmail(token_hash: string) {
@@ -98,9 +126,8 @@ export function LoginPage() {
     }
   }
   async function finishSetup() {
-    await auth.refreshAccess();
+    await openWorkspace();
     auth.finishPasswordSetup();
-    router.push(clubHref(matchdayPath ?? "/team/"));
   }
   function showPasswordForm(open: boolean) {
     setChangingPassword(open);
@@ -179,6 +206,7 @@ export function LoginPage() {
       setBusy(false);
     }
   }
+  const openSlug = clubToOpen(auth.clubs);
   if (emailSignIn)
     return (
       <div className="section page-section login-page">
@@ -213,7 +241,7 @@ export function LoginPage() {
         <p>
           {invitation
             ? invitation.type === "invite"
-              ? "Continue to choose a password. Then you can accept your team’s invitation."
+              ? "Continue to choose a password. Then you can accept your invitation."
               : "Continue to choose the password for your account."
             : auth.passwordSetup && auth.user
               ? "Choose a password for future team sign-ins."
@@ -295,13 +323,21 @@ export function LoginPage() {
                 Password saved. Next time, sign in with your email and password.
               </p>
             )}
-            <Link className="button" href={matchdayPath ?? "/team/"}>
-              {matchdayPath ? "Open matchday hub" : "Open team area"} <ArrowRight size={15} />
-            </Link>
-            {auth.anyCaptain && (
-              <Link className="text-link" href="/captain/">
+            <a
+              className="button"
+              href={openSlug ? clubHref(matchdayPath ?? "/team/", openSlug) : "/"}
+            >
+              {!openSlug
+                ? "See your clubs"
+                : matchdayPath
+                  ? "Open matchday hub"
+                  : "Open team area"}{" "}
+              <ArrowRight size={15} />
+            </a>
+            {auth.clubs.some((club) => club.slug === openSlug && club.owner) && (
+              <a className="text-link" href={clubHref("/captain/", openSlug)}>
                 Open captain’s area <ArrowRight size={15} />
-              </Link>
+              </a>
             )}
             <button className="text-link" onClick={() => showPasswordForm(true)}>
               Set or change password <KeyRound size={14} />

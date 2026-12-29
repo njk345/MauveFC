@@ -1,10 +1,11 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import Link from "@/components/club-link";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, LockKeyhole, Save } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
 import { ResultDecision } from "./result-decision";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { MatchPlayerEditor } from "./match-player-editor";
 import { captureSummary, expandResult } from "@/features/matches/player-stats";
 import { validateResult } from "@/features/matches/validation";
@@ -254,7 +255,7 @@ function SeasonStatsEditor({
                 </span>
                 <h2>
                   {seasons.find((season) => season.id === seasonId)?.teamName ||
-                    "Mauve FC"}{" "}
+                    clubName()}{" "}
                   {match.result?.published
                     ? `${match.result.home} – ${match.result.away}`
                     : "vs"}{" "}

@@ -30,7 +30,7 @@ with sync_playwright() as p:
   r=m['result'];return r.get('penaltyOutcome') if r.get('decision')=='penalties' else 'W' if r['home']>r['away'] else 'L' if r['home']<r['away'] else 'D'
  for width in [390,1440]:
   page.set_viewport_size({'width':width,'height':1000})
-  page.goto(BASE+'/',wait_until='networkidle')
+  page.goto(BASE+'/mauve-fc/',wait_until='networkidle')
   expect(page.locator('.home-standings-table tbody tr')).to_have_count(len(official['standings']))
   expect(page.locator('.mauve-standing')).to_contain_text(own['name'])
   expect(page.locator('.mauve-standing td').last).to_have_text(str(own['points']))

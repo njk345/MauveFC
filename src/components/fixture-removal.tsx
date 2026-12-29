@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import { useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { Match } from "@/lib/types";
@@ -54,7 +55,7 @@ export function RemoveFixtureButton({
           >
             <h2 id="fixture-remove-title">Remove this fixture?</h2>
             <p>
-              <strong>Mauve FC vs {match.opponent}</strong>
+              <strong>{clubName()} vs {match.opponent}</strong>
               <br />
               {date(match.kickoff)} · Matchday {match.round}
             </p>

@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import Link from "@/components/club-link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +19,7 @@ import { usePrototype } from "./prototype-provider";
 import { date, time } from "@/lib/format";
 import type { GuestChange, LineupPayload, Match, Result } from "@/lib/types";
 import { validateDraft, validateResult } from "@/features/matches/validation";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { Crest, OpponentBadge } from "./brand";
 import { MatchPlayerEditor } from "./match-player-editor";
 import {
@@ -584,7 +585,7 @@ export function CaptainPage({ matchday }: { matchday?: MatchdayEntry } = {}) {
                   <div className="adjustment-fields">
                     <div className="field-pair">
                       <label className="form-field">
-                        <span>On-field Mauve goals</span>
+                        <span>{clubName() === "Mauve FC" ? "On-field Mauve goals" : `On-field ${clubName()} goals`}</span>
                         <input
                           type="number"
                           min="0"

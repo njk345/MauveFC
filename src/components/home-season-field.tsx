@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 
 import { useRef, useState } from "react";
 import { CalendarDays, Copy, MapPin, X } from "lucide-react";
@@ -101,7 +102,7 @@ export function HomeSeasonField({
               <X size={20} />
             </button>
             <h2 id="season-calendar-title">Subscribe to the season calendar</h2>
-            <p>{season.teamName || "Mauve FC"} · {season.name}</p>
+            <p>{season.teamName || clubName()} · {season.name}</p>
             <div className="season-calendar-options">
               <a className="button" href={feed.replace(/^https?:/, "webcal:")}>
                 <CalendarDays size={17} aria-hidden="true" /> Open calendar app

@@ -1,1 +1,4 @@
-export { default } from "@/components/old-link";
+import { FrontPage } from "@/components/front-page";
+export default function Page() {
+  return <FrontPage />;
+}

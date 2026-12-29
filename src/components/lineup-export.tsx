@@ -1,4 +1,5 @@
 "use client";
+import { clubName, clubSlugFrom } from "@/lib/club-path";
 import { useEffect, useRef, useState } from "react";
 import { Download, ImageDown, Share2, X } from "lucide-react";
 import { createLineupImage } from "@/lib/lineup-image";
@@ -63,7 +64,7 @@ export function LineupExport({ match, teamName, payload, players, label }: Image
             input,
             file: new File(
               [blob],
-              `mauve-fc-md${snapshot.match.round}-${snapshot.payload.formation}.png`,
+              `${clubSlugFrom(clubName())}-md${snapshot.match.round}-${snapshot.payload.formation}.png`,
               { type: "image/png" },
             ),
           });
