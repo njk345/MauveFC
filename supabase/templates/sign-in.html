@@ -1,4 +1,29 @@
-<h2>Your Mauve FC sign-in code</h2>
-<p>Enter this one-time code in the captain sign-in screen:</p>
-<p style="font-size:32px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
-<p>If you didn’t request this code, you can ignore this email.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light">
+<title>Sign in to Mauve FC</title>
+</head>
+<body style="margin:0;padding:0;background:#f7f6f0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f6f0;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:Helvetica,Arial,sans-serif;color:#342238;">
+<tr><td style="padding:0 0 16px;font-size:18px;font-weight:bold;">Sunday Club</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #e3dfdf;border-radius:8px;padding:28px 24px;">
+<h1 style="margin:0 0 12px;font-size:24px;line-height:30px;">Sign in to Mauve FC</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:24px;">You asked for a link to sign in to your Mauve FC account, {{ .Email }}. It works once and expires soon.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#342238;border-radius:6px;">
+<a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&amp;type=email" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">Sign in to Mauve FC</a>
+</td></tr></table>
+<p style="margin:24px 0 0;font-size:14px;line-height:21px;">Or choose "Use a sign-in code instead" on the sign-in page and enter this code:</p>
+<p style="margin:6px 0 0;font-size:24px;line-height:32px;font-weight:bold;letter-spacing:3px;">{{ .Token }}</p>
+<p style="margin:24px 0 0;font-size:14px;line-height:21px;color:#5f5862;">Didn't ask to sign in? You can ignore this email. Never share this link or code with anyone.</p>
+</td></tr>
+<tr><td style="padding:16px 4px 0;font-size:13px;line-height:19px;color:#5f5862;">You're getting this because you have a Mauve FC team account. Sunday Club is the service that runs the Mauve FC website and sends its emails.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

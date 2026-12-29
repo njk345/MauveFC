@@ -19,7 +19,7 @@ def session(kind):
  jwt=encode({'alg':'HS256','typ':'JWT'})+'.'+encode({'sub':identity(kind)['id'],'exp':int(time.time())+3600,'aud':'authenticated','role':'authenticated'})+'.contract-only'
  return {'access_token':jwt,'refresh_token':'contract-only','expires_in':3600,'expires_at':int(time.time())+3600,'token_type':'bearer','user':identity(kind)}
 def new_context(browser,kind=None,width=390):
- state={'kind':kind,'saved':[],'emails':[],'resets':[],'reject':None}
+ state={'kind':kind,'saved':[],'emails':[],'resets':[],'verified':[],'reject':None}
  context=browser.new_context(viewport={'width':width,'height':1000})
  if kind:context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session(kind)))+')')
  def stub(route):
@@ -33,6 +33,9 @@ def new_context(browser,kind=None,width=390):
   elif path.startswith('/auth/v1/recover'):
    if state['reject']:status=429;payload={'code':state['reject'],'error_code':state['reject'],'msg':'Rejected'}
    else:state['resets'].append((body['email'],parse_qs(urlparse(req.url).query)['redirect_to'][0]))
+  elif path.startswith('/auth/v1/verify'):
+   if body['token_hash']!='good-token':status=403;payload={'code':'otp_expired','error_code':'otp_expired','msg':'Expired'}
+   else:state['verified'].append(body['type']);state['kind']='player';payload=session('player')
   elif path.startswith('/auth/v1/token'):
    if body.get('password')!=GOOD:status=400;payload={'message':'Invalid credentials'}
    else:state['kind']='player';payload=session('player')
@@ -126,6 +129,24 @@ with sync_playwright() as p:
  page.goto(BASE+'/login/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',wait_until='networkidle')
  expect(alert(page)).to_contain_text('invalid or expired');expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
  print('PASS forgotten password email request, reset link and expired link',flush=True)
+ # Branded emails link straight to the site. Opening one never uses it up; the button does.
+ for kind,heading,button in [('email','Finish signing in','Sign in'),('recovery','Choose a new password','Continue')]:
+  context,page,state=new_context(browser)
+  page.goto(BASE+f'/login/#token_hash=good-token&type={kind}',wait_until='networkidle')
+  expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible();assert not state['verified']
+  page.screenshot(path=f'artifacts/email-link-{kind}-390.png');fits(page,390)
+  page.get_by_role('button',name=button,exact=True).click()
+  if kind=='recovery':
+   page.get_by_label('New password',exact=True).fill('a-brand-new-password');page.get_by_label('Confirm password',exact=True).fill('a-brand-new-password')
+   page.get_by_role('button',name='Save password & open team',exact=True).click()
+  expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000)
+  assert state['verified']==[kind] and len(state['saved'])==(kind=='recovery');context.close()
+  context,page,state=new_context(browser)
+  page.goto(BASE+f'/login/#token_hash=used-token&type={kind}',wait_until='networkidle')
+  page.get_by_role('button',name=button,exact=True).click();expect(alert(page)).to_contain_text('invalid or expired')
+  page.get_by_role('button',name='Back to sign in',exact=True).click()
+  expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
+ print('PASS branded sign-in and reset email links, including used links',flush=True)
  # Signed-out visitors never see the form.
  context,page,state=new_context(browser)
  page.goto(BASE+'/login/?account=password',wait_until='networkidle')
