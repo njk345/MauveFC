@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import { useState } from "react";
 import { answerOwnerInvite } from "@/lib/supabase/repository";
 import { useAuth } from "./auth/auth-provider";
@@ -25,7 +26,7 @@ export function OwnerInvitation() {
   return (
     <section className="section owner-invitation" aria-label="Owner invitation">
       <p>
-        <strong>You’re invited to become an owner of Mauve FC.</strong> Owners
+        <strong>You’re invited to become an owner of {clubName()}.</strong> Owners
         manage every season, choose captains and control who has access.
       </p>
       <div className="button-row">

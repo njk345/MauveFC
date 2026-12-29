@@ -94,7 +94,7 @@ if __name__ == "__main__":
                 expect(menu).to_contain_text("Roster")
                 expect(links).to_be_hidden()
                 menu.click()
-                expect(links.get_by_role("link")).to_have_count(7)
+                expect(links.get_by_role("link")).to_have_count(8)
                 expect(page.get_by_role("button", name="Sign out", exact=True)).to_be_visible()
                 fits(page)
                 page.screenshot(path=SHOTS / "captain-menu-390.png")

@@ -1,4 +1,5 @@
 "use client";
+import { clubName } from "@/lib/club-path";
 import { useState } from "react";
 import { CheckCircle2, Save } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
@@ -7,7 +8,7 @@ import { SeasonCaptains } from "./season-captains";
 import { HomeSeasonFinish } from "./season-finish";
 import { ordinal } from "@/features/matches/season-finish";
 import type { LeagueConnection, Match, Season } from "@/lib/types";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { SeasonSetup } from "./season-setup";
 import { ManualSeasonStandings } from "./manual-season-standings";
 import { SeasonPropertiesForm, SeasonDeletePanel } from "./season-properties";
@@ -146,7 +147,7 @@ function SeasonForm({
           </span>
         </div>
         <p>
-          {season.teamName || "Mauve FC"} · {season.competition}
+          {season.teamName || clubName()} · {season.competition}
           {season.location ? ` · ${season.location}` : ""}
         </p>
         {season.leagueWebsite && (

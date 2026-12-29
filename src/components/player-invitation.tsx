@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { answerPlayerInvite } from "@/lib/supabase/repository";
+import { clubHref } from "@/lib/club-path";
+import { clubId } from "@/lib/supabase/config";
 import type { PlayerInvitation } from "@/lib/types";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
@@ -20,6 +22,10 @@ export function PlayerInvitationBanner({
     setError("");
     try {
       await answerPlayerInvite(invitation, accept);
+      if (accept && invitation.clubSlug && invitation.clubId !== clubId) {
+        window.location.assign(clubHref("/team/", invitation.clubSlug));
+        return;
+      }
       setNotice(accept ? `You’ve joined ${clubName}.` : "Invitation declined.");
       await auth.refreshAccess();
     } catch (e) {

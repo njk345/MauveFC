@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "./page-heading";
+import { clubName } from "@/lib/club-path";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./modal";
 import Link from "@/components/club-link";
@@ -44,29 +46,6 @@ import { PlayerCareer } from "./player-career";
 import { PlayerList } from "./player-list";
 import { PlayerPositionStats } from "./player-position-stats";
 import { MatchStoryPanel } from "./match-story";
-export function PageHeading({
-  title,
-  slogan,
-  note,
-  children,
-}: {
-  title: string;
-  slogan: string;
-  /** Only for something the page needs you to know. */
-  note?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="page-heading">
-      <div>
-        <h1>{title}</h1>
-        <p className="page-slogan">{slogan}</p>
-        {note && <p>{note}</p>}
-      </div>
-      {children}
-    </div>
-  );
-}
 /** Only captains receive every player's stats here, so counts and recording
  * gaps would mislead anyone else. They see the public scorers instead. */
 function MatchScoresheet({
@@ -693,11 +672,11 @@ export function PlayerProfile({ id }: { id: string }) {
       <div className="player-profile">
         <div className={`profile-shirt jersey-tone-1${extras?.photo ? " has-player-portrait" : ""}`}>
           {extras?.photo ? <img src={playerPhotoSrc(extras.photo)} alt="" /> : <Jersey number={p.number} />}
-          <span>#{p.number} · MAUVE FC</span>
+          <span>#{p.number} · {clubName().toUpperCase()}</span>
         </div>
         <div className="profile-bio">
           <span className="eyebrow">
-            {positionGroupLabel(p)} · {live ? "MAUVE FC" : "SAMPLE PLAYER"}
+            {positionGroupLabel(p)} · {live ? clubName().toUpperCase() : "SAMPLE PLAYER"}
           </span>
           <h1>{p.name}</h1>
           {profiles.teamView && auth.playerId === id && (

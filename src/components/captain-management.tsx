@@ -8,7 +8,7 @@ import {
   PlayerDetailFields,
   withEditableDetails,
 } from "./player-detail-fields";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { orderMatches } from "@/features/matches/order";
 import type { Match, Player, PlayoffRound } from "@/lib/types";
 import { playoffRounds } from "@/features/matches/playoffs";

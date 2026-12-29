@@ -14,7 +14,7 @@ if __name__ == "__main__":
         context, page, _, _ = new_context(browser, None, 390)
 
         for old in [
-            "/", "/schedule/", "/results/?match=" + M, "/players/",
+            "/schedule/", "/results/?match=" + M, "/players/",
             "/players/profile/?id=" + ids[0], "/players/me/", "/stats/",
             "/team/?match=" + M + "&view=report", "/install/",
             "/captain/?match=" + M, "/captain/access/", "/captain/fixtures/",
@@ -44,7 +44,7 @@ if __name__ == "__main__":
         for href in page.locator("a[href^='/']").evaluate_all(
             "links => links.map(link => link.getAttribute('href'))"
         ):
-            assert href.startswith(("/mauve-fc/", "/login/")), href
+            assert href.startswith(("/mauve-fc/", "/login/")) or href == "/?clubs", href
         print("PASS navigation stays inside the club and marks the current page", flush=True)
         assert not errors, errors
         context.close()

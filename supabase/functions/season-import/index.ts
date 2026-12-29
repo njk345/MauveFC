@@ -73,6 +73,12 @@ Deno.serve(async (req: Request) => {
   });
   if (accessError || !captain)
     return reply({ error: "Captain access required" }, 403);
+  const { data: paused, error: pauseError } = await caller.rpc("imports_paused");
+  if (pauseError || paused !== false)
+    return reply(
+      { error: "LeagueApps imports are paused for now. You can add the season by hand." },
+      503,
+    );
   let source;
   try {
     source = leagueSourceFromLink(

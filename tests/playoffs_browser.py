@@ -60,13 +60,13 @@ with sync_playwright() as p:
     context,page=context_for(browser)
     for phase in ['quarterfinals','semifinals']:
         edit_phase(page,phase);assert final['playoffRound']==phase and not final['fixtureOverride']
-        page.goto(BASE+'/',wait_until='networkidle');home_record(page);expect(page.locator('.home-champions')).to_have_count(0)
+        page.goto(BASE+'/mauve-fc/',wait_until='networkidle');home_record(page);expect(page.locator('.home-champions')).to_have_count(0)
     edit_phase(page,'finals');assert len(writes)==3
     for kind in ['captain','player',None]:
         if kind!='captain':context.close();context,page=context_for(browser,kind)
         for width in [1440,390,320]:
             page.set_viewport_size(dict(width=width,height=1000))
-            page.goto(BASE+'/',wait_until='networkidle');home_record(page)
+            page.goto(BASE+'/mauve-fc/',wait_until='networkidle');home_record(page)
             expect(page.locator('.home-champions')).to_contain_text('League champions')
             expect(page.locator('.home-champions')).to_contain_text('4–1')
             expect(page.locator('.championship-confetti').first).to_be_attached()
@@ -94,18 +94,18 @@ with sync_playwright() as p:
     page.get_by_role('spinbutton',name='Opponent official score').fill('1')
     page.get_by_role('button',name='Add player details',exact=True).click();page.get_by_role('button',name='Preview result',exact=True).click();page.get_by_role('button',name='Publish result',exact=True).click()
     expect(page.get_by_role('heading',name='Result published')).to_be_visible()
-    page.goto(BASE+'/',wait_until='networkidle');home_record(page);expect(page.locator('.home-champions')).to_have_count(0);expect(page.locator('.finals-victory')).to_have_count(0)
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');home_record(page);expect(page.locator('.home-champions')).to_have_count(0);expect(page.locator('.finals-victory')).to_have_count(0)
     for home,away in [(1,1),(4,1)]:
         final['result'].update(home=home,away=away,onFieldHome=home,onFieldAway=away)
         page.reload(wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(1 if home>away else 0)
     edit_phase(page,None)
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('9')
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0);expect(page.get_by_label('Current club record').locator('div:has(abbr[title="Points"]) dd')).to_have_text('9')
     edit_phase(page,'finals')
     page.emulate_media(reduced_motion='reduce')
-    page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_be_visible();expect(page.locator('.championship-confetti')).to_have_count(0)
+    page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.home-champions')).to_be_visible();expect(page.locator('.championship-confetti')).to_have_count(0)
     page.goto(BASE+'/results/',wait_until='networkidle');expect(page.locator('.finals-victory')).to_be_visible();expect(page.locator('.championship-confetti')).to_have_count(0)
     # Drafts/cancellations and a different selected season cannot crown a team.
-    final['result']['published']=False;page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0)
+    final['result']['published']=False;page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0)
     final['result']['published']=True;final['status']='cancelled';page.reload(wait_until='networkidle');expect(page.locator('.home-champions')).to_have_count(0)
     final['status']='completed';page.reload(wait_until='networkidle');page.get_by_role('combobox',name='Season',exact=True).select_option(OLD);expect(page.locator('.home-champions')).to_have_count(0)
     context.close();assert not errors,errors

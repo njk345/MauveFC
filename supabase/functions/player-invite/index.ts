@@ -43,29 +43,34 @@ Deno.serve(async (req: Request) => {
     error: authError,
   } = await caller.auth.getUser(authorization.slice(7));
   if (authError || !user) return response({ error: "Sign in required" }, 401);
-  let body: { clubId: string; playerId: string; email: string };
+  // Captains invite players. The site operator invites people to start a club.
+  let body: { email: string; founder?: boolean; clubId?: string; playerId?: string };
   try {
     const raw = await req.text();
     if (raw.length > 2000) throw new Error();
     body = JSON.parse(raw);
     if (
       typeof body.email !== "string" ||
-      typeof body.clubId !== "string" ||
-      typeof body.playerId !== "string"
+      (body.founder !== true &&
+        (typeof body.clubId !== "string" || typeof body.playerId !== "string"))
     )
       throw new Error();
   } catch {
     return response({ error: "Invalid invitation request" }, 400);
   }
-  const { data: invite, error: prepareError } = await caller.rpc(
-    "prepare_player_invite",
-    { p_club_id: body.clubId, p_player_id: body.playerId, p_email: body.email },
-  );
+  const founder = body.founder === true;
+  const { data: invite, error: prepareError } = founder
+    ? await caller.rpc("prepare_club_founder_invite", { p_email: body.email })
+    : await caller.rpc("prepare_player_invite", {
+        p_club_id: body.clubId,
+        p_player_id: body.playerId,
+        p_email: body.email,
+      });
   if (prepareError)
     return response(
       {
         error:
-          prepareError.code === "42501"
+          prepareError.code === "42501" && !founder
             ? "Captain access required"
             : prepareError.message,
       },
@@ -84,26 +89,32 @@ Deno.serve(async (req: Request) => {
     });
     // The email goes only to the invited address, so opening it proves the
     // address is theirs. Signing in joins nothing: they still accept the club.
-    const club = invite.clubName;
+    const details = { club: founder ? null : invite.clubName, founder };
     if (invite.accountId) {
       // Supabase ignores new details when it invites an unused account again.
       const { error } = await admin.auth.admin.updateUserById(invite.accountId, {
-        user_metadata: { club },
+        user_metadata: details,
       });
       if (error) throw error;
     }
     const { error } = await admin.auth.admin.inviteUserByEmail(
       body.email.trim().toLowerCase(),
-      { redirectTo: site + "/login/", data: { club } },
+      { redirectTo: site + "/login/", data: details },
     );
     if (error) throw error;
     return response({ link: site + "/login/", emailed: true });
   } catch {
-    await caller.rpc("cancel_player_invite", {
-      p_club_id: body.clubId,
-      p_player_id: body.playerId,
-      p_generation: invite.generation,
-    });
+    if (founder)
+      await caller.rpc("cancel_club_founder_invite", {
+        p_email: body.email,
+        p_generation: invite.generation,
+      });
+    else
+      await caller.rpc("cancel_player_invite", {
+        p_club_id: body.clubId,
+        p_player_id: body.playerId,
+        p_generation: invite.generation,
+      });
     return response(
       {
         error:

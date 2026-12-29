@@ -22,7 +22,7 @@ import {
 } from "recharts";
 import { usePrototype } from "./prototype-provider";
 import { publishedMatches, teamStats } from "@/features/stats/queries";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { LeaguePageNote } from "./league-connection";
 import { useSeasonStats } from "./use-season-stats";
 import { useAuth } from "./auth/auth-provider";

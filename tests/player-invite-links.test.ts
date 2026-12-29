@@ -19,6 +19,7 @@ test("player invitations are emailed, never handed to the captain", async (t) =>
   let renamed: unknown[] = [];
   let cancelled = 0;
   let mailWorks = true;
+  let operator = true;
   const env: Record<string, string> = {
     SUPABASE_URL: api,
     SUPABASE_ANON_KEY: "synthetic-public-key",
@@ -39,6 +40,13 @@ test("player invitations are emailed, never handed to the captain", async (t) =>
     assert.equal(url.origin, api);
     if (url.pathname === "/auth/v1/user")
       return Response.json({ id: "33333333-3333-4333-8333-333333333333" });
+    if (url.pathname === "/rest/v1/rpc/prepare_club_founder_invite")
+      return operator
+        ? Response.json({ type: "invite", generation: "f", accountId: null })
+        : Response.json(
+            { code: "42501", message: "Only the site operator can do this" },
+            { status: 403 },
+          );
     if (url.pathname === "/rest/v1/rpc/prepare_player_invite")
       return Response.json({
         type: inviteType,
@@ -65,14 +73,18 @@ test("player invitations are emailed, never handed to the captain", async (t) =>
     }
     throw new Error(`Unexpected request: ${url.pathname}`);
   };
-  async function invite(origin: string, status = 200) {
+  async function invite(origin: string, status = 200, founder = false) {
     const response = await handler!(
       new Request("https://edge.example.test", {
         method: "POST",
         headers: { origin, authorization: "Bearer synthetic-session" },
         body: JSON.stringify({
-          clubId: "11111111-1111-4111-8111-111111111111",
-          playerId: "77777777-7777-4777-8777-777777777777",
+          ...(founder
+            ? { founder }
+            : {
+                clubId: "11111111-1111-4111-8111-111111111111",
+                playerId: "77777777-7777-4777-8777-777777777777",
+              }),
           email: " Player@example.test ",
         }),
       }),
@@ -97,13 +109,13 @@ test("player invitations are emailed, never handed to the captain", async (t) =>
           });
           assert.deepEqual(sent, [
             [
-              { email: "player@example.test", data: { club: "Club A" } },
+              { email: "player@example.test", data: { club: "Club A", founder: false } },
               `${currentSite}/login/`,
             ],
           ]);
           assert.deepEqual(
             renamed,
-            type === "recovery" ? [{ user_metadata: { club: "Club A" } }] : [],
+            type === "recovery" ? [{ user_metadata: { club: "Club A", founder: false } }] : [],
             "an unused account's email names the club inviting it now",
           );
         }
@@ -115,6 +127,20 @@ test("player invitations are emailed, never handed to the captain", async (t) =>
       assert.match(error, /could not be sent/);
       assert.equal(cancelled, 1);
       mailWorks = true;
+    });
+    await t.test("the operator can invite someone to start a club", async () => {
+      sent = [];
+      await invite(currentSite, 200, true);
+      assert.deepEqual(sent, [
+        [
+          { email: "player@example.test", data: { club: null, founder: true } },
+          `${currentSite}/login/`,
+        ],
+      ]);
+      operator = false;
+      sent = [];
+      assert.match((await invite(currentSite, 403, true)).error, /site operator/);
+      assert.deepEqual(sent, []);
     });
     await t.test("existing accounts get a plain sign-in link", async () => {
       inviteType = "existing";

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Copy, KeyRound, Send, UserCheck } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import {
   createPlayerInvite,
   readPlayerAccounts,

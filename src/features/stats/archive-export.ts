@@ -1,3 +1,4 @@
+import { clubName, clubSlugFrom } from "@/lib/club-path";
 import { outcome } from "./queries";
 import type { Match, Player, Season } from "@/lib/types";
 
@@ -106,7 +107,7 @@ export function downloadArchiveCsv(
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = `mauve-fc-${kind}.csv`;
+  link.download = `${clubSlugFrom(clubName())}-${kind}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

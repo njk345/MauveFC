@@ -28,7 +28,7 @@ with sync_playwright() as p:
             context,page,_,_=new_context(browser,'captain',width)
             page.goto(BASE+'/results/',wait_until='networkidle');expect(page.locator('.match-row .match-title-button')).to_have_text(newest);layout(page,width)
             if case=='same-time':page.screenshot(path=f'artifacts/match-order-results-{width}.png',full_page=True)
-            page.goto(BASE+'/',wait_until='networkidle');expect(page.locator('.latest-match .latest-team.opponent')).to_contain_text(newest[0]);layout(page,width)
+            page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.locator('.latest-match .latest-team.opponent')).to_contain_text(newest[0]);layout(page,width)
             if games[0].get('playoffRound'):expect(page.locator('.home-season-finish')).to_contain_text('Runners-up.')
             if case=='missing-time':page.screenshot(path=f'artifacts/match-order-home-{width}.png',full_page=True)
             page.goto(BASE+'/schedule/',wait_until='networkidle');page.get_by_role('button',name='All matches (2)',exact=True).click();expect(page.locator('.match-row .match-title-button')).to_have_text(oldest);layout(page,width)

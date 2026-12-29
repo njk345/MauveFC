@@ -14,7 +14,7 @@ import type {
   SeasonImportTeamChoice,
   SeasonSetupInput,
 } from "@/lib/types";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 
 const terms = ["Winter", "Spring", "Summer", "Fall"] as const;
 const teamNames = (text: string) =>

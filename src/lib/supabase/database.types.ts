@@ -551,6 +551,15 @@ export type Database = {
         Args: { p_accept: boolean; p_club_id: string; p_generation: string }
         Returns: undefined
       }
+      find_club: { Args: { p_slug: string }; Returns: Json }
+      create_club: { Args: { p_club_id: string; p_name: string; p_slug: string; p_color: string }; Returns: string }
+      update_club: { Args: { p_club_id: string; p_name: string; p_slug: string; p_color: string }; Returns: undefined }
+      set_club_published: { Args: { p_club_id: string; p_published: boolean }; Returns: undefined }
+      prepare_club_founder_invite: { Args: { p_email: string }; Returns: Json }
+      cancel_club_founder_invite: { Args: { p_email: string; p_generation: string }; Returns: undefined }
+      get_site_admin: { Args: never; Returns: Json }
+      set_imports_paused: { Args: { p_paused: boolean }; Returns: undefined }
+      imports_paused: { Args: never; Returns: boolean }
       cancel_player_invite: {
         Args: { p_club_id: string; p_generation: string; p_player_id: string }
         Returns: undefined
@@ -568,7 +577,7 @@ export type Database = {
       remove_match_guest: { Args: { p_match_id: string; p_expected_revision: number; p_player_id: string }; Returns: Json }
       get_season_stats: { Args: { p_club_id: string; p_season_id: string }; Returns: Json }
       get_archive_stats: { Args: { p_club_id: string; p_season_ids: string[] }; Returns: Json }
-      get_team_access: { Args: { p_club_id: string }; Returns: Json }
+      get_team_access: { Args: { p_club_id: string | null }; Returns: Json }
       get_team_club: { Args: { p_club_id: string }; Returns: Json }
       get_lineup_posts: { Args: { p_club_id: string }; Returns: Json }
       post_lineup_suggestion: { Args: { p_match_id: string; p_payload: Json }; Returns: string }

@@ -12,6 +12,9 @@ import type {
   LineupPayload,
   PlayerAccount,
   PlayerInvitation,
+  Club,
+  ClubDetails,
+  SiteAdmin,
   RsvpResponse,
   SeasonPlayerRecord,
   SeasonStatsSnapshot,
@@ -150,13 +153,55 @@ export const answerPlayerInvite = (
     p_generation: invitation.generation,
     p_accept: accept,
   });
-export async function createPlayerInvite(
-  playerId: string,
-  email: string,
+/** Null when the club doesn't exist or this person can't see it. */
+export async function findClub(slug: string): Promise<Club | null> {
+  const { data, error } = await getBrowserClient().rpc("find_club", {
+    p_slug: slug,
+  });
+  if (error) throw new Error("The club could not be loaded. Please try again.");
+  return data as Club | null;
+}
+export const createClub = (id: string, details: ClubDetails) =>
+  teamWrite("create_club", {
+    p_club_id: id,
+    p_name: details.name,
+    p_slug: details.slug,
+    p_color: details.color,
+  });
+export const updateClub = (details: ClubDetails) =>
+  teamWrite("update_club", {
+    p_club_id: clubId,
+    p_name: details.name,
+    p_slug: details.slug,
+    p_color: details.color,
+  });
+export const setClubPublished = (published: boolean) =>
+  teamWrite("set_club_published", {
+    p_club_id: clubId,
+    p_published: published,
+  });
+export async function readSiteAdmin(): Promise<SiteAdmin> {
+  const { data, error } = await getBrowserClient().rpc("get_site_admin");
+  if (error) throw new Error("Site settings could not be loaded.");
+  return data as SiteAdmin;
+}
+export const setImportsPaused = (paused: boolean) =>
+  teamWrite("set_imports_paused", { p_paused: paused });
+export const cancelFounderInvite = (email: string, generation: string) =>
+  teamWrite("cancel_club_founder_invite", {
+    p_email: email,
+    p_generation: generation,
+  });
+export const createPlayerInvite = (playerId: string, email: string) =>
+  sendInvite({ clubId, playerId, email });
+export const createFounderInvite = (email: string) =>
+  sendInvite({ founder: true, email });
+async function sendInvite(
+  body: Record<string, unknown>,
 ): Promise<{ link: string; emailed?: boolean }> {
   const { data, error } = await getBrowserClient().functions.invoke(
     "player-invite",
-    { body: { clubId, playerId, email } },
+    { body },
   );
   if (error) {
     let message = "The invitation could not be created. Please try again.";
@@ -178,7 +223,9 @@ export async function requestLeagueSync(seasonId?: string) {
   });
   if (error)
     throw new Error(
-      "LeagueApps refresh could not be requested. Please try again.",
+      /imports are paused/.test(error.message)
+        ? error.message
+        : "LeagueApps refresh could not be requested. Please try again.",
     );
 }
 export async function previewSeasonImport(

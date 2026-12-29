@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
-import { PageHeading } from "./season-pages";
+import { PageHeading } from "./page-heading";
 import { date, time } from "@/lib/format";
 import { LineupBoard } from "./lineup-board";
 import { CaptainPage } from "./captain-page";
@@ -18,7 +18,7 @@ import { PlayoffBadge } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { MatchGuests } from "./match-guests";
 import { RsvpControl, rsvpChoices as choices } from "./rsvp-control";
-import { clubHref } from "@/lib/club-path";
+import { clubHref, clubName } from "@/lib/club-path";
 import { matchdayHref, resultHref } from "@/lib/matchday-link";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 import { orderMatches } from "@/features/matches/order";
@@ -262,7 +262,7 @@ function TeamWorkspace() {
     ),
     eligible = matchPlayers(data.players, data.roster, match);
   const season = data.seasons.find((s) => s.id === seasonId);
-  const teamName = season?.teamName || "Mauve FC";
+  const teamName = season?.teamName || clubName();
   const posts = data.lineupPosts.filter((p) => p.matchId === match?.id);
   const latestOfficial = posts.find((p) => p.kind === "official");
   const captain = auth.captainOf(seasonId);
