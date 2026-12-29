@@ -60,7 +60,9 @@ export function TeamPage() {
           <h1>Team</h1>
           <p className="page-slogan">The dressing room.</p>
           <p>
-            {auth.user
+            {auth.invitations.length
+              ? "Accept your invitation above to see the private roster, availability and shared lineups."
+              : auth.user
               ? "Your account does not have team access. Ask your captain for an invitation or to restore your membership."
               : "Sign in with your invited team account to see the private roster, availability and shared lineups."}
           </p>

@@ -19,6 +19,9 @@ enable_signup = false
 enable_signup = false
 double_confirm_changes = true
 enable_confirmations = true
+[auth.email.template.invite]
+subject = "You're invited to join your team on Sunday Club"
+content_path = "./templates/invite.html"
 [auth.email.template.magic_link]
 subject = "Your Mauve FC sign-in link"
 content_path = "./templates/sign-in.html"

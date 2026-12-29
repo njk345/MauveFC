@@ -122,7 +122,7 @@ Before a second club connects to LeagueApps, spread out the scheduled refreshes 
 
 1. Confirm the host can open club addresses that were not built. Done, see above.
 2. Move Mauve FC to `/mauve-fc` and forward its old links. Its pages live in `src/app/[club]`, and the short files left at the old addresses only forward.
-3. Take a fresh backup, then add club publication settings and explicit invitation acceptance with owner approval.
+3. Take a fresh backup, then add club publication settings and explicit invitation acceptance with owner approval. Built in `20261229191640_separate_clubs.sql` and applied to the live project on December 29, 2026. Details are in [team accounts](team-accounts.md).
 4. Add the front page, club switcher and club setup. Test with synthetic clubs.
 5. Invite one real club for several matches before inviting more.
 

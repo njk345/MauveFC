@@ -13,7 +13,7 @@ public={'players':[],'seasons':[{'id':S,'name':'Test season','teamName':"It's Co
 team={**copy.deepcopy(public),'players':players,'roster':[{'seasonId':S,'playerId':pid} for pid in ids],'rsvps':[]}
 published={'formation':'2-3-1','starters':ids[:7],'bench':[ids[7]]};draft=None;revision=1;accounts=[{'playerId':pid,'status':'unlinked','email':None,'role':None,'expiresAt':None} for pid in ids]
 posts=[{'id':'official-initial','matchId':M,'kind':'official','payload':copy.deepcopy(published),'authorName':'Test Captain','createdAt':'2026-11-13T12:00:00Z','canDelete':False}]
-counts={'verify':0,'password':0,'rsvp':0,'invite':0};errors=[]
+counts={'verify':0,'password':0,'rsvp':0,'invite':0,'answer':0};errors=[]
 def identity(kind):
  return {'id':'33333333-3333-4333-8333-333333333333' if kind=='captain' else '44444444-4444-4444-8444-444444444444','aud':'authenticated','role':'authenticated','email':kind+'@example.com','app_metadata':{},'user_metadata':{},'created_at':'2026-11-09T00:00:00Z'}
 def session(kind):
@@ -25,7 +25,7 @@ def snapshot(kind):
  data['lineups']=[] if payload is None else [{'matchId':M,'payload':copy.deepcopy(payload),'shared':published is not None,'updatedAt':'2026-11-13T12:00:00Z',**({'revision':revision,'hasDraft':draft is not None} if kind=='captain' else {})}]
  return data
 def new_context(browser,kind=None,width=390,**options):
- state={'kind':kind,'profile':ids[0] if kind=='captain' else ids[1]}
+ state={'invitations':[],'kind':kind,'profile':ids[0] if kind=='captain' else ids[1]}
  context=browser.new_context(**({'viewport':{'width':width,'height':1000},'screen':{'width':1440,'height':1000}} | options))
  if kind:context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session(kind)))+')')
  def stub(route):
@@ -41,7 +41,9 @@ def new_context(browser,kind=None,width=390,**options):
    if req.method=='PUT':assert body['password']=='a-good-test-password';counts['password']+=1
    payload=identity(state['kind']) if state['kind'] else {'message':'No session'};status=200 if state['kind'] else 401
   elif path.startswith('/auth/v1/logout'):state['kind']=None
-  elif path.endswith('/get_team_access'):payload={'member':bool(state['kind']),'role':state['kind'],'playerId':state['profile'] if state['kind'] else None}
+  elif path.endswith('/get_team_access'):joined=bool(state['kind']) and not state['invitations'];payload={'member':joined,'role':state['kind'] if joined else None,'playerId':state['profile'] if joined else None,'invitations':state['invitations']}
+  elif path.endswith('/answer_player_invite'):
+   assert body=={'p_club_id':CLUB,'p_generation':'invite-1','p_accept':True};counts['answer']+=1;state['invitations']=[];payload=None
   elif path.endswith('/get_public_club'):payload=public
   elif path.endswith('/get_captain_club'):payload=snapshot('captain') if state['kind']=='captain' else {};status=200 if state['kind']=='captain' else 403
   elif path.startswith('/rest/v1/match_drafts'):payload=[]
@@ -76,7 +78,7 @@ def new_context(browser,kind=None,width=390,**options):
    account=next(a for a in accounts if a['playerId']==body['p_player_id']);account.update(status='unlinked',email=None);payload=None
   elif path=='/functions/v1/player-invite':
    assert state['kind']=='captain';counts['invite']+=1
-   account=next(a for a in accounts if a['playerId']==body['playerId']);account.update(status='invited',email=body['email']);payload={'link':BASE+'/login/#token_hash=private-contract-token&type=invite'}
+   account=next(a for a in accounts if a['playerId']==body['playerId']);account.update(status='invited',email=body['email']);payload={'link':BASE+'/login/',**({'existingAccount':True} if body['email']=='existing@example.com' else {'emailed':True})}
   else:status=403;payload={'message':'No real calls allowed'}
   route.fulfill(status=status,content_type='application/json',headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body=json.dumps(payload))
  context.route(API+'/**',stub)
@@ -87,11 +89,17 @@ with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
  context,page,state=new_context(browser)
  page.goto(BASE+'/team/',wait_until='networkidle');expect(page.get_by_role('link',name='Team sign-in',exact=True)).to_be_visible();assert 'Private Member' not in page.locator('main').inner_text()
- page.goto(BASE+'/login/#token_hash=private-contract-token&type=invite',wait_until='networkidle');expect(page.get_by_role('button',name='Accept invitation',exact=True)).to_be_visible();assert counts['verify']==0
- page.get_by_role('button',name='Accept invitation',exact=True).click();expect(page.get_by_label('New password',exact=True)).to_be_visible(timeout=15000)
+ state['invitations']=[{'clubId':CLUB,'clubName':'Mauve FC','playerName':'Private Member 1','invitedBy':'Test Captain','generation':'invite-1'}]
+ page.goto(BASE+'/login/#token_hash=private-contract-token&type=invite',wait_until='networkidle');expect(page.get_by_role('button',name='Continue',exact=True)).to_be_visible();assert counts['verify']==0
+ page.get_by_role('button',name='Continue',exact=True).click();expect(page.get_by_label('New password',exact=True)).to_be_visible(timeout=15000);expect(page.get_by_role('button',name='Join Mauve FC',exact=True)).to_have_count(0)
  assert '#' not in page.url
  page.get_by_label('New password',exact=True).fill('a-good-test-password');page.get_by_label('Confirm password',exact=True).fill('wrong-but-long-password');page.get_by_role('button',name='Save password & open team').click();expect(page.locator('.auth-error[role="alert"]')).to_contain_text('do not match')
- page.get_by_label('Confirm password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Save password & open team').click();expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000)
+ page.get_by_label('Confirm password',exact=True).fill('a-good-test-password');page.get_by_role('button',name='Save password & open team').click()
+ # Signing in joins nothing. The club, inviter and player are shown before the answer.
+ banner=page.get_by_role('region',name='Invitation to Mauve FC',exact=True);expect(banner).to_contain_text('Test Captain invited you to join Mauve FC.',timeout=15000);expect(banner).to_contain_text('Private Member 1');expect(page.locator('main')).to_contain_text('Accept your invitation above');assert counts['answer']==0 and 'Private Member 3' not in page.locator('main').inner_text()
+ assert page.evaluate('document.documentElement.scrollWidth')<=390
+ page.screenshot(path='artifacts/player-invitation-390.png')
+ banner.get_by_role('button',name='Join Mauve FC',exact=True).click();expect(banner).to_have_count(0);expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000);assert counts['answer']==1
  assert counts['password']==1
  page.get_by_role('button',name='In',exact=True).click();expect(page.get_by_role('button',name='In',exact=True)).to_have_attribute('aria-pressed','true')
  page.get_by_role('button',name='Maybe',exact=True).click();expect(page.get_by_role('button',name='Maybe',exact=True)).to_have_attribute('aria-pressed','true')
@@ -116,7 +124,8 @@ with sync_playwright() as p:
  page.screenshot(path='artifacts/team-captain-390.png',full_page=True)
  page.set_viewport_size({'width':1440,'height':1000});page.screenshot(path='artifacts/team-captain-1440.png',full_page=True)
  assert page.evaluate('document.documentElement.scrollWidth')<=1440
- page.goto(BASE+'/captain/access/',wait_until='networkidle');page.get_by_role('combobox',name='Player',exact=True).select_option(ids[1]);page.get_by_role('textbox',name='Player email',exact=True).fill('player@example.com');page.get_by_role('button',name='Create private invite',exact=True).click();expect(page.get_by_role('textbox',name='Private invitation link')).to_have_value(BASE+'/login/#token_hash=private-contract-token&type=invite');assert counts['invite']==1
+ page.goto(BASE+'/captain/access/',wait_until='networkidle');page.get_by_role('combobox',name='Player',exact=True).select_option(ids[1]);page.get_by_role('textbox',name='Player email',exact=True).fill('player@example.com');page.get_by_role('button',name='Send invitation',exact=True).click();expect(page.locator('.invite-result')).to_contain_text('We emailed player@example.com');assert 'token' not in page.locator('main').inner_html();page.screenshot(path='artifacts/invite-sent-1440.png',full_page=True)
+ page.get_by_role('textbox',name='Player email',exact=True).fill('existing@example.com');page.get_by_role('button',name='Send invitation',exact=True).click();expect(page.get_by_role('textbox',name='Sign-in page')).to_have_value(BASE+'/login/');assert counts['invite']==2
  page.on('dialog',lambda dialog:dialog.accept());page.locator('.account-list article').nth(1).get_by_role('button',name='Revoke access').click();expect(page.locator('.account-list article').nth(1)).to_contain_text('Not invited')
  page.get_by_role('combobox',name='Your roster profile',exact=True).select_option(ids[0]);page.get_by_role('button',name='Link my profile',exact=True).click()
  print('PASS captain lineup drafts/sharing, responsive pitch, private invitation UI and access revocation',flush=True);context.close()

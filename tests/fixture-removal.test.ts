@@ -94,7 +94,7 @@ test("captain fixture removal updates every read path and survives feed refreshe
       ),
     );
   await db.exec(
-    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id) values('${CAP}'),('${MEM}'),('${OUT}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${MEM}','player'),('${OTHER}','${OUT}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7');insert into private.league_sources(club_id,season_id,program_id,team_id) values('${C}','${S}','5162244','8032635');`,
+    `insert into clubs(id,name,published) values('${C}','Club',true),('${OTHER}','Other',true);insert into auth.users(id) values('${CAP}'),('${MEM}'),('${OUT}');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${MEM}','player'),('${OTHER}','${OUT}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7');insert into private.league_sources(club_id,season_id,program_id,team_id) values('${C}','${S}','5162244','8032635');`,
   );
   for (let i = 0; i < P.length; i++)
     await db.query(

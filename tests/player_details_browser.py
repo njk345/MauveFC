@@ -50,7 +50,7 @@ def setup(browser,kind='captain',width=1440):
         if name=='get_player_accounts':respond(route,[dict(playerId=p['id'],status='unlinked',email=None,role=None,expiresAt=None) for p in records]);return
         if name=='player-invite':
             assert state['kind']=='captain';state['invites'].append(body);player=next(p for p in records if p['id']==body['playerId']);player['captainDetails']['email']=body['email'].lower().strip();player['captainDetails']['revision']+=1
-            respond(route,dict(link=BASE+'/login/#test-private-link'));return
+            respond(route,dict(link=BASE+'/login/',emailed=True));return
         raise AssertionError(name)
     for name in ['get_captain_club','get_member_player_profiles','get_player_directory','save_player_details','save_roster_player','get_player_accounts']:context.route(API+'/rest/v1/rpc/'+name,handler)
     context.route(API+'/functions/v1/player-invite',handler)
@@ -91,8 +91,8 @@ with sync_playwright() as p:
         page.goto(BASE+'/captain/roster/',wait_until='networkidle');page.get_by_role('button',name='Add player',exact=True).click();form=page.locator('form.management-form');form.get_by_label('Player name',exact=True).fill('New Squad Player');form.get_by_label('Contact email · optional',exact=True).fill('new.player@example.test');form.get_by_label('Phone number · optional',exact=True).fill('212 555 0198');form.get_by_label('How we know this player · optional',exact=True).fill('Recommended by a teammate');form.get_by_role('checkbox',name='Central midfield',exact=True).check();form.get_by_role('checkbox',name='Attacking midfield',exact=True).check()
         expect(form.get_by_role('checkbox',name='Show this profile on the public club site',exact=True)).not_to_be_checked();layout(page,width);page.screenshot(path=f'artifacts/player-details-roster-{width}.png',full_page=True)
         form.get_by_role('button',name='Save player',exact=True).click();expect(form).to_have_count(0);saved=state['saves'][-1]['p_player'];assert saved['captainDetails']['email']=='new.player@example.test';assert saved['preferredPositions']==['Central midfield','Attacking midfield']
-        # Saved contact email prefills an invitation; creating the link saves the chosen email.
-        page.goto(BASE+'/captain/access/',wait_until='networkidle');page.get_by_role('combobox',name='Player',exact=True).select_option(saved['id']);expect(page.get_by_role('textbox',name='Player email',exact=True)).to_have_value('new.player@example.test');page.get_by_role('textbox',name='Player email',exact=True).fill('invited@example.test');page.get_by_role('button',name='Create private invite',exact=True).click();expect(page.get_by_role('textbox',name='Private invitation link',exact=True)).to_be_visible();assert state['invites'][-1]['email']=='invited@example.test'
+        # Saved contact email prefills an invitation; sending it saves the chosen email.
+        page.goto(BASE+'/captain/access/',wait_until='networkidle');page.get_by_role('combobox',name='Player',exact=True).select_option(saved['id']);expect(page.get_by_role('textbox',name='Player email',exact=True)).to_have_value('new.player@example.test');page.get_by_role('textbox',name='Player email',exact=True).fill('invited@example.test');page.get_by_role('button',name='Send invitation',exact=True).click();expect(page.get_by_role('heading',name='Invitation sent',exact=True)).to_be_visible();assert state['invites'][-1]['email']=='invited@example.test'
         page.goto(BASE+'/captain/roster/',wait_until='networkidle');page.locator('.management-list button').filter(has_text='New Squad Player').click();expect(page.get_by_label('Contact email · optional',exact=True)).to_have_value('invited@example.test');expect(page.get_by_label('Phone number · optional',exact=True)).to_have_value('212 555 0198');context.close()
     for width in [1440,390,320]:
         context,page,state,_=setup(browser,'player',width);directory(page)

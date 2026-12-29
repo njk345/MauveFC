@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Copy, KeyRound, Link2, UserCheck } from "lucide-react";
+import { Copy, KeyRound, Send, UserCheck } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
 import { PageHeading } from "./season-pages";
@@ -21,7 +21,7 @@ export function PlayerAccounts() {
     [email, setEmail] = useState(""),
     [ownProfile, setOwnProfile] = useState(auth.playerId || ""),
     [link, setLink] = useState(""),
-    [existingAccount, setExistingAccount] = useState(false),
+    [emailedTo, setEmailedTo] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [loaded, setLoaded] = useState(false);
@@ -66,12 +66,10 @@ export function PlayerAccounts() {
     try {
       const data = await createPlayerInvite(selected, email);
       setLink(data.link);
-      setExistingAccount(
-        Boolean((data as { existingAccount?: boolean }).existingAccount),
-      );
+      setEmailedTo(data.emailed ? email.trim() : "");
       await Promise.all([refresh(), refreshClub()]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not create invite.");
+      setError(e instanceof Error ? e.message : "Could not send the invitation.");
     } finally {
       setBusy(false);
     }
@@ -167,8 +165,8 @@ export function PlayerAccounts() {
               <KeyRound size={25} />
               <h2>Invite a player</h2>
               <p className="account-intro">
-                Choose the player and their email. Copy the invitation and share
-                it directly with that person. No email is sent automatically.
+                Choose the player and their email. We’ll email them a link to set
+                up an account and join the club.
               </p>
               <form className="account-form" onSubmit={invite}>
                 <label className="form-field">
@@ -214,24 +212,23 @@ export function PlayerAccounts() {
                   className="button"
                   disabled={busy || !loaded || !selected || selectedActive}
                 >
-                  {busy ? "Creating…" : "Create private invite"}
-                  <Link2 size={15} />
+                  {busy ? "Sending…" : "Send invitation"}
+                  <Send size={15} />
                 </button>
               </form>
               {link && (
                 <div className="invite-result" role="status">
                   <h3>
-                    {existingAccount
-                      ? "Account already exists"
-                      : "Your private link is ready"}
+                    {emailedTo ? "Invitation sent" : "Account already exists"}
                   </h3>
                   <p>
-                    {existingAccount
-                      ? "This player should sign in with their existing account. This invitation does not reset their password."
-                      : "The player opens this once, accepts the invitation and chooses a password. Share it privately; the sign-in link expires according to your Auth settings."}
+                    {emailedTo
+                      ? `We emailed ${emailedTo}. If it doesn’t arrive, ask them to check spam, or send it again.`
+                      : "This person already has an account, so no email was sent. Share the sign-in page with them. They’ll see your invitation after signing in."}
                   </p>
+                  {!emailedTo && <>
                   <label className="form-field">
-                    <span>Private invitation link</span>
+                    <span>Sign-in page</span>
                     <input
                       readOnly
                       value={link}
@@ -244,7 +241,7 @@ export function PlayerAccounts() {
                       void navigator.clipboard
                         .writeText(link)
                         .then(() =>
-                          setNotice("Private invitation link copied."),
+                          setNotice("Sign-in page link copied."),
                         )
                         .catch(() =>
                           setError(
@@ -256,6 +253,7 @@ export function PlayerAccounts() {
                     <Copy size={14} />
                     Copy link
                   </button>
+                  </>}
                 </div>
               )}
             </section>
@@ -330,7 +328,7 @@ export function PlayerAccounts() {
                       {account?.status === "active"
                         ? "Active"
                         : account?.status === "invited"
-                          ? "Invitation ready"
+                          ? "Invited"
                           : account?.status === "expired"
                             ? "Invitation expired"
                             : "Not invited"}

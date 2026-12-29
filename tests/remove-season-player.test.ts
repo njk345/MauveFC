@@ -39,7 +39,7 @@ test("removing a season player clears that season only and keeps the person", as
   });
   const others = [3, 4, 5, 6, 7, 8, 9].map((n) => id("5", n));
   await db.exec(`
-    insert into clubs(id,name) values('${C}','Club'),('${O}','Other');
+    insert into clubs(id,name,published) values('${C}','Club',true),('${O}','Other',true);
     insert into auth.users(id,email) values('${CAP}','captain@example.test'),('${MEM}','member@example.test'),('${OUT}','other@example.test');
     insert into players(id,club_id,name,number,position,initials,is_public) values
       ${[P, Q, ...others].map((p, i) => `('${p}','${C}','Player ${i}',${i},'Midfielder','P${i}',true)`).join(",")};

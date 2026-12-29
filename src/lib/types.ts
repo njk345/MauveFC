@@ -163,6 +163,13 @@ export type LineupPost = {
   createdAt: string;
   canDelete: boolean;
 };
+export type PlayerInvitation = {
+  clubId: string;
+  clubName: string;
+  playerName: string;
+  invitedBy: string | null;
+  generation: string;
+};
 export type PlayerAccount = {
   playerId: string;
   status: "active" | "invited" | "expired" | "unlinked";

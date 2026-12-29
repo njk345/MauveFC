@@ -35,10 +35,11 @@ before this change; new code reads `owner`, `captainSeasonIds` and `teamSeasonId
 ## Captain workflow
 
 1. Open **Captain → Player accounts**, choose a roster entry and enter that
-   person’s email. Create and copy the private invitation; share it directly with
-   that player. The application does not send an email.
-2. The player opens the link, presses **Accept invitation** and chooses a
-   password. Subsequent visits use email and password. Emailed links and code
+   person’s email. **Send invitation** emails them a sign-up link. Someone who
+   already has an account gets no email; share the sign-in page with them.
+2. A new player opens the email, presses **Continue** and chooses a password.
+   Everyone then sees who invited them, to which club and as which player, and
+   presses **Join** or **Decline**. Signing in alone joins nothing. Subsequent visits use email and password. Emailed links and code
    entry remain under **Other ways to sign in**; the default Supabase mailer only
    delivers those to addresses in the Supabase organization.
 3. An owner uses **Link my profile** to connect their own account to their
@@ -49,17 +50,16 @@ before this change; new code reads `owner`, `captainSeasonIds` and `teamSeasonId
 5. To remove access, an owner revokes the player’s membership. Their roster profile, match
    statistics and historical RSVPs remain. Pending invitations are cancelled.
 
-Email addresses and account status are captain-only. Authentication links remain
-in the captain’s current browser state, are returned with `Cache-Control:
-no-store`, and are never stored in public club responses. Token hashes travel in
-the invitation fragment rather than request URLs; previewing the URL does not
-consume it. Acceptance requires an explicit button press.
+Email addresses and account status are captain-only. Sign-up links go
+only to the invited address, so opening one proves the address is theirs. Captains
+never receive a link that signs someone in. Token hashes travel in the link’s
+fragment rather than request URLs, and previewing the link does not consume it.
 
 The `player-invite` Edge Function verifies the user JWT and that the caller
-captains a season with that player before generating a one-use Auth link. Its elevated credential comes only from
-the function environment. It generates no recovery credential for anyone
-with an existing account: they sign in normally or reset their own password. A pending invite is claimed by `get_team_access` only for its
-verified email, before expiry, and is consumed once. User-editable metadata has
+captains a season with that player before asking Auth to email the invitation. Its elevated credential comes only from
+the function environment. People with an existing account sign in normally or reset their own password. `get_team_access` lists pending invites for the
+signed-in, verified email across clubs. `answer_player_invite` accepts or declines
+one, before expiry, and it is consumed once. User-editable metadata has
 no role in authorization. Captain roles are preserved when linking a profile.
 
 Pending membership invitations expire after seven days. The generated Auth link
@@ -68,11 +68,22 @@ if needed. Public sign-ups remain disabled. This flow does not require SMTP.
 
 ### Email wording
 
-Sign-in and reset emails are branded Sunday Club and name the team. Their source
-is `supabase/templates/sign-in.html` and `supabase/templates/reset-password.html`.
-Copy changes by hand into the hosted **Magic Link** and **Reset Password**
+Invitation, sign-in and reset emails are branded Sunday Club and name the team. Their source
+is `supabase/templates/invite.html`, `supabase/templates/sign-in.html` and `supabase/templates/reset-password.html`.
+Copy changes by hand into the hosted **Invite user**, **Magic Link** and **Reset Password**
 templates. Their links open `/login/` directly, so a site that accepts
 `type=email` links must be published before the sign-in template is pasted in.
+
+## Private and published clubs
+
+`clubs.published` controls whether visitors can read a club. Mauve FC is
+published. **New clubs start private**: visitors and other clubs get "Club not
+found" from every public read, exactly as for a club that does not exist, while
+members read as usual. `private.can_read_club` holds the rule. There is no switch
+in the app yet. The static site embeds a public snapshot, so making a published
+club private also needs a new publish.
+
+This and the invitation change are in `20261229191640_separate_clubs.sql`.
 
 ## Player details and finding subs
 
