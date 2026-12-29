@@ -129,24 +129,28 @@ with sync_playwright() as p:
  page.goto(BASE+'/login/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',wait_until='networkidle')
  expect(alert(page)).to_contain_text('invalid or expired');expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
  print('PASS forgotten password email request, reset link and expired link',flush=True)
- # Branded emails link straight to the site. Opening one never uses it up; the button does.
- for kind,heading,button in [('email','Finish signing in','Sign in'),('recovery','Choose a new password','Continue')]:
-  context,page,state=new_context(browser)
-  page.goto(BASE+f'/login/#token_hash=good-token&type={kind}',wait_until='networkidle')
-  expect(page.get_by_role('heading',name=heading,exact=True)).to_be_visible();assert not state['verified']
-  page.screenshot(path=f'artifacts/email-link-{kind}-390.png');fits(page,390)
-  page.get_by_role('button',name=button,exact=True).click()
-  if kind=='recovery':
-   page.get_by_label('New password',exact=True).fill('a-brand-new-password');page.get_by_label('Confirm password',exact=True).fill('a-brand-new-password')
-   page.get_by_role('button',name='Save password & open team',exact=True).click()
-  expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000)
-  assert state['verified']==[kind] and len(state['saved'])==(kind=='recovery');context.close()
-  context,page,state=new_context(browser)
-  page.goto(BASE+f'/login/#token_hash=used-token&type={kind}',wait_until='networkidle')
-  page.get_by_role('button',name=button,exact=True).click();expect(alert(page)).to_contain_text('invalid or expired')
-  page.get_by_role('button',name='Back to sign in',exact=True).click()
-  expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
- print('PASS branded sign-in and reset email links, including used links',flush=True)
+ # A sign-in email link signs in as soon as it opens. A used one offers a new link.
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#token_hash=good-token&type=email')
+ expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000);assert state['verified']==['email'],state['verified'];context.close()
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#token_hash=used-token&type=email',wait_until='networkidle')
+ expect(alert(page)).to_contain_text('invalid or expired');expect(page.get_by_role('button',name='Send sign-in link',exact=True)).to_be_visible();assert '#' not in page.url
+ page.screenshot(path='artifacts/email-link-expired-390.png');fits(page,390);context.close()
+ # Recovery links are also shared by captains in chats, so previews must not use them up.
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#token_hash=good-token&type=recovery',wait_until='networkidle')
+ expect(page.get_by_role('heading',name='Choose a new password',exact=True)).to_be_visible();assert not state['verified']
+ page.get_by_role('button',name='Continue',exact=True).click()
+ page.get_by_label('New password',exact=True).fill('a-brand-new-password');page.get_by_label('Confirm password',exact=True).fill('a-brand-new-password')
+ page.get_by_role('button',name='Save password & open team',exact=True).click()
+ expect(page.get_by_role('heading',name='Team',exact=True)).to_be_visible(timeout=15000);assert state['verified']==['recovery'] and len(state['saved'])==1;context.close()
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#token_hash=used-token&type=recovery',wait_until='networkidle')
+ page.get_by_role('button',name='Continue',exact=True).click();expect(alert(page)).to_contain_text('invalid or expired')
+ page.get_by_role('button',name='Back to sign in',exact=True).click()
+ expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
+ print('PASS one-tap sign-in email links, protected recovery links and used links',flush=True)
  # Signed-out visitors never see the form.
  context,page,state=new_context(browser)
  page.goto(BASE+'/login/?account=password',wait_until='networkidle')
