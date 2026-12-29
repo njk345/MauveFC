@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useEffect, useState } from "react";
 import { readPlayerAccounts, writeSeasonCaptain } from "@/lib/supabase/repository";
 import type { PlayerAccount, Season } from "@/lib/types";

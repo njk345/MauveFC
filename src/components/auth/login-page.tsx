@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/club-link";
+import { clubHref } from "@/lib/club-path";
 import { useRouter } from "next/navigation";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -54,7 +55,7 @@ export function LoginPage() {
       throw new Error(
         "Your account signed in, but team access could not be checked. Try again.",
       );
-    router.push(matchdayPath ?? (data?.role === "captain" ? "/captain/" : "/team/"));
+    router.push(clubHref(matchdayPath ?? (data?.role === "captain" ? "/captain/" : "/team/")));
     router.refresh();
   }
   async function signInFromEmail(token_hash: string) {
@@ -99,7 +100,7 @@ export function LoginPage() {
   async function finishSetup() {
     await auth.refreshAccess();
     auth.finishPasswordSetup();
-    router.push(matchdayPath ?? "/team/");
+    router.push(clubHref(matchdayPath ?? "/team/"));
   }
   function showPasswordForm(open: boolean) {
     setChangingPassword(open);

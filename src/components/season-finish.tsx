@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { Flag, Medal } from "lucide-react";
 import type { Match, Season } from "@/lib/types";
 import { seasonFinish } from "@/features/matches/season-finish";

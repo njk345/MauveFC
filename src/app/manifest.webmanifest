@@ -4,7 +4,7 @@
   "short_name": "Mauve FC",
   "description": "Your club, one tap away. Fixtures, results and the private Mauve FC team area.",
   "lang": "en",
-  "start_url": "/team/",
+  "start_url": "/mauve-fc/team/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f7f6f0",
@@ -33,7 +33,7 @@
   "shortcuts": [
     {
       "name": "Team area",
-      "url": "/team/",
+      "url": "/mauve-fc/team/",
       "icons": [
         {
           "src": "/icons/icon-192.png",
@@ -44,7 +44,7 @@
     },
     {
       "name": "Match schedule",
-      "url": "/schedule/",
+      "url": "/mauve-fc/schedule/",
       "icons": [
         {
           "src": "/icons/icon-192.png",

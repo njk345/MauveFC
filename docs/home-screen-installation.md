@@ -1,7 +1,7 @@
 # Home-screen installation
 
-Open `/install/` from **Add to home screen** in the footer or mobile navigation.
-The installed app is named **Mauve FC** and starts at `/team/`. Its scope includes
+Open `/mauve-fc/install/` from **Add to home screen** in the footer or mobile navigation.
+The installed app is named **Mauve FC** and starts at `/mauve-fc/team/`. Its scope includes
 all club routes, so teammates can move between the schedule, results and team area
 in the same standalone window. Supporting browsers also offer Team and Schedule
 app shortcuts.

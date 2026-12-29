@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./modal";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { playerHref } from "@/lib/player-link";
 import { matchdayHref } from "@/lib/matchday-link";
 import { positionGroupLabel } from "@/lib/player-positions";

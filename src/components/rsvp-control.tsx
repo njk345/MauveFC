@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { readTeamClub, writeRsvp } from "@/lib/supabase/repository";

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     manifest_link = page.locator('link[rel="manifest"]')
     expect(manifest_link).to_have_count(1)
     manifest = context.request.get(BASE+manifest_link.get_attribute('href')).json()
-    assert manifest['start_url']=='/team/' and manifest['scope']=='/' and manifest['display']=='standalone'
+    assert manifest['start_url']=='/mauve-fc/team/' and manifest['scope']=='/' and manifest['display']=='standalone'
     for icon in manifest['icons']:
         response = context.request.get(BASE+icon['src'])
         assert response.ok

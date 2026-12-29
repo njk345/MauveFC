@@ -1,7 +1,8 @@
 "use client";
-import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import Link from "@/components/club-link";
 import { usePathname } from "next/navigation";
+import { clubPagePath } from "@/lib/club-path";
+import { useState, type ReactNode } from "react";
 import { ChevronDown, KeyRound, ShieldCheck, LogOut } from "lucide-react";
 import { useAuth } from "./auth-provider";
 import { usePrototype } from "../prototype-provider";
@@ -19,7 +20,7 @@ export function CaptainAccess({ children }: { children: ReactNode }) {
   const auth = useAuth(),
     { setNotice, seasonId, setSeasonId, seasons, ready } = usePrototype(),
     [menu, setMenu] = useState(false),
-    path = usePathname().replace(/\/?$/, "/"),
+    path = clubPagePath(usePathname()).replace(/\/?$/, "/"),
     current = tools.find(([, href]) => href === path)?.[0];
   if (auth.live) {
     if (!auth.configured)

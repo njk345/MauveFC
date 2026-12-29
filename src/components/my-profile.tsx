@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Camera, Check, LockKeyhole, MapPin, UserRound } from "lucide-react";
 import { playerHref } from "@/lib/player-link";

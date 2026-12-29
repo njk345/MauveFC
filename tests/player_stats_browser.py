@@ -134,7 +134,7 @@ with sync_playwright() as p:
     assert len(writes)==2 and writes[-1]['p_expected_revision']==5
     assert sum(s['goals'] for s in data['matches'][0]['result']['stats'])==3
     page.get_by_role('combobox', name='Choose a game').select_option(NEXT)
-    expect(page.get_by_role('link', name='Record result & stats')).to_have_attribute('href','/captain/?match='+NEXT)
+    expect(page.get_by_role('link', name='Record result & stats')).to_have_attribute('href','/mauve-fc/captain/?match='+NEXT)
     expect(page.get_by_role('button', name='Save player stats', exact=True)).to_have_count(0)
     page.get_by_role('combobox', name='Season', exact=True).select_option(OLD)
     expect(page.get_by_role('combobox', name='Choose a game')).to_have_value(HIST)

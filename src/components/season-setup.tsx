@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useRef, useState } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 import { usePrototype } from "./prototype-provider";

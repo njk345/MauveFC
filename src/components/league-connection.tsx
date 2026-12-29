@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { RefreshCw, ArrowUpRight } from "lucide-react";
 import type { LeagueConnection } from "@/lib/types";
 import { requestLeagueSync } from "@/lib/supabase/repository";

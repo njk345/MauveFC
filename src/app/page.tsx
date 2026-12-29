@@ -1,4 +1,1 @@
-import { HomePage } from "@/components/home-page";
-export default function Page() {
-  return <HomePage />;
-}
+export { default } from "@/components/old-link";

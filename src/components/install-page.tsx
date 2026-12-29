@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Download, Share } from "lucide-react";
 import { useInstall, type InstallPlatform } from "./install-provider";

@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     for width in [390, 1440]:
         page.set_viewport_size({'width':width,'height':900})
-        for route in ['/', '/schedule/', '/results/', '/players/', '/stats/', '/captain/', '/players/alex/']:
+        for route in ['/', '/schedule/', '/results/', '/players/', '/stats/', '/captain/', '/mauve-fc/players/alex/']:
             response=page.goto(BASE+route, wait_until='networkidle')
             assert response.status==200,(route,response.status)
             assert page.evaluate('document.documentElement.scrollWidth') <= width, ('overflow',route,width)
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     page.goto(BASE+'/stats/',wait_until='networkidle')
     expect(page.locator('.stat-card').nth(0).locator('strong')).to_have_text('7')
     expect(page.locator('.stat-card').nth(1).locator('strong')).to_have_text('16')
-    page.goto(BASE+'/players/alex/',wait_until='networkidle')
+    page.goto(BASE+'/mauve-fc/players/alex/',wait_until='networkidle')
     expect(page.locator('.profile-totals>div').nth(1).locator('strong')).to_have_text('7')
     print('PASS saved correction draft leaves public score intact; republish replaces totals')
     page.goto(BASE+'/players/',wait_until='networkidle')

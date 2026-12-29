@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useEffect, useRef, useState } from "react";
 import type { playerStats } from "@/features/stats/queries";
 import { playerHref } from "@/lib/player-link";

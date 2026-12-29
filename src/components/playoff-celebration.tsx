@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { Trophy } from "lucide-react";
 import type { Match } from "@/lib/types";
 import { isFinalsWin, playoffRounds } from "@/features/matches/playoffs";
