@@ -16,8 +16,9 @@ export function LoginPage() {
     [mode, setMode] = useState<"password" | "link" | "reset">("password"),
     [invitation, setInvitation] = useState<{
       token_hash: string;
-      type: "invite" | "recovery" | "email";
+      type: "invite" | "recovery";
     } | null>(null),
+    [emailSignIn, setEmailSignIn] = useState(false),
     [matchdayPath, setMatchdayPath] = useState<string>(),
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false),
@@ -35,8 +36,9 @@ export function LoginPage() {
     const params = new URLSearchParams(window.location.hash.slice(1)),
       token_hash = params.get("token_hash"),
       type = params.get("type");
-    if (token_hash && (type === "invite" || type === "recovery" || type === "email"))
+    if (token_hash && (type === "invite" || type === "recovery"))
       setInvitation({ token_hash, type });
+    else if (token_hash && type === "email") void signInFromEmail(token_hash);
     else if (params.has("error_description")) {
       setError(
         "That email link is invalid or expired. Request a new one, or ask your captain for a link.",
@@ -55,12 +57,28 @@ export function LoginPage() {
     router.push(matchdayPath ?? (data?.role === "captain" ? "/captain/" : "/team/"));
     router.refresh();
   }
+  async function signInFromEmail(token_hash: string) {
+    setEmailSignIn(true);
+    window.history.replaceState({}, "", window.location.pathname);
+    try {
+      const { error } = await getBrowserClient().auth.verifyOtp({
+        token_hash,
+        type: "email",
+      });
+      if (error)
+        throw new Error("That link is invalid or expired. Request a new one.");
+      await openWorkspace();
+    } catch (e) {
+      setMode("link");
+      setError(e instanceof Error ? e.message : "Sign-in failed.");
+      setEmailSignIn(false);
+    }
+  }
   async function acceptInvitation() {
     if (!invitation) return;
     setBusy(true);
     setError("");
-    const signingIn = invitation.type === "email";
-    if (!signingIn) auth.startPasswordSetup();
+    auth.startPasswordSetup();
     window.history.replaceState({}, "", window.location.pathname);
     try {
       const { error } = await getBrowserClient().auth.verifyOtp(invitation);
@@ -70,10 +88,9 @@ export function LoginPage() {
             ? "That link is invalid or expired. Ask your captain for a new invitation."
             : "That link is invalid or expired. Go back to sign in to request a new one, or ask your captain for a link.",
         );
-      if (signingIn) await openWorkspace();
       setInvitation(null);
     } catch (e) {
-      if (!signingIn) auth.finishPasswordSetup();
+      auth.finishPasswordSetup();
       setError(e instanceof Error ? e.message : "Could not accept invitation.");
     } finally {
       setBusy(false);
@@ -161,6 +178,15 @@ export function LoginPage() {
       setBusy(false);
     }
   }
+  if (emailSignIn)
+    return (
+      <div className="section page-section login-page">
+        <section className="access-panel" role="status">
+          <ShieldCheck size={30} />
+          <h1>Signing you in…</h1>
+        </section>
+      </div>
+    );
   return (
     <div className="section page-section login-page">
       <section className="access-panel">
@@ -169,9 +195,7 @@ export function LoginPage() {
           {invitation
             ? invitation.type === "invite"
               ? "Accept your invitation"
-              : invitation.type === "recovery"
-                ? "Choose a new password"
-                : "Finish signing in"
+              : "Choose a new password"
             : auth.passwordSetup && auth.user
               ? "Set your password."
               : auth.user
@@ -189,9 +213,7 @@ export function LoginPage() {
           {invitation
             ? invitation.type === "invite"
               ? "Accept your captain’s private invitation, then choose a password."
-              : invitation.type === "recovery"
-                ? "Continue to choose the password for your account."
-                : "Continue to open your team area."
+              : "Continue to choose the password for your account."
             : auth.passwordSetup && auth.user
               ? "Choose a password for future team sign-ins."
               : auth.user
@@ -237,9 +259,7 @@ export function LoginPage() {
                   : "Please wait…"
                 : invitation.type === "recovery"
                   ? "Continue"
-                  : invitation.type === "email"
-                    ? "Sign in"
-                    : "Accept invitation"}
+                  : "Accept invitation"}
               <ArrowRight size={15} />
             </button>
             {error && invitation.type !== "invite" && (
