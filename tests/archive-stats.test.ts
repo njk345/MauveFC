@@ -48,7 +48,7 @@ test("archive totals count unique players, preserve unknowns and hide private id
     insert into clubs(id,name) values ('${club}','Club'),('${other}','Other');
     insert into auth.users(id) values ('${captain}'),('${member}'),('${outsider}');
     insert into club_memberships(club_id,user_id,role) values
-      ('${club}','${captain}','captain'),('${club}','${member}','player'),('${other}','${outsider}','captain');
+      ('${club}','${captain}','owner'),('${club}','${member}','player'),('${other}','${outsider}','owner');
     insert into seasons(id,club_id,name,competition,format) values
       ('${first}','${club}','First','League','7v7'),('${second}','${club}','Second','League','5v5'),
       ('${foreign}','${other}','Other','League','7v7');

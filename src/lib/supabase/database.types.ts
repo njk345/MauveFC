@@ -570,6 +570,10 @@ export type Database = {
       post_lineup_suggestion: { Args: { p_match_id: string; p_payload: Json }; Returns: string }
       delete_lineup_suggestion: { Args: { p_post_id: string }; Returns: undefined }
       is_captain: { Args: { p_club_id: string }; Returns: boolean }
+      set_season_captain: { Args: { p_season_id: string; p_player_id: string; p_captain: boolean }; Returns: undefined }
+      set_owner_invite: { Args: { p_club_id: string; p_player_id: string; p_invited: boolean }; Returns: undefined }
+      answer_owner_invite: { Args: { p_club_id: string; p_accept: boolean }; Returns: undefined }
+      remove_club_owner: { Args: { p_club_id: string; p_player_id: string | null }; Returns: undefined }
       link_captain_profile: {
         Args: { p_club_id: string; p_player_id: string }
         Returns: undefined

@@ -13,7 +13,17 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { clubId, configured, liveMode } from "@/lib/supabase/config";
 type Auth = {
   user: User | null;
-  captain: boolean;
+  owner: boolean;
+  /** Manages at least one season, so club-wide captain views are available. */
+  anyCaptain: boolean;
+  /** Can manage this season: owners always, captains only where assigned. */
+  captainOf: (seasonId?: string) => boolean;
+  /** Can open this season's private matchday tools. */
+  teamOf: (seasonId?: string) => boolean;
+  /** Changes whenever the account's permissions change. */
+  roleKey: string;
+  captainSeasonIds: string[];
+  ownerInvite: boolean;
   member: boolean;
   playerId: string | null;
   passwordSetup: boolean;
@@ -27,8 +37,13 @@ type Auth = {
   signOut: () => Promise<void>;
 };
 const Context = createContext<Auth | null>(null);
-type VerifiedAccess = Pick<Auth, "captain" | "member" | "playerId"> & {
+type VerifiedAccess = Pick<
+  Auth,
+  "owner" | "captainSeasonIds" | "ownerInvite" | "member" | "playerId"
+> & {
   user: User;
+  /** Null when the server does not report seasons; it still checks access. */
+  teamSeasonIds: string[] | null;
 };
 
 function isTemporaryFailure(status: number) {
@@ -105,7 +120,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verifiedUserId = user.id;
         setAccess({
           user,
-          captain: data?.role === "captain",
+          owner: data?.owner ?? data?.role === "captain",
+          captainSeasonIds: data?.captainSeasonIds ?? [],
+          teamSeasonIds: data?.teamSeasonIds ?? null,
+          ownerInvite: Boolean(data?.ownerInvite),
           member: Boolean(data?.member),
           playerId: data?.playerId || null,
         });
@@ -159,11 +177,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await getBrowserClient().auth.signOut();
     if (error) throw new Error("Could not sign out. Please try again.");
   }
+  const owner = access?.owner ?? false,
+    captainSeasonIds = access?.captainSeasonIds ?? [];
+  const captainOf = (seasonId?: string) =>
+    owner || (!!seasonId && captainSeasonIds.includes(seasonId));
+  const teamOf = (seasonId?: string) =>
+    captainOf(seasonId) ||
+    (!!access?.member &&
+      (!access.teamSeasonIds ||
+        (!!seasonId && access.teamSeasonIds.includes(seasonId))));
   return (
     <Context.Provider
       value={{
         user: access?.user ?? null,
-        captain: access?.captain ?? false,
+        owner,
+        anyCaptain: owner || captainSeasonIds.length > 0,
+        captainOf,
+        teamOf,
+        roleKey: owner ? "owner" : [...captainSeasonIds].sort().join(),
+        captainSeasonIds,
+        ownerInvite: access?.ownerInvite ?? false,
         member: access?.member ?? false,
         playerId: access?.playerId ?? null,
         passwordSetup,

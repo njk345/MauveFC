@@ -41,10 +41,10 @@ export function MatchStoryPanel({ match, result, teamName, timeZone, live }: {
     <div className="match-story">
       {live && !auth.loading ? (
         <RecapAndMvp
-          key={JSON.stringify([match.id, match.revision, auth.user?.id, auth.captain, auth.member, auth.playerId])}
+          key={JSON.stringify([match.id, match.revision, auth.user?.id, auth.captainOf(match.seasonId), auth.member, auth.playerId])}
           matchId={match.id}
-          member={auth.member || auth.captain}
-          captain={auth.captain}
+          member={auth.member}
+          captain={auth.captainOf(match.seasonId)}
           card={card}
         />
       ) : (

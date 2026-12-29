@@ -143,7 +143,7 @@ export function PrototypeProvider({
   );
   const identity = useRef("");
   const preferredSeason = useRef<string | null>(null);
-  identity.current = `${auth.user?.id || ""}:${auth.captain}`;
+  identity.current = `${auth.user?.id || ""}:${auth.roleKey}`;
   function apply(snapshot: ClubSnapshot, drafts: Record<string, Result> = {}) {
     setData({
       version: 1,
@@ -169,13 +169,16 @@ export function PrototypeProvider({
     });
     setLoadError("");
   }
+  function requireCaptain(season?: string) {
+    if (!auth.captainOf(season)) throw new Error("Captain access required.");
+  }
   async function refresh() {
     if (!auth.live) return;
     const owner = identity.current;
-    const snapshot = auth.captain
+    const snapshot = auth.anyCaptain
       ? await readCaptainClub()
       : await readPublicClub();
-    const drafts = auth.captain ? await readDrafts() : {};
+    const drafts = auth.anyCaptain ? await readDrafts() : {};
     if (owner === identity.current) apply(snapshot, drafts);
   }
   useEffect(() => {
@@ -230,10 +233,10 @@ export function PrototypeProvider({
     }
     void (async () => {
       try {
-        const snapshot = auth.captain
+        const snapshot = auth.anyCaptain
             ? await readCaptainClub()
             : await readPublicClub(),
-          drafts = auth.captain ? await readDrafts() : {};
+          drafts = auth.anyCaptain ? await readDrafts() : {};
         if (active) apply(snapshot, drafts);
       } catch {
         if (active)
@@ -245,7 +248,7 @@ export function PrototypeProvider({
     return () => {
       active = false;
     };
-  }, [auth.live, auth.user?.id, auth.captain, auth.loading]);
+  }, [auth.live, auth.user?.id, auth.roleKey, auth.loading]);
   useEffect(() => {
     if (ready && !auth.live)
       try {
@@ -291,7 +294,7 @@ export function PrototypeProvider({
     if (result.published && publishBlockedUntilKickoff(match, result))
       throw new Error("This game hasn’t been played yet. Publish the score after kickoff.");
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(match.seasonId);
       await writeResult(match, result);
       try {
         await refresh();
@@ -326,7 +329,8 @@ export function PrototypeProvider({
     revision: number,
     input: GuestInput,
   ) {
-    if (!auth.live || !auth.captain)
+    const season = data.matches.find((m) => m.id === matchId)?.seasonId;
+    if (!auth.live || !auth.captainOf(season))
       throw new Error("Captain access is required to manage game guests.");
     const owner = identity.current;
     const change = await writeMatchGuest(matchId, revision, input);
@@ -362,7 +366,7 @@ export function PrototypeProvider({
   }
   async function saveFixture(match: Match) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(match.seasonId);
       await writeFixture(match);
       await refresh();
     } else
@@ -375,7 +379,7 @@ export function PrototypeProvider({
   }
   async function removeFixture(match: Match) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(match.seasonId);
       await writeFixtureRemoval(match, true);
       await refresh();
     } else
@@ -408,7 +412,7 @@ export function PrototypeProvider({
   }
   async function restoreFixture(match: RemovedFixture) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(match.seasonId);
       await writeFixtureRemoval(match, false);
       await refresh();
     } else {
@@ -445,7 +449,7 @@ export function PrototypeProvider({
     completed: boolean,
   ) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(id);
       await writeSeasonComplete(id, revision, completed);
       await refresh();
     } else {
@@ -466,7 +470,7 @@ export function PrototypeProvider({
   }
   async function savePlayer(player: Player) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(seasonId);
       await writePlayer(player, seasonId);
       await refresh();
     } else
@@ -484,7 +488,7 @@ export function PrototypeProvider({
   }
   async function previewSeasonPlayerRemoval(id: string, playerId: string) {
     if (!auth.live) return seasonPlayerRecord(data, id, playerId);
-    if (!auth.captain) throw new Error("Captain access required.");
+    requireCaptain(id);
     return readSeasonPlayerRecord(id, playerId);
   }
   async function removeSeasonPlayer(
@@ -493,7 +497,7 @@ export function PrototypeProvider({
     expected: SeasonPlayerRecord,
   ) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(id);
       await deleteSeasonPlayer(id, playerId, expected);
       try {
         await refresh();
@@ -507,7 +511,7 @@ export function PrototypeProvider({
   }
   async function saveSeasonDetails(season: Season, details: SeasonDetails) {
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      requireCaptain(season.id);
       await writeSeasonDetails(season, details);
       await refresh();
     } else {
@@ -533,7 +537,7 @@ export function PrototypeProvider({
     if (confirmation.trim() !== season.name)
       throw new Error("Type the season label to confirm deletion.");
     if (auth.live) {
-      if (!auth.captain) throw new Error("Captain access required.");
+      if (!auth.owner) throw new Error("Owner access required.");
       await deleteClubSeason(season, confirmation);
       await refresh();
     } else {

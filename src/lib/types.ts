@@ -81,6 +81,8 @@ export type DirectoryPlayer = Player & {
   rosterSeasonIds: string[];
   guestGames: number;
   appearances: number;
+  /** Captains read every contact, but edit only players in their seasons. */
+  canEdit?: boolean;
 };
 // Everything removing a player from one season would clear.
 export type SeasonPlayerRecord = {
@@ -166,6 +168,9 @@ export type PlayerAccount = {
   status: "active" | "invited" | "expired" | "unlinked";
   email: string | null;
   role: "captain" | "player" | null;
+  owner?: boolean;
+  ownerInvited?: boolean;
+  captainSeasonIds?: string[];
   expiresAt: string | null;
 };
 export type Result = {
@@ -289,6 +294,7 @@ export type SeasonSetupInput = {
   manualStandings: boolean;
   teams: string[];
   rosterPlayerIds: string[];
+  captainPlayerIds?: string[];
 };
 export type SeasonDetails = Pick<
   SeasonSetupInput,

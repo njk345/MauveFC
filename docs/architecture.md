@@ -88,7 +88,8 @@ These are conceptual entities, not a finalized SQL schema.
 | Entity | Responsibility |
 | --- | --- |
 | `clubs` | Mauve FC identity and default timezone |
-| `club_memberships` | Auth user, club, role: captain or player; optional player link |
+| `club_memberships` | Auth user, club, role: owner or player; optional player link |
+| `private.season_captains` | Who captains each season; owners manage every season without a row |
 | `players` | Stable player identity and public profile; independent of login |
 | `private.player_details` | Optional contact email/phone, captain-only relationship note, preferred positions and edit revision; keyed to the stable club player |
 | `seasons` | Competition name, dates, format, completion state/revision, captured final league placing |

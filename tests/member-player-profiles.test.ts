@@ -33,7 +33,7 @@ test("member player profiles expose the full roster and published history only t
       ),
     );
   await db.exec(
-    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id,email) values('${CAP}','captain@example.test'),('${MEM}','member@example.test'),('${OUT}','outsider@example.test');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','captain'),('${C}','${MEM}','player'),('${OTHER}','${OUT}','captain');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7');insert into players(id,club_id,name,number,position,initials,is_public,bio) values('${P}','${C}','Public Player',9,'Forward','PP',true,'Public bio'),('${Q}','${C}','Private Teammate',10,'Midfielder','PT',false,'Private player bio');insert into season_roster values('${C}','${S}','${P}'),('${C}','${S}','${Q}');`,
+    `insert into clubs(id,name) values('${C}','Club'),('${OTHER}','Other');insert into auth.users(id,email) values('${CAP}','captain@example.test'),('${MEM}','member@example.test'),('${OUT}','outsider@example.test');insert into club_memberships(club_id,user_id,role) values('${C}','${CAP}','owner'),('${C}','${MEM}','player'),('${OTHER}','${OUT}','owner');insert into seasons(id,club_id,name,competition,format) values('${S}','${C}','Season','League','7v7');insert into players(id,club_id,name,number,position,initials,is_public,bio) values('${P}','${C}','Public Player',9,'Forward','PP',true,'Public bio'),('${Q}','${C}','Private Teammate',10,'Midfielder','PT',false,'Private player bio');insert into season_roster values('${C}','${S}','${P}'),('${C}','${S}','${Q}');`,
   );
   const as = async (role: string, user = "") => {
     await db.exec(

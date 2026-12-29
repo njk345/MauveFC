@@ -69,7 +69,7 @@ test("season editing and deletion preserve global player identities and enforce 
     insert into auth.users(id,email) values('${CAP}','captain@example.test'),('${MEM}','member@example.test'),('${OUT}','other@example.test');
     insert into players(id,club_id,name,number,position,initials,is_public) values
       ('${P}','${C}','Season-only Player',8,'Midfielder','SP',false),('${Q}','${C}','Shared Player',9,'Forward','QP',true),('${G}','${C}','Season-only Guest',0,'Defender','SG',false);
-    insert into club_memberships(club_id,user_id,role,player_id) values('${C}','${CAP}','captain',null),('${C}','${MEM}','player','${P}'),('${O}','${OUT}','captain',null);
+    insert into club_memberships(club_id,user_id,role,player_id) values('${C}','${CAP}','owner',null),('${C}','${MEM}','player','${P}'),('${O}','${OUT}','owner',null);
     insert into seasons(id,club_id,name,competition,format,year,term,team_name,manual_standings) values
       ('${S}','${C}','Fall 2026','NYC Soccer','7v7',2026,'Fall','Our FC',true),('${B}','${C}','Spring 2025','NYC Footy','5v5',2025,'Spring','Past FC',false);
     insert into season_roster values('${C}','${S}','${P}'),('${C}','${S}','${Q}'),('${C}','${B}','${Q}');

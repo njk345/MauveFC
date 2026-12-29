@@ -35,7 +35,7 @@ test("position names match the lineup editor and the database, and overrides fol
   await db.exec(`
     insert into clubs(id,name) values ('${club}','Club');
     insert into auth.users(id) values ('${cap}'),('${member}'),('${outsider}');
-    insert into club_memberships(club_id,user_id,role) values ('${club}','${cap}','captain'),('${club}','${member}','player');
+    insert into club_memberships(club_id,user_id,role) values ('${club}','${cap}','owner'),('${club}','${member}','player');
     insert into seasons(id,club_id,name,competition,format) values ('${season}','${club}','Fall','League','7v7');
     insert into matches(id,club_id,season_id,opponent,opponent_code,venue,round) values ('${match}','${club}','${season}','Other FC','OFC','Field',1);
   `);
@@ -50,6 +50,7 @@ test("position names match the lineup editor and the database, and overrides fol
       id,
     ]);
   }
+  await db.query("update club_memberships set player_id=$1 where user_id=$2", [ids[0], member]);
   async function as(role: string, user = "") {
     await db.exec(
       `reset role; select set_config('request.jwt.claim.sub','${user}',false); set role ${role};`,
@@ -150,7 +151,7 @@ test("position names match the lineup editor and the database, and overrides fol
   );
   await assert.rejects(
     call("save_player_details", [club, ids[0], 1, { secondaryPosition: null }]),
-    /Captain/,
+    /seasons you captain/,
   );
   await assert.rejects(assignments(), /permission denied/);
 
