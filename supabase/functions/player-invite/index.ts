@@ -1,9 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Invitation links open here. The previous address stays allowed for open tabs.
-const site = "https://mauve-fc-club-prototype.njk345.chatgpt.site";
+// Invitation links open here. Previous addresses stay allowed for open tabs.
+const site = "https://sundayclub.app";
 const allowedOrigins = new Set([
   site,
+  "https://mauve-fc-club-prototype.njk345.chatgpt.site",
   "https://mauve-fc-club-prototype.deluxehill3.chatgpt.site",
   "http://localhost:3000",
   "http://localhost:3001",

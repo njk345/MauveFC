@@ -2,10 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 type Handler = (request: Request) => Response | Promise<Response>;
-const currentSite = "https://mauve-fc-club-prototype.njk345.chatgpt.site";
-const legacySite = "https://mauve-fc-club-prototype.deluxehill3.chatgpt.site";
+const currentSite = "https://sundayclub.app";
+const legacySites = [
+  "https://mauve-fc-club-prototype.njk345.chatgpt.site",
+  "https://mauve-fc-club-prototype.deluxehill3.chatgpt.site",
+];
 
-test("browser-facing Edge functions accept both club origins and preserve their auth gates", async (t) => {
+test("browser-facing Edge functions accept current and previous club origins and preserve their auth gates", async (t) => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, "Deno");
   let handler: Handler | undefined;
   Object.defineProperty(globalThis, "Deno", {
@@ -28,7 +31,7 @@ test("browser-facing Edge functions accept both club origins and preserve their 
       assert.ok(handler, `${name} registers its request handler`);
       const handle = handler as Handler;
       await t.test(`${name}: current and legacy sites pass preflight but still require sign-in`, async () => {
-        for (const origin of [currentSite, legacySite]) {
+        for (const origin of [currentSite, ...legacySites]) {
           const preflight = await handle(new Request("https://edge.example.test", {
             method: "OPTIONS",
             headers: {
@@ -49,7 +52,7 @@ test("browser-facing Edge functions accept both club origins and preserve their 
         }
       });
       await t.test(`${name}: unrelated and deceptive origins remain blocked`, async () => {
-        for (const origin of ["https://unrelated.chatgpt.site", `${currentSite}.example.test`]) {
+        for (const origin of ["https://unrelated.chatgpt.site", "https://unrelated.sundayclub.app", `${currentSite}.example.test`]) {
           const response = await handle(new Request("https://edge.example.test", {
             method: "POST", headers: { origin }, body: "{}",
           }));
