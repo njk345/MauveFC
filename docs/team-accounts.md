@@ -23,7 +23,9 @@ that club.
 - A new season can bring last season's captains forward; the owner picks which.
 - Role changes are recorded in `private.role_changes`, which no client can read.
 
-The database enforces this in `20261229170000_club_roles.sql`.
+The database enforces this in `20261229173622_club_roles.sql`.
+It was applied to the live project on December 29, 2026. The recorded copy also
+ends with a one-time check that the resulting functions matched the tested ones.
 `private.can_manage_season` and `private.can_manage_match` guard season work and
 `private.can_view_match` guards matchday reads. **`public.is_captain(club)` now
 means owner**, so a function not moved to a season check refuses captains.
