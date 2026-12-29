@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { orderMatches } from "@/features/matches/order";
 import { isFinalsWin, regularSeasonMatches } from "@/features/matches/playoffs";
 import { seasonSelectorLabel } from "@/features/seasons/details";

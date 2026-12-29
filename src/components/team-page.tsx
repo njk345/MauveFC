@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { useSearchParams } from "next/navigation";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";
@@ -18,6 +18,7 @@ import { PlayoffBadge } from "./playoff-celebration";
 import { ResultDecision } from "./result-decision";
 import { MatchGuests } from "./match-guests";
 import { RsvpControl, rsvpChoices as choices } from "./rsvp-control";
+import { clubHref } from "@/lib/club-path";
 import { matchdayHref, resultHref } from "@/lib/matchday-link";
 import { applyGuestToMatch, matchPlayers } from "@/lib/match-players";
 import { orderMatches } from "@/features/matches/order";
@@ -161,7 +162,7 @@ function TeamWorkspace() {
         clearEdits();
         const href = matchdayHref(id, nextView === "report");
         handledRequest.current = href.split("?")[1];
-        window.history.replaceState(null, "", href);
+        window.history.replaceState(null, "", clubHref(href));
         setSelected(id);
         setView(nextView);
       }
@@ -229,7 +230,7 @@ function TeamWorkspace() {
       if (matchId && query.has("match") && data.matches.some((m) => m.id === query.get("match"))) {
         const href = matchdayHref(matchId);
         handledRequest.current = href.split("?")[1];
-        window.history.replaceState(null, "", href);
+        window.history.replaceState(null, "", clubHref(href));
       }
     }
   }, [auth.roleKey, data, matchId, requested, seasonId, selected, setSeasonId]);

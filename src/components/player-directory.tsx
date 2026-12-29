@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { publishedMatches } from "@/features/stats/queries";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";

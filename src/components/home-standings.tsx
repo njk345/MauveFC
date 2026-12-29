@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/club-link";
 import type { Match } from "@/lib/types";
 import { outcome } from "@/features/stats/queries";
 import { FormBadge } from "./matches";

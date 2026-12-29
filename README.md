@@ -42,7 +42,7 @@ fictional sample data. `npm run build` produces a server deployment and
 
 ## Captain player stats
 
-Open **Captain’s area → Player stats** (`/captain/stats/`) to record attendance,
+Open **Captain’s area → Player stats** (`/mauve-fc/captain/stats/`) to record attendance,
 goals and assists for an existing result, including historical games. Choose a
 season in the header and a game from the selector or match history. A played
 checkbox records an appearance, including substitute appearances. Mark each
@@ -199,7 +199,7 @@ tests make no production writes.
 
 ## Add to home screen
 
-Open `/install/` from the footer or mobile menu. The Mauve FC icon launches the
+Open `/mauve-fc/install/` from the footer or mobile menu. The Mauve FC icon launches the
 Team area in a standalone window, with browser-specific instructions for iPhone,
 iPad, Android and computers. Existing invited sign-in is required for private
 team tools. Installation needs an internet connection and adds no offline cache
@@ -207,8 +207,8 @@ of roster, lineup or account data. See [installation details](docs/home-screen-i
 
 ## Checks
 
-The private `/team/` area adds roster-linked player accounts, match RSVPs and
-captain-shared 7v7 lineups, member suggestions and local PNG formation export. `/captain/access/` manages private invitation links,
+The private `/mauve-fc/team/` area adds roster-linked player accounts, match RSVPs and
+captain-shared 7v7 lineups, member suggestions and local PNG formation export. `/mauve-fc/captain/access/` manages private invitation links,
 account recovery, revocation and the captain’s own player link. Players set a
 password after accepting an invitation. No invitation email is sent automatically.
 Public profile approval is independent of team membership. See

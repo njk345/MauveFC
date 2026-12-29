@@ -163,8 +163,8 @@ if __name__=='__main__':
                 expect(page.get_by_role('button',name='Delete season',exact=True)).to_have_count(1)
             for route in ['/','/schedule/']:
                 if width==390: page.get_by_role('button',name='Open navigation',exact=True).click()
-                page.locator(f'nav a[href="{route}"]:visible').last.click()
-                page.wait_for_url(BASE+route)
+                page.locator(f'nav a[href="/mauve-fc{route}"]:visible').last.click()
+                page.wait_for_url(BASE+'/mauve-fc'+route)
                 expect(page.locator('main h1').first).to_be_visible()
                 expect(page.locator('.season-management')).to_have_count(0)
                 expect(page.get_by_role('button',name='Delete season',exact=True)).to_have_count(0)

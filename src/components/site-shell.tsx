@@ -1,6 +1,7 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/club-link";
 import { usePathname } from "next/navigation";
+import { clubPagePath } from "@/lib/club-path";
 import {
   ArrowUpRight,
   Check,
@@ -31,7 +32,8 @@ const nav = [
 export function SiteShell({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const { installed } = useInstall();
-  const pathname = usePathname(),
+  const address = usePathname(),
+    pathname = clubPagePath(address),
     {
       seasonId,
       setSeasonId,
@@ -156,8 +158,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main id="main-content">
         {auth.ownerInvite && <OwnerInvitation />}
         {live &&
-        pathname !== "/login/" &&
-        pathname !== "/login" &&
+        // Sign-in and forwarded old links don't need the club to load first.
+        pathname !== address &&
         pathname !== "/install/" &&
         pathname !== "/install" &&
         (!ready || loadError || (!seasons.length && !permitsEmptySeason)) ? (

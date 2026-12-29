@@ -9,8 +9,8 @@ from stats_view_browser import API, BASE, M, OLD, S, data, errors, ids, names, n
 
 FUTURE = "77777777-7777-4777-8777-777777777799"
 VENUE = "Test Field"
-FUTURE_URL = BASE + "/team/?match=" + FUTURE
-REPORT_URL = BASE + "/team/?match=" + M + "&view=report"
+FUTURE_URL = BASE + "/mauve-fc/team/?match=" + FUTURE
+REPORT_URL = BASE + "/mauve-fc/team/?match=" + M + "&view=report"
 
 
 if __name__ == "__main__":
