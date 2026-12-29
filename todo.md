@@ -15,15 +15,13 @@ See the [approved multi-organization roadmap](docs/multi-organization-roadmap.md
 
 ## Existing product ideas
 
-- make Supabase league invite emails more friendly and related to the app
 - in club directory, format player card info better (historical seasons, phone number, email, etc.)
 - generally make website design (layout, stock text, spacing) less AI slop
-- ability to remove a player from a season roster
-    - done, pending release: correct a mistaken entry by previewing and removing affected stats while keeping the player profile
-    - let someone leave midseason with past appearances and stats intact
-    - manage account access separately
 - open password sign-up in Phase 4 and preserve my existing captain account as Mauve’s first owner in Phase 1A
 - results from other teams' games in the league (no stats)
+- get rid of "All seasons" option in Players tab? redundant with club directory
+- Show confetti every time for champs season, even when navigating between two seasons where both champions (replay it)
+
 
 ## Later ideas
 
@@ -38,3 +36,4 @@ See the [approved multi-organization roadmap](docs/multi-organization-roadmap.md
 - add all past determined goals (help from Muse bot)
 - add directory of all subs
 - add past team sheets
+- make sure player notes are appropriate for other captains to see, since now visible to all captains/owners
