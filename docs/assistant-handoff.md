@@ -100,6 +100,8 @@
 
 Migration 27, `remove_season_player`, was applied on 25 December 2026 as version 20261225181819. Its filename and SQL checksum match the hosted record, and row counts were unchanged.
 
+Migration 29, `separate_clubs`, was applied on 29 December 2026 as version 20261229191640. Its filename matches the hosted record, the resulting functions match the tested ones, and row counts were unchanged.
+
 **Best-supported explanation.** The hosted Supabase connector’s `apply_migration` accepts a project, a snake-case name and SQL. It generates a version when applied. The earlier local filenames kept their authoring prefixes, sometimes days before approval. The team-account deployment was interrupted and the confirmation expired. Later work aligned filenames to the returned hosted version, demonstrated by rename-only commits `bec439d` and `100edc5`. There is no complete call log to attribute every early timestamp to a specific attempt.
 
 <details>
@@ -143,7 +145,7 @@ Use the Supabase **`deploy_edge_function`** tool for each changed function. Pass
 
 | Function and observed version | Entrypoint | Other files | Gateway and application checks |
 | --- | --- | --- | --- |
-| `player-invite` v4 | `index.ts` | `deno.json` as import map | JWT required. Check the caller’s captain access before privileged account work. |
+| `player-invite` v6 | `index.ts` | `deno.json` as import map | JWT required. Check the caller’s captain access before privileged account work. |
 | `season-import` v3 | `season-import/index.ts` | `season-import/deno.json` as import map and `_shared/leagueapps.ts` | JWT required. Captain authorization and allowed browser origin. |
 | `leagueapps-sync` v3 | `leagueapps-sync/index.ts` | `leagueapps-sync/deno.json` as import map and `_shared/leagueapps.ts` | Gateway JWT off by design. Validate the single-use database job before any outbound fetch. |
 | `season-calendar` v1 | `index.ts` | `calendar.ts`, no import map | Gateway JWT off for calendar subscribers. Read only the public schedule. |

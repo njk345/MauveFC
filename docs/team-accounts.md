@@ -83,7 +83,7 @@ members read as usual. `private.can_read_club` holds the rule. There is no switc
 in the app yet. The static site embeds a public snapshot, so making a published
 club private also needs a new publish.
 
-This and the invitation change are in `20261229190000_separate_clubs.sql`.
+This and the invitation change are in `20261229191640_separate_clubs.sql`.
 
 ## Player details and finding subs
 
