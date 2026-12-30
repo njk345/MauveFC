@@ -142,7 +142,8 @@ export const writeOwnerInvite = (playerId: string, invited: boolean) =>
   });
 export const answerOwnerInvite = (accept: boolean) =>
   teamWrite("answer_owner_invite", { p_club_id: clubId, p_accept: accept });
-export const removeClubOwner = (playerId: string) =>
+// No player means the signed-in owner is stepping down.
+export const removeClubOwner = (playerId: string | null) =>
   teamWrite("remove_club_owner", { p_club_id: clubId, p_player_id: playerId });
 export const answerPlayerInvite = (
   invitation: Pick<PlayerInvitation, "clubId" | "generation">,

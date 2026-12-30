@@ -28,6 +28,13 @@ def open_as(browser, access, width=390):
             return respond(route, access)
         if name == 'get_player_accounts':
             return respond(route, accounts)
+        if name in ['save_roster_player', 'link_captain_profile', 'remove_club_owner']:
+            writes.append((name, body))
+            if name == 'link_captain_profile':
+                access['playerId'] = body['p_player_id']
+            if name == 'remove_club_owner':
+                access.update(owner=False, role='player')
+            return respond(route, None)
         if name in ['set_season_captain', 'set_owner_invite', 'answer_owner_invite']:
             writes.append((name, body))
             if name == 'set_season_captain':
@@ -131,6 +138,35 @@ if __name__ == '__main__':
         fits(page)
         row.scroll_into_view_if_needed()
         page.screenshot(path=SHOTS / 'roles-accounts-390.png')
+        context.close()
+
+        # An owner with no profile links themselves while adding a player.
+        context, page, writes = open_as(browser, dict(owner=True, playerId=None, captainSeasonIds=[], teamSeasonIds=[]))
+        page.goto(BASE + '/captain/roster/', wait_until='networkidle')
+        page.get_by_role('button', name='Add player', exact=True).click()
+        form = page.locator('.management-form')
+        form.get_by_label('Player name', exact=True).fill('Owner Player')
+        form.get_by_role('checkbox', name='This is me').check()
+        fits(page)
+        page.screenshot(path=SHOTS / 'roles-this-is-me-390.png')
+        form.get_by_role('button', name='Save player').click()
+        expect(page.get_by_text('Player saved and linked to your account.')).to_be_visible()
+        assert [name for name, _ in writes] == ['save_roster_player', 'link_captain_profile'], writes
+        assert writes[1][1]['p_player_id'] == writes[0][1]['p_player']['id']
+        page.get_by_role('button', name='Add player', exact=True).click()
+        expect(form).to_be_visible()
+        expect(form.get_by_role('checkbox', name='This is me')).to_have_count(0)
+        context.close()
+
+        # An owner who doesn't play can still step down.
+        context, page, writes = open_as(browser, dict(owner=True, playerId=None, captainSeasonIds=[], teamSeasonIds=[]))
+        page.goto(BASE + '/captain/access/', wait_until='networkidle')
+        own = page.locator('.management-form').filter(has_text='Your own roster profile')
+        own.scroll_into_view_if_needed()
+        page.screenshot(path=SHOTS / 'roles-step-down-390.png')
+        own.get_by_role('button', name='Stop being an owner').click()
+        expect(page.get_by_text('Owner removed.')).to_be_visible()
+        assert writes[0][0] == 'remove_club_owner' and writes[0][1]['p_player_id'] is None, writes
         context.close()
 
         # The invited person accepts before anything changes.

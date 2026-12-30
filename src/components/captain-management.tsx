@@ -13,7 +13,8 @@ import { orderMatches } from "@/features/matches/order";
 import type { Match, Player, PlayoffRound } from "@/lib/types";
 import { playoffRounds } from "@/features/matches/playoffs";
 import { fromZonedInput, toZonedInput } from "@/lib/kickoff";
-import { useLeagueFixture } from "@/lib/supabase/repository";
+import { linkCaptainProfile, useLeagueFixture } from "@/lib/supabase/repository";
+import { useAuth } from "./auth/auth-provider";
 import {
   feedName,
   RemoveFixtureButton,
@@ -378,12 +379,16 @@ function SeasonRosterManagement() {
       live,
       refresh,
     } = usePrototype(),
+    auth = useAuth(),
     [editing, setEditing] = useState<Player | null>(null),
+    // The player an unlinked owner marked as themselves.
+    [ownId, setOwnId] = useState(""),
     [directoryOpen, setDirectoryOpen] = useState(false),
     [directoryQuery, setDirectoryQuery] = useState(""),
     [selectedPlayerId, setSelectedPlayerId] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const canLink = live && auth.owner && !auth.playerId;
   const seasonPlayerIds = new Set(
     roster
       .filter((entry) => entry.seasonId === seasonId)
@@ -442,11 +447,24 @@ function SeasonRosterManagement() {
           .join("")
           .toUpperCase(),
       });
+      let linked = true;
+      const own = canLink && ownId === editing.id;
+      if (own)
+        try {
+          await linkCaptainProfile(editing.id);
+          await auth.refreshAccess();
+        } catch {
+          linked = false;
+        }
       setEditing(null);
       setNotice(
-        live
-          ? "Player saved to the season roster."
-          : "Sample roster saved in this browser.",
+        !linked
+          ? "Player saved, but not linked to you. Use Link my profile in Player accounts."
+          : own
+            ? "Player saved and linked to your account."
+            : live
+              ? "Player saved to the season roster."
+              : "Sample roster saved in this browser.",
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save player.");
@@ -682,6 +700,19 @@ function SeasonRosterManagement() {
                 }
               />
             </label>
+            {canLink && (
+              <label className="sheet-name-toggle">
+                <input
+                  type="checkbox"
+                  checked={ownId === editing.id}
+                  onChange={(e) => setOwnId(e.target.checked ? editing.id : "")}
+                />
+                <span>
+                  This is me
+                  <small>Links this player to your account so you can RSVP.</small>
+                </span>
+              </label>
+            )}
             <label className="form-field">
               <span>Shirt number</span>
               <input

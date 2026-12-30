@@ -42,7 +42,8 @@ before this change; new code reads `owner`, `captainSeasonIds` and `teamSeasonId
    presses **Join** or **Decline**. Signing in alone joins nothing. Subsequent visits use email and password. Emailed links and code
    entry remain under **Other ways to sign in**; the default Supabase mailer only
    delivers those to addresses in the Supabase organization.
-3. An owner uses **Link my profile** to connect their own account to their
+3. An owner ticks **This is me** while adding themselves in **Captain → Roster**,
+   or later uses **Link my profile** in **Player accounts**, to connect their own account to their
    roster entry, so they can RSVP without creating a second account.
 4. Anyone signed in can use **Password** in the team or captain area to set or
    change their own password. **Forgot password?** on the sign-in page emails a
