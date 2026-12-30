@@ -94,25 +94,29 @@ export function PlayerAccounts() {
       setBusy(false);
     }
   }
-  async function changeOwner(player: Player, action: "invite" | "cancel" | "remove") {
-    const self = player.id === auth.playerId;
+  async function changeOwner(
+    // An owner who hasn't linked a player can still step down.
+    player: Player | null,
+    action: "invite" | "cancel" | "remove",
+  ) {
+    const self = !player || player.id === auth.playerId;
     const question =
       action === "invite"
-        ? `Invite ${player.name} to become an owner? Once they accept, they can manage every season, choose captains and remove owners, including you.`
+        ? `Invite ${player?.name} to become an owner? Once they accept, they can manage every season, choose captains and remove owners, including you.`
         : action === "remove"
           ? self
             ? "Stop being an owner? You’ll lose club-wide controls unless another owner adds you back."
-            : `Remove ${player.name} as an owner? They keep their account and roster seasons.`
+            : `Remove ${player?.name} as an owner? They keep their account and roster seasons.`
           : "";
     if (question && !window.confirm(question)) return;
     setBusy(true);
     setError("");
     try {
-      if (action === "remove") await removeClubOwner(player.id);
-      else await writeOwnerInvite(player.id, action === "invite");
+      if (action === "remove") await removeClubOwner(player?.id ?? null);
+      else if (player) await writeOwnerInvite(player.id, action === "invite");
       setNotice(
         action === "invite"
-          ? `${player.name} will see the invitation next time they open the site.`
+          ? `${player?.name} will see the invitation next time they open the site.`
           : action === "cancel"
             ? "Owner invitation cancelled."
             : "Owner removed.",
@@ -290,6 +294,15 @@ export function PlayerAccounts() {
                   Only choose your own profile. Your permissions stay in
                   place.
                 </p>
+                {loaded && !auth.playerId && (
+                  <button
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() => void changeOwner(null, "remove")}
+                  >
+                    Stop being an owner
+                  </button>
+                )}
               </div>
             </section>}
           </div>
