@@ -53,6 +53,11 @@ def club_data(team):
 def open_club(browser, slug, color, width=390, motion="no-preference"):
     id, name = (MAUVE, "Mauve FC") if slug == "mauve-fc" else (PENGUINS, "Test Penguins")
     world = ns["world"](mine=[id], clubs=[ns["club"](id, name, slug, color, True)], data={id: club_data(name)})
+    return open_page(browser, world, width, motion)
+
+
+def open_page(browser, world, width=390, motion="no-preference"):
+    id = world["clubs"][0]["id"]
     context, page = ns["open_world"](browser, world, width)
     page.emulate_media(reduced_motion=motion)
     answers = dict(
@@ -163,5 +168,42 @@ if __name__ == "__main__":
             expect(tabs).to_have_text(["Season profiles", "Club directory"])
             context.close()
             print(f"PASS {color}: confetti replays, and it, the formation and its image use the club's colors", flush=True)
+
+        # Mauve FC's pages are built ahead, but its owners can still change its color.
+        data = club_data("Mauve FC")
+        world = ns["world"](mine=[MAUVE], clubs=[ns["club"](MAUVE, "Stored name", "mauve-fc", "mauve", True)],
+                            data={MAUVE: data})
+        html = lambda page: page.locator("html")
+        context, page = open_page(browser, world)
+        page.goto(BASE + "/mauve-fc/captain/club/", wait_until="networkidle")
+        expect(html(page)).to_have_attribute("data-club", "mauve")
+        expect(page.get_by_label("Club name", exact=True)).to_have_count(0)
+        expect(page.get_by_label("Club link", exact=True)).to_have_count(0)
+        expect(page.locator("input[name=color][value=mauve]")).to_be_checked()
+        page.locator("input[name=color][value=green]").check()
+        page.locator(".club-form").screenshot(path=SHOTS / "colors-mauve-settings.png")
+        page.get_by_role("button", name="Save color").click()
+        expect(html(page)).to_have_attribute("data-club", "green")
+        expect(page.locator("input[name=color][value=green]")).to_be_checked()
+        saved = [body for name, body in world["calls"] if name == "update_club"]
+        assert saved == [dict(p_club_id=MAUVE, p_name="Stored name", p_slug="mauve-fc", p_color="green")], saved
+        ns["fits"](page)
+
+        # The next page opens in the new color, before the lookup answers.
+        page.route(API + "/rest/v1/rpc/find_club", lambda route: None)
+        page.goto(BASE + "/mauve-fc/stats/", wait_until="domcontentloaded")
+        assert html(page).get_attribute("data-club") == "green"
+        page.wait_for_timeout(500)
+        assert html(page).get_attribute("data-club") == "green"
+        page.goto(BASE + "/login/", wait_until="domcontentloaded")
+        assert html(page).get_attribute("data-club") != "green"
+        context.close()
+
+        world["signed_in"] = False
+        context, page = open_page(browser, world)
+        page.goto(BASE + "/mauve-fc/", wait_until="networkidle")
+        expect(html(page)).to_have_attribute("data-club", "green")
+        context.close()
+        print("PASS an owner changes Mauve FC's color, and visitors see it without a new publication", flush=True)
         browser.close()
     assert not errors + ns["errors"], errors + ns["errors"]

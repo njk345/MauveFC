@@ -5,6 +5,7 @@ import { Download, ImageDown, Share2, X } from "lucide-react";
 import { createLineupImage } from "@/lib/lineup-image";
 import { canShareImage, shareCancelled as cancelled } from "@/lib/image-sharing";
 import type { LineupPayload, Match, Player } from "@/lib/types";
+import { useClub } from "./club-provider";
 import { useInstall } from "./install-provider";
 
 type ImageInput = {
@@ -28,7 +29,9 @@ type SaveWindow = Window & {
 };
 export function LineupExport({ match, teamName, payload, players, label }: ImageInput) {
   const { platform } = useInstall();
-  const input = JSON.stringify({ match, teamName, payload, players, label });
+  // The image is drawn in the club's color, so a new color needs a new image.
+  const color = useClub()?.color;
+  const input = JSON.stringify({ match, teamName, payload, players, label, color });
   const [prepared, setPrepared] = useState<{
       input: string;
       file: File;

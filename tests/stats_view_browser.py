@@ -57,6 +57,7 @@ def new_context(browser, kind, width=1440):
         if req.method=='OPTIONS': pass
         elif path=='/auth/v1/user': payload=user if state['kind'] else None
         elif path=='/auth/v1/logout': state['kind']=None
+        elif path.endswith('/find_club'): payload=None
         elif path.endswith('/get_team_access'): payload=dict(member=state['kind'] in ['player','captain'], role=state['kind'], playerId=ids[1] if state['kind'] else None)
         elif path.endswith('/get_public_club'): payload=public()
         elif path.endswith('/get_captain_club'): assert state['kind']=='captain'; payload=data

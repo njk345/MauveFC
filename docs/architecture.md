@@ -188,6 +188,10 @@ and light shades under `[data-club]`, and mixes the numbered `--tint-…` shades
 Mauve’s tints are fixed values. Use a tint, `--shirt` or `--pitch` in new styles instead
 of a literal purple, and `clubPalette()` when drawing an image, so every club gets its own.
 
+Mauve’s name, address and crest are built into the site, but its color is looked up like
+any other club’s. Owners change it in **Captain → Club**. The browser remembers it, so
+later pages open in the right color. The install icon stays mauve.
+
 ## Statistics and read paths
 
 Compute records, goals, assists, appearances, form, and season totals from

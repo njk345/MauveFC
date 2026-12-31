@@ -7,14 +7,14 @@ import { Crest } from "./brand";
 export function ClubForm({
   initial,
   submitLabel,
-  fixedAddress,
+  colorOnly,
   onSave,
   children,
 }: {
   initial?: ClubDetails;
   submitLabel: string;
-  /** This club's address is part of the published site. */
-  fixedAddress?: boolean;
+  /** This club's name and address are part of the published site. */
+  colorOnly?: boolean;
   onSave: (details: ClubDetails) => Promise<void>;
   children?: ReactNode;
 }) {
@@ -44,7 +44,7 @@ export function ClubForm({
   }
   return (
     <form className="club-form" onSubmit={submit}>
-      <label className="form-field">
+      {!colorOnly && <label className="form-field">
         <span>Club name</span>
         <input
           required
@@ -58,8 +58,8 @@ export function ClubForm({
             })
           }
         />
-      </label>
-      {!fixedAddress && (
+      </label>}
+      {!colorOnly && (
         <label className="form-field">
           <span>Club link</span>
           <span className="club-address">
@@ -97,7 +97,7 @@ export function ClubForm({
               checked={details.color === color}
               onChange={() => change({ color })}
             />
-            <Crest small club={{ name: details.name || "Club", slug: "" }} />
+            <Crest small club={{ name: details.name || "Club", slug: colorOnly ? details.slug : "" }} />
             <span>{color[0].toUpperCase() + color.slice(1)}</span>
           </label>
         ))}
