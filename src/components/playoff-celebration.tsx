@@ -17,7 +17,8 @@ export function PlayoffBadge({ match }: { match: Match }) {
   );
 }
 
-function ConfettiBurst({ celebration }: { celebration: string }) {
+/** Give each celebration its own key, so moving straight to another replays it. */
+function ConfettiBurst() {
   const [active, setActive] = useState(false);
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,9 +30,9 @@ function ConfettiBurst({ celebration }: { celebration: string }) {
       clearTimeout(timer);
       motion.removeEventListener("change", stop);
     };
-  }, [celebration]);
+  }, []);
   if (!active) return null;
-  const colors = ["#dfeea2", "#cfac5f", "#b78ead", "#fff5d4", "#92668b"];
+  const colors = ["var(--shirt)", "#cfac5f", "var(--tint-68)", "#fff5d4", "var(--mauve)"];
   return (
     <span className="championship-confetti" aria-hidden="true">
       {Array.from({ length: 28 }, (_, i) => (
@@ -59,7 +60,7 @@ export function FinalsVictory({ match }: { match: Match }) {
         Champions!
       </span>
       <ConfettiBurst
-        celebration={`${match.id}:${match.result!.home}:${match.result!.away}`}
+        key={`${match.id}:${match.result!.home}:${match.result!.away}`}
       />
     </>
   );
@@ -79,7 +80,7 @@ export function HomeChampions({
     <section className="section home-champions" aria-label="League champions">
       <div className="championship-banner">
         <ConfettiBurst
-          celebration={`${match.id}:${match.result!.home}:${match.result!.away}`}
+          key={`${match.id}:${match.result!.home}:${match.result!.away}`}
         />
         <span className="championship-cup">
           <Trophy size={42} aria-hidden="true" />

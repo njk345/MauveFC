@@ -1,6 +1,6 @@
 # Multi-organization roadmap
 
-**Approved direction · Planning only.** The existing Mauve FC site still uses one club and two roles. The milestones below describe upcoming work. Only the local baseline checks in Phase 0 have run.
+**Status, December 31, 2026.** Phases 1A and 1B are live. Sunday Club runs Mauve FC and a second real club that is trying it out, with owners, season captains and teammates in each. Backups and a test restore are done. LeagueApps permission from Phase 0 is still open. Phase 1C is the next large piece, and Phase 2 waits for a few matches of feedback from the second club. Sections for finished phases keep the original design, and note where the result differs.
 
 One account should let a person own Mauve FC, captain one Penguins season, play in another and privately track a free-agent team. Start with adult recreational soccer. Keep one Next.js application and a shared Supabase Auth and Postgres backend initially.
 
@@ -16,10 +16,10 @@ Phase 1 now includes season-specific roles, multiple owners and captains, and pe
 
 | Phase | What changes | Evidence to move on |
 | --- | --- | --- |
-| 0 · Protect Mauve | Preserve existing links, accounts and history. Review LeagueApps access in parallel | Isolated restore, matching baseline totals and a rehearsed rollback |
-| 1A · Accounts and permissions | One login, explicit invitations, multiple owners and season-specific captains and players | Role changes, transfers and revocation work across overlapping seasons |
-| 1B · Two organizations | Create clubs by invitation, switch between them, choose seasons, share history and control publication | The same user has different rights in two clubs and three seasons, including in stale tabs |
-| 1C · Personal tracking | Private free-agent teams, manual and supported league imports, My Career and upcoming matches | Mixed club and personal records stay private and count each appearance once |
+| 0 · Protect Mauve · mostly done | Preserve existing links, accounts and history. Review LeagueApps access in parallel | Isolated restore, matching baseline totals and a rehearsed rollback |
+| 1A · Accounts and permissions · live | One login, explicit invitations, multiple owners and season-specific captains and players | Role changes, transfers and revocation work across overlapping seasons |
+| 1B · Two organizations · live | Create clubs by invitation, switch between them, choose seasons, share history and control publication | The same user has different rights in two clubs and three seasons, including in stale tabs |
+| 1C · Personal tracking · next | Private free-agent teams, manual and supported league imports, My Career and upcoming matches | Mixed club and personal records stay private and count each appearance once |
 | 2 · 5–10 pilot clubs | Branding, guided setup, roster corrections and collaboration | Owners and captains independently reach a published result and return for another match |
 | 3 · Repeatable imports | Supported LeagueApps sync, import review and a file fallback | Replay, outage, duplicate and provider-change tests pass |
 | 4 · 50–500 clubs | Public registration, self-service onboarding, personal team handoffs and support tools | Onboarding, retention, cost and recovery targets hold under realistic load |
@@ -29,10 +29,10 @@ Phase 1 now includes season-specific roles, multiple owners and captains, and pe
 
 - [x] Review the current club membership, invitation logic, permission checks and build-time club selection.
 - [x] Establish the local baseline at `a29b699`. All 153 existing tests passed and the TypeScript check passed. These cover the current app only.
-- [ ] **Capture the production baseline.** Record counts and representative checks for seasons, rosters, guests, regular-season records, playoff finishes, archived player totals, removed games, saved lineups and MVP results. Compare public, player and captain views separately. Keep private data out of the repository.
-- [ ] **Rehearse recovery in isolation.** Use synthetic clubs in staging and verify a restricted backup restore separately. Disable outbound jobs, email and callbacks before exercising a restore. The current dispatcher embeds the production worker URL. Configure independent staging destinations before enabling them.
-- [ ] **Plan an additive migration.** Retain Mauve’s club ID, accounts, player and fixture IDs, visibility choices, league mappings and existing links. Map its existing seasons to a default team. Review current memberships against rosters, guests and historical seasons so an appearance alone never grants private access.
-- [ ] **Rehearse rollout and rollback.** Compare old and new reads, check the existing weekly workflow on a phone and roll out per club. Keep the old Mauve route available. A rollback must preserve pilot writes and respect any intervening access revocations.
+- [x] **Capture the production baseline.** Counts were recorded and compared around each live database change. The fuller comparison described here was not written up: record counts and representative checks for seasons, rosters, guests, regular-season records, playoff finishes, archived player totals, removed games, saved lineups and MVP results. Compare public, player and captain views separately. Keep private data out of the repository.
+- [x] **Rehearse recovery in isolation.** A live backup was restored into a separate local database on December 27, 2026. Take a fresh one before each live database change. For a full staging rehearsal, use synthetic clubs in staging and verify a restricted backup restore separately. Disable outbound jobs, email and callbacks before exercising a restore. The current dispatcher embeds the production worker URL. Configure independent staging destinations before enabling them.
+- [x] **Plan an additive migration.** Done for roles and clubs. Default teams wait for several teams per club. Retain Mauve’s club ID, accounts, player and fixture IDs, visibility choices, league mappings and existing links. Map its existing seasons to a default team. Review current memberships against rosters, guests and historical seasons so an appearance alone never grants private access.
+- [ ] **Rehearse rollout and rollback.** The rollout is finished and old Mauve links forward. A rollback was not rehearsed. Compare old and new reads, check the existing weekly workflow on a phone and roll out per club. Keep the old Mauve route available. A rollback must preserve pilot writes and respect any intervening access revocations.
 
 ### League access in parallel
 
@@ -41,6 +41,12 @@ Phase 1 now includes season-specific roles, multiple owners and captains, and pe
 Ask LeagueApps and one willing league operator about schedules, final scores, division standings, stable game IDs, historical seasons, correction signals, quotas, caching and redistribution on public club pages. Confirm which capabilities are available under the agreement. A league-approved connection could onboard many teams together. Pilot clubs can use the existing import or manual seasons from the start. Keep manual entry fully usable in case a provider limits or withdraws access.
 
 ## Phase 1A · Accounts and permissions
+
+**Live since December 29, 2026.** [Team accounts](team-accounts.md#owners-captains-and-teammates) describes what was built. It differs from the design below in three ways:
+
+- A place on a season’s roster, with an account, gives teammate access. There is no separate switch for each season.
+- Anyone who captains a season can read contact details and private notes for the whole club, and edit them only for players in their own seasons.
+- Sign-in uses email. Usernames are not built.
 
 ### One account, multiple organizations
 
@@ -92,6 +98,8 @@ A future owner setting could restrict historical player details to a member’s 
 
 ## Phase 1B · Two organizations in one app
 
+**Live since December 29, 2026.** A second real club started on December 31, 2026, and a live check found its data separate from Mauve’s. Still to come: several teams per club, and a way to delete a club.
+
 ### Create and switch clubs
 
 **Approved December 29, 2026.** Sunday Club at `sundayclub.app` is the shared home for every club. At first, only people the Sunday Club operator invites can start a club. Clubs begin as one team with many seasons. Support for several teams comes later, with its addresses reserved now. Build this after the move to `sundayclub.app` and the Phase 1A roles are both live.
@@ -110,13 +118,13 @@ Reserve existing page names so no club or team can take them. When a club change
 
 Put the organization switcher above the season selector. Remember the last selection separately for each club. Show the current role for the selected season. Open direct links to a result, matchday, profile or invitation in the right club first. Keep legacy Mauve links, calendar event IDs and home-screen launches working. Give unknown clubs a clear unavailable page.
 
-Today the app reads a build-time club ID, the root layout loads a club snapshot and the install icon is Mauve-specific. Use one shared set of static club pages with runtime lookup. On December 29, 2026 the live site was confirmed to return the exported `404.html` for any unknown address, so that page can look up the club and show its pages without a new publication or server code. Such an address still reports “not found” to link previews and search engines until the next publication builds its pages. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../public/manifest.webmanifest)
+Mauve’s pages are built ahead, and every other club is looked up when its address opens. The install icon is still Mauve-specific. Use one shared set of static club pages with runtime lookup. On December 29, 2026 the live site was confirmed to return the exported `404.html` for any unknown address, so that page can look up the club and show its pages without a new publication or server code. Such an address still reports “not found” to link previews and search engines until the next publication builds its pages. Test fresh deep links, link previews, auth callbacks and cache invalidation before choosing hosting. Club creation should require zero deploys. [Current configuration](../src/lib/supabase/config.ts) · [Root layout](../src/app/layout.tsx) · [Install manifest](../public/manifest.webmanifest)
 
 Scope client state and pending requests by account, club, team, season and effective role. Clear private data on switches, cancel obsolete reads and reject late responses. Bind saves to their original destination. Warn about unsaved edits on an explicit switch. Returning to a tab should preserve the current workflow.
 
 Apply club publication rules to direct reads, statistics views, match recaps, image metadata, caches and calendar feeds. A private calendar needs its own revocable subscription link if offered.
 
-Before a second club connects to LeagueApps, spread out the scheduled refreshes and add one switch that pauses every import. Pausing keeps existing data and leaves manual entry available.
+Scheduled LeagueApps refreshes are spread out, and one switch pauses every import. Pausing keeps existing data and leaves manual entry available.
 
 ### Release order
 
@@ -124,7 +132,7 @@ Before a second club connects to LeagueApps, spread out the scheduled refreshes 
 2. Move Mauve FC to `/mauve-fc` and forward its old links. Its pages live in `src/app/[club]`, and the short files left at the old addresses only forward.
 3. Take a fresh backup, then add club publication settings and explicit invitation acceptance with owner approval. Built in `20261229191640_separate_clubs.sql` and applied to the live project on December 29, 2026. Details are in [team accounts](team-accounts.md).
 4. Add the front page, club switcher and club setup. Test with synthetic clubs. Built in `20261229205659_club_addresses_and_setup.sql` and `20261229205708_staggered_leagueapps_hourly_refresh.sql`, applied to the live project on December 29, 2026. Details are in [team accounts](team-accounts.md#starting-and-switching-clubs).
-5. Invite one real club for several matches before inviting more.
+5. Invite one real club for several matches before inviting more. The club has started, and its feedback comes next.
 
 ### Two-club acceptance test
 
@@ -166,14 +174,14 @@ Give every account one permanently private **My Teams** space alongside its club
 
 Expand from the two-club test to independent owners and captains. Include a manual season, overlapping seasons and a club with years of prior results. Test multi-division imports with recorded examples before relying on them live. Observe the first run without coaching.
 
-1. Create a club, choose a name, crest, colors and time zone, and preview its public page.
+1. Create a club, choose a name, crest, colors and time zone, and preview its public page. Name and color are live, and the color now reaches the formation, confetti, charts and saved images. Crests are initials for now.
 2. Set up a season, confirm the team and division, review the fixtures and bring over known players.
 3. Have an owner appoint a co-captain. Have a captain invite a player, post a lineup, publish or correct a result and share the result card.
 4. Return for the next fixture. Close one season and have the owner carry the team into a new one without rebuilding the directory.
 
 **Design for two captains editing at once.** Result drafts are currently per editor. The formation draft is currently shared per match. Keep that formation draft shared during the pilot, show who last edited it and reject stale saves. Record an audit trail of publication, corrections, role changes, roster removals and imports. Offer a recovery path for contested ownership.
 
-**Separate roster corrections, departures and access.** Implement the roster-removal item in [todo.md](../todo.md) with a preview of affected appearances, goals, assists, lineup assignments and awards. Removing a mistaken roster entry can clear its contributions and recompute totals while keeping the directory profile and other seasons. Also support a player leaving midseason with their played matches intact. Membership revocation is independent. Official team scores and feed standings follow their existing sources.
+**Separate roster corrections, departures and access.** Removing a mistaken roster entry is live ([how it works](season-management.md)). It uses a preview of affected appearances, goals, assists, lineup assignments and awards. Removing a mistaken roster entry can clear its contributions and recompute totals while keeping the directory profile and other seasons. Also support a player leaving midseason with their played matches intact. Membership revocation is independent. Official team scores and feed standings follow their existing sources.
 
 Measure time to first usable schedule, successful invitation acceptance, first published result, repeat matchday use, next-season retention and support minutes per club. A proposed early target is four of the first five captains reaching a usable season and inviting a teammate unaided, then three returning for a second match. Treat the sample as a usability signal.
 
@@ -219,7 +227,7 @@ These hypothetical workloads define what to test. Start collecting baseline timi
 | 30,000 clubs × 20 seasons × 12 matches | 7.2 million matches | Fetch one selected season, with paged history and indexed lookups. |
 | 14 recorded players per match | 100.8 million player-match rows | Aggregate in Postgres. Benchmark career and comparison queries against realistic histories. |
 | 30,000 connected active seasons refreshed hourly | 720,000 jobs/day and 21.6 million run records over 30 days | Budget for job history, indexes and cleanup. Store changes efficiently and expire operational detail. |
-| Two upstream pages per refresh as today | 1.44 million requests/day before retries or reuse | The current scheduler dispatches all due seasons at minute 17. Spread work and respect upstream quotas. |
+| Two upstream pages per refresh as today | 1.44 million requests/day before retries or reuse | The current scheduler spreads due seasons across each hour. Keep spreading work and respect upstream quotas. |
 | 3,000 visible Team tabs making two refresh reads per minute | 100 reads/second on average before auth, navigation and focus bursts | Replace repeated whole-club loads with small match-level reads and change checks. |
 
 ### Performance priorities
@@ -248,4 +256,4 @@ These hypothetical workloads define what to test. Start collecting baseline timi
 
 ## Next checkpoint
 
-Finish the outstanding Phase 0 checks first. The first implementation milestone is an isolated demonstration of the Phase 1A permission rules. The [two-club acceptance test](#two-club-acceptance-test) then verifies the same rules through the app before a wider pilot.
+Ask LeagueApps for permission, and collect the second club’s feedback over a few matches. Then build Phase 1C, and add club deletion before inviting 5–10 clubs.

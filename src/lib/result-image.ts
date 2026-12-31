@@ -1,3 +1,5 @@
+import { clubPalette } from "./club-colors";
+
 export type ResultCard = {
   team: string;
   opponent: string;
@@ -15,12 +17,13 @@ export async function createResultImage(card: ResultCard): Promise<File> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not prepare the result image.");
 
+  const colors = clubPalette();
   const background = ctx.createLinearGradient(0, 0, 1080, 1080);
-  background.addColorStop(0, "#38283f");
-  background.addColorStop(1, "#59394e");
+  background.addColorStop(0, colors.ink);
+  background.addColorStop(1, colors.resultEnd);
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1080, 1080);
-  ctx.strokeStyle = "#a67d9a";
+  ctx.strokeStyle = colors.resultLine;
   ctx.lineWidth = 2;
   ctx.strokeRect(48, 48, 984, 984);
 
@@ -34,7 +37,7 @@ export async function createResultImage(card: ResultCard): Promise<File> {
     ctx.fillText(value, 540, y);
   };
 
-  label(card.round.toUpperCase(), 148, 33, "#e7c5db");
+  label(card.round.toUpperCase(), 148, 33, colors.resultLabel);
   label(card.team, 290, 67, "#fff3f4");
   label(`${card.home} – ${card.away}`, 490, 238, "#fff3f4");
   label(card.opponent, 681, 67, "#fff3f4");
@@ -43,13 +46,13 @@ export async function createResultImage(card: ResultCard): Promise<File> {
   ctx.lineTo(902, 785);
   ctx.stroke();
   if (card.mvp) {
-    label("MATCH MVP", 830, 25, "#e7c5db");
+    label("MATCH MVP", 830, 25, colors.resultLabel);
     label(card.mvp, 885, 52, "#fff3f4");
     const matchDetails = [card.decision, card.date].filter(Boolean).join(" · ");
-    if (matchDetails) label(matchDetails, 964, 31, "#e7c5db");
+    if (matchDetails) label(matchDetails, 964, 31, colors.resultLabel);
   } else {
     if (card.decision) label(card.decision, 853, 36, "#fff3f4");
-    if (card.date) label(card.date, card.decision ? 938 : 898, 37, "#e7c5db");
+    if (card.date) label(card.date, card.decision ? 938 : 898, 37, colors.resultLabel);
   }
 
   const blob = await new Promise<Blob>((resolve, reject) => {

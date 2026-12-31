@@ -226,42 +226,42 @@ export function StatsPage() {
             >
               <CartesianGrid
                 vertical={false}
-                stroke="#e9e5e7"
+                stroke="var(--tint-93)"
                 strokeDasharray="3 5"
               />
               <XAxis
                 dataKey="name"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#7d747d" }}
+                tick={{ fontSize: 11, fill: "var(--muted)" }}
                 dy={10}
               />
               <YAxis
                 allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: "#7d747d" }}
+                tick={{ fontSize: 11, fill: "var(--muted)" }}
               />
               <Tooltip
                 labelFormatter={(label, items) =>
                   items[0]?.payload.label || label
                 }
-                cursor={{ fill: "#f5f1f4" }}
+                cursor={{ fill: "var(--tint-95)" }}
                 contentStyle={{
-                  border: "1px solid #e6dfe5",
+                  border: "1px solid var(--tint-92)",
                   borderRadius: 8,
                   fontSize: 12,
                 }}
               />
               <Bar
                 dataKey="Goals for"
-                fill="#8d6389"
+                fill="var(--tint-55)"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={37}
               />
               <Bar
                 dataKey="Goals against"
-                fill="#d4c5d0"
+                fill="var(--tint-85)"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={37}
               />

@@ -2,11 +2,18 @@
 
 **Checked 24 December 2026.** Read this alongside [the roadmap](multi-organization-roadmap.md) and [the backlog](../todo.md). The roadmap owns the phase list. This handoff records why choices were made, what actually shipped and how to avoid repeating mistakes.
 
-**Scope at handoff.** The owner approved the design and asked for documentation only. Wait for an implementation request before starting multi-organization work.
+**Update, 31 December 2026.** Much of the snapshot below has been overtaken:
+
+- Roles and support for several clubs are live at `https://sundayclub.app`, and a second real club has started. See [the roadmap](multi-organization-roadmap.md) for what comes next.
+- Live backups exist, and one was restored successfully into a separate database on 27 December. Keep them out of this repository, and take a fresh one before each live database change.
+- Development now happens in Claude Code. The owner still publishes through Codex, so merging a pull request does not change the live site.
+- LeagueApps permission is still unconfirmed.
+
+**Scope on 24 December.** The owner had approved the design and asked for documentation only. Building was approved on 29 December.
 
 [Owner preferences](#how-to-work-with-the-owner) · [Release procedure](#publishing-the-existing-site) · [Migrations and functions](#supabase-operations) · [Watch points](#failures-and-watch-points) · [Permissions and backups](#external-permission-and-backups) · [Open decisions](#why-the-sequence-matters-and-what-remains-open)
 
-## Where the work stands
+## Where the work stood on 24 December
 
 | Surface | Verified at handoff |
 | --- | --- |
@@ -165,7 +172,7 @@ The server runtime settings are `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, `SU
 | Editors reset after switching windows | Fixed in `1d6cab5`. Auth refresh and team reads rebuilt the editor. Exercise `tests/workflow_focus_browser.py` after changing session or refresh logic. |
 | “Withdrawn” result or inert review link | Fixed in `6a1ac3c`. A missing score proves only that no final is posted. Select the exact season and fixture, including navigation within an already-open editor. See `tests/league_result_review_browser.py`. |
 | Wrong latest match or division | Sort same-day matches by kickoff. For missing or equal times use playoff progression when relevant, otherwise preserve source order. Keep multi-division and duplicate-name fixtures in the parser tests. |
-| Refresh or rollback affects production | The hourly job runs at minute 17 for enabled, incomplete seasons. The dispatcher embeds the production worker URL. Disable cron and outbound callbacks before restoring elsewhere. Reconfigure destinations before enabling anything. A stale refresh must preserve the last good snapshot and captain changes. |
+| Refresh or rollback affects production | The job runs every five minutes and refreshes each season about hourly, for enabled, incomplete seasons. The dispatcher embeds the production worker URL. Disable cron and outbound callbacks before restoring elsewhere. Reconfigure destinations before enabling anything. A stale refresh must preserve the last good snapshot and captain changes. |
 | Static build looks healthy but shows the wrong state | Check the build environment and actual live reads. Rebuild after public setting changes. A local demo, an old cached snapshot or a successful GitHub push can each look convincing without proving publication. |
 
 ## External permission and backups
@@ -174,7 +181,7 @@ The server runtime settings are `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEYS`, `SU
 
 Before expanding collection, review the current use against [LeagueApps terms](https://leagueapps.com/terms/) and [API access requirements](https://support.leagueapps.com/hc/en-us/articles/360039865553-Downloading-API-Keys). Confirm permitted automated access, historical data, refresh limits, caching and public display with the provider and an operator. Use manual records and recorded fixtures while unresolved.
 
-**Production backups — none verified.** I found no evidence that I made a live database dump or rehearsed a restore. No matching export surfaced in this workspace or the targeted Drive filename search. No backup-named database job or table surfaced. The connector does not expose managed backup inventory. I could verify the organization’s Free plan only. Dashboard recovery points, owner-held copies and any external backup process remain unknown.
+**Production backups — none verified on 24 December. Backups and a test restore have since been done.** At that time I found no evidence that I made a live database dump or rehearsed a restore. No matching export surfaced in this workspace or the targeted Drive filename search. No backup-named database job or table surfaced. The connector does not expose managed backup inventory. I could verify the organization’s Free plan only. Dashboard recovery points, owner-held copies and any external backup process remain unknown.
 
 The backend guide recommends managed backups and a restricted administrative `pg_dump` export. It records no completed backup. GitHub, Sites archives, seed data, migration history, per-match revisions and CSV exports cannot recreate the live database. [Supabase’s backup guidance](https://supabase.com/docs/guides/platform/backups) recommends off-site exports for free projects. Check the dashboard and owner-held inventory first. Before a production migration, establish a protected backup with documented scope and test an isolated restore. Account for Auth, private schemas and media separately. Database dumps alone do not include Storage objects. Keep every backup outside Git and Sites.
 
@@ -185,6 +192,6 @@ The backend guide recommends managed backups and a restricted administrative `pg
 - **Model personal play early.** Deferring it until public registration would bake a club-only identity model into access and stats. Automatic name or email matching could expose another affiliation. One private space and explicit links handle mixed participation. Promoting selected records later preserves private notes and prevents double counting.
 - **Separate provider permission from product testing.** Start permission work early. A manual pilot can validate adoption without waiting for a provider deal. Delay another live adapter, paid plans and infrastructure splits until the pilot supplies evidence. Enhanced RSVP features were deliberately deferred.
 
-**Still undecided** — the permitted LeagueApps channel and agreement, future hosting for dynamic club routes, exact mapping of legacy access to seasons, treatment of personal career history after access revocation, conflict resolution when personal and official stats disagree, optional stricter history sharing, backup retention and recovery targets, and pricing. The user approved the broad model. These details have no recorded final decision.
+**Still undecided** — the permitted LeagueApps channel and agreement, treatment of personal career history after access revocation, conflict resolution when personal and official stats disagree, optional stricter history sharing, backup retention and recovery targets, and pricing. The user approved the broad model. These details have no recorded final decision.
 
-**Next when implementation is requested.** Start with the outstanding [Phase 0 checks](multi-organization-roadmap.md). Record a privacy-safe production baseline, establish recovery evidence and rehearse rollback. Then prove the new permission rules in isolation. Leave production access unchanged during that exercise.
+**Next.** Follow the [roadmap’s next checkpoint](multi-organization-roadmap.md#next-checkpoint). Prove permission changes in isolation, and ask the owner before changing the live database.

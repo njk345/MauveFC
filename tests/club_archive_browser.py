@@ -119,7 +119,9 @@ if __name__ == '__main__':
                     assert any(row['Assists'] == '' and row['Goals'] == '0' for row in csv_rows)
 
                 page.goto(BASE + '/players/', wait_until='networkidle')
-                page.get_by_role('button', name='All profiles', exact=True).click()
+                expect(page.get_by_role('button', name='All profiles', exact=True)).to_have_count(0)
+                expect(page.locator('.player-directory-tabs')).to_have_count(1 if kind else 0)
+                page.get_by_role('combobox', name='Season', exact=True).select_option(OLD)
                 page.locator('.player-row').filter(has_text=names[2]).click()
                 expect(page.locator('h1')).to_have_text(names[2])
                 expect(page.locator('.career-seasons')).to_contain_text('Winter 2025 · NYC Footy')
