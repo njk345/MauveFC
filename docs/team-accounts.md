@@ -63,9 +63,11 @@ signed-in, verified email across clubs. `answer_player_invite` accepts or declin
 one, before expiry, and it is consumed once. User-editable metadata has
 no role in authorization. Captain roles are preserved when linking a profile.
 
-Pending membership invitations expire after seven days. The generated Auth link
-can expire sooner according to the project’s Auth settings; create a fresh link
-if needed. Public sign-ups remain disabled. This flow does not require SMTP.
+Pending membership invitations expire after seven days. The emailed link
+expires sooner, after Supabase’s **Email OTP expiration** (Authentication → Sign In /
+Providers → Email). Set it to `86400`, one day; the default hour is too short for
+people who open email later. The same limit covers sign-in and reset links. Sending
+another invitation replaces the earlier link, so only the newest works. Public sign-ups remain disabled. This flow does not require SMTP.
 
 ### Email wording
 

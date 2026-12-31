@@ -227,7 +227,7 @@ export function PlayerAccounts() {
                   </h3>
                   <p>
                     {emailedTo
-                      ? `We emailed ${emailedTo}. If it doesn’t arrive, ask them to check spam, or send it again.`
+                      ? `We emailed ${emailedTo}. The link expires within a day, so ask them to open it soon. If you send another, only the newest one works.`
                       : "This person already has an account, so no email was sent. Share the sign-in page with them. They’ll see your invitation after signing in."}
                   </p>
                   {!emailedTo && <>

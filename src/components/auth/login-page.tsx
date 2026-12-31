@@ -19,6 +19,7 @@ export function LoginPage() {
       token_hash: string;
       type: "invite" | "recovery";
     } | null>(null),
+    [linkExpired, setLinkExpired] = useState(false),
     [emailSignIn, setEmailSignIn] = useState(false),
     [matchdayPath, setMatchdayPath] = useState<string>(),
     [returnSlug, setReturnSlug] = useState<string>(),
@@ -111,12 +112,19 @@ export function LoginPage() {
     window.history.replaceState({}, "", window.location.pathname);
     try {
       const { error } = await getBrowserClient().auth.verifyOtp(invitation);
-      if (error)
+      if (error) {
+        // Only a rejected link is finished. A dropped connection can be retried.
+        if (error.code !== "otp_expired")
+          throw new Error(
+            "We couldn’t check that link. Check your connection and try again.",
+          );
+        setLinkExpired(true);
         throw new Error(
           invitation.type === "invite"
-            ? "That link is invalid or expired. Ask your captain for a new invitation."
+            ? "That link has expired or was already used. If you have a newer invitation email, open that one. Otherwise, ask whoever invited you to send another."
             : "That link is invalid or expired. Go back to sign in to request a new one.",
         );
+      }
       setInvitation(null);
     } catch (e) {
       auth.finishPasswordSetup();
@@ -222,9 +230,11 @@ export function LoginPage() {
         <ShieldCheck size={30} />
         <h1>
           {invitation
-            ? invitation.type === "invite"
-              ? "Welcome to Sunday Club"
-              : "Choose a new password"
+            ? linkExpired
+              ? "This link has expired"
+              : invitation.type === "invite"
+                ? "Welcome to Sunday Club"
+                : "Choose a new password"
             : auth.passwordSetup && auth.user
               ? "Set your password."
               : auth.user
@@ -238,7 +248,7 @@ export function LoginPage() {
         {!invitation && !auth.user && mode !== "reset" && (
           <p className="page-slogan">Welcome to the club.</p>
         )}
-        <p>
+        {!linkExpired && <p>
           {invitation
             ? invitation.type === "invite"
               ? "Continue to choose a password. Then you can accept your invitation."
@@ -252,7 +262,7 @@ export function LoginPage() {
                 : mode === "reset"
                   ? "Enter your email and we’ll send you a link to choose a new password."
                   : "Sign in to see the private roster, match availability and shared lineups."}
-        </p>
+        </p>}
         {!auth.configured ? (
           <div className="connection-note">
             <strong>Live sign-in is being connected.</strong>
@@ -269,30 +279,33 @@ export function LoginPage() {
           </div>
         ) : invitation ? (
           <div>
-            <p className="help-text">
-              This link signs in its intended player. Keep it private.
-            </p>
+            {!linkExpired && (
+              <p className="help-text">
+                This link signs in its intended player. Keep it private.
+              </p>
+            )}
             {error && (
               <p className="auth-error" role="alert">
                 {error}
               </p>
             )}
-            <button
-              className="button"
-              disabled={busy}
-              onClick={() => void openEmailLink()}
-            >
-              {busy
-                ? "Please wait…"
-                : "Continue"}
-              <ArrowRight size={15} />
-            </button>
-            {error && invitation.type !== "invite" && (
+            {!linkExpired && (
+              <button
+                className="button"
+                disabled={busy}
+                onClick={() => void openEmailLink()}
+              >
+                {busy ? "Please wait…" : "Continue"}
+                <ArrowRight size={15} />
+              </button>
+            )}
+            {error && (
               <button
                 className="text-link"
                 type="button"
                 onClick={() => {
                   setInvitation(null);
+                  setLinkExpired(false);
                   setError("");
                 }}
               >

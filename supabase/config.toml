@@ -17,6 +17,8 @@ additional_redirect_urls = []
 enable_signup = false
 [auth.email]
 enable_signup = false
+# Also covers invitation, sign-in and reset links. Set the hosted value by hand.
+otp_expiry = 86400
 double_confirm_changes = true
 enable_confirmations = true
 [auth.email.template.invite]

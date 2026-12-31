@@ -19,7 +19,7 @@ def session(kind):
  jwt=encode({'alg':'HS256','typ':'JWT'})+'.'+encode({'sub':identity(kind)['id'],'exp':int(time.time())+3600,'aud':'authenticated','role':'authenticated'})+'.contract-only'
  return {'access_token':jwt,'refresh_token':'contract-only','expires_in':3600,'expires_at':int(time.time())+3600,'token_type':'bearer','user':identity(kind)}
 def new_context(browser,kind=None,width=390):
- state={'kind':kind,'saved':[],'emails':[],'resets':[],'verified':[],'reject':None}
+ state={'kind':kind,'saved':[],'emails':[],'resets':[],'verified':[],'reject':None,'offline':False}
  context=browser.new_context(viewport={'width':width,'height':1000})
  if kind:context.add_init_script('localStorage.setItem("mauve-fc-auth",'+json.dumps(json.dumps(session(kind)))+')')
  def stub(route):
@@ -33,6 +33,7 @@ def new_context(browser,kind=None,width=390):
   elif path.startswith('/auth/v1/recover'):
    if state['reject']:status=429;payload={'code':state['reject'],'error_code':state['reject'],'msg':'Rejected'}
    else:state['resets'].append((body['email'],parse_qs(urlparse(req.url).query)['redirect_to'][0]))
+  elif path.startswith('/auth/v1/verify') and state['offline']:route.abort();return
   elif path.startswith('/auth/v1/verify'):
    if body['token_hash']!='good-token':status=403;payload={'code':'otp_expired','error_code':'otp_expired','msg':'Expired'}
    else:state['verified'].append(body['type']);state['kind']='player';payload=session('player')
@@ -150,7 +151,17 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Continue',exact=True).click();expect(alert(page)).to_contain_text('invalid or expired')
  page.get_by_role('button',name='Back to sign in',exact=True).click()
  expect(page.get_by_role('button',name='Forgot password?',exact=True)).to_be_visible();context.close()
- print('PASS one-tap sign-in email links, protected recovery links and used links',flush=True)
+ # An expired invitation says what to do next instead of offering a button that can't work.
+ context,page,state=new_context(browser)
+ page.goto(BASE+'/login/#token_hash=old-token&type=invite',wait_until='networkidle')
+ proceed=page.get_by_role('button',name='Continue',exact=True);state['offline']=True;proceed.click()
+ expect(alert(page)).to_contain_text('try again');expect(proceed).to_be_enabled()
+ state['offline']=False;proceed.click()
+ expect(page.get_by_role('heading',name='This link has expired',exact=True)).to_be_visible();expect(alert(page)).to_contain_text('newer invitation email')
+ expect(proceed).to_have_count(0);page.screenshot(path='artifacts/invite-expired-390.png');fits(page,390)
+ page.get_by_role('button',name='Back to sign in',exact=True).click()
+ expect(page.get_by_role('button',name='Sign in',exact=True)).to_be_visible();context.close()
+ print('PASS one-tap sign-in email links, protected recovery links, used links and expired invitations',flush=True)
  # Signed-out visitors never see the form.
  context,page,state=new_context(browser)
  page.goto(BASE+'/login/?account=password',wait_until='networkidle')
