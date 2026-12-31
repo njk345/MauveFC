@@ -37,7 +37,8 @@ Capture year, term, league name, playing format and local time zone. Manual
 seasons also take the historical team name, an optional location and an optional
 league website. Imports read the team name, website and fields from LeagueApps,
 and ask for a location only when the league lists bare field numbers such as
-“Field 3”. That location is the map and calendar fallback for those games. A season label can override the
+“Field 3”. That location is the map and calendar fallback for those games,
+and the form previews its map. A season label can override the
 normal “Fall 2024 · League name” label. Mark a historical season complete during
 setup or close it later. The club brand and player identities remain stable;
 fixture/result displays use that season's team name.

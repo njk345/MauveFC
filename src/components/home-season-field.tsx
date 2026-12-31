@@ -3,7 +3,7 @@ import { clubName } from "@/lib/club-path";
 
 import { useRef, useState } from "react";
 import { CalendarDays, Copy, MapPin, X } from "lucide-react";
-import { seasonFieldLocation } from "@/features/seasons/field-location";
+import { fieldMapUrl, seasonFieldLocation } from "@/features/seasons/field-location";
 import { clubId, configured, supabaseUrl } from "@/lib/supabase/config";
 import type { Match, Season } from "@/lib/types";
 import { Modal } from "./modal";
@@ -24,7 +24,7 @@ export function HomeSeasonField({
   const feedInput = useRef<HTMLInputElement>(null);
   const field = seasonFieldLocation(season.location, fixtures, next, scheduleUrl);
   const map = field
-    ? `https://www.google.com/maps?${new URLSearchParams({ q: field.query, output: "embed" })}`
+    ? fieldMapUrl(field.query)
     : "";
   const directions = field
     ? `https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", destination: field.query })}`

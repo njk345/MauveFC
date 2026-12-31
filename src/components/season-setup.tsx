@@ -17,6 +17,7 @@ import type {
 import { needsSeasonLocation } from "@/features/seasons/field-location";
 import { seasonYears } from "@/features/seasons/details";
 import { PageHeading } from "./page-heading";
+import { SeasonLocationField } from "./season-location-field";
 
 const terms = ["Winter", "Spring", "Summer", "Fall"] as const;
 const teamNames = (text: string) =>
@@ -389,40 +390,6 @@ export function SeasonSetup({
                         placeholder="e.g. NYC Soccer or NYC Footy"
                       />
                     </label>
-                    {input.source === "manual" && (
-                      <>
-                        <label className="form-field">
-                          <span>Where you play · optional</span>
-                          <input
-                            aria-label="Where you play"
-                            maxLength={150}
-                            value={input.location}
-                            onChange={(e) =>
-                              update({ location: e.target.value })
-                            }
-                            placeholder="e.g. Brooklyn Bridge Park Pier 5"
-                          />
-                          <small>
-                            Used for the map and directions when a game only
-                            says “Field 2”.
-                          </small>
-                        </label>
-                        <label className="form-field">
-                          <span>League website · optional</span>
-                          <input
-                            aria-label="League website"
-                            type="url"
-                            maxLength={500}
-                            value={input.leagueWebsite}
-                            onChange={(e) =>
-                              update({ leagueWebsite: e.target.value })
-                            }
-                            placeholder="https://…"
-                          />
-                          <small>A link for captains in Season settings.</small>
-                        </label>
-                      </>
-                    )}
                     <label className="form-field">
                       <span>Playing format</span>
                       <select
@@ -456,6 +423,29 @@ export function SeasonSetup({
                         ))}
                       </select>
                     </label>
+                    {input.source === "manual" && (
+                      <>
+                        <label className="form-field">
+                          <span>League website · optional</span>
+                          <input
+                            aria-label="League website"
+                            type="url"
+                            maxLength={500}
+                            value={input.leagueWebsite}
+                            onChange={(e) =>
+                              update({ leagueWebsite: e.target.value })
+                            }
+                            placeholder="https://…"
+                          />
+                          <small>A link for captains in Season settings.</small>
+                        </label>
+                        <SeasonLocationField
+                          imported={false}
+                          value={input.location}
+                          onChange={(location) => update({ location })}
+                        />
+                      </>
+                    )}
                     <label className="form-field season-wide">
                       <span>Season label · optional</span>
                       <input
@@ -635,23 +625,12 @@ export function SeasonSetup({
                             playoff games, mark them in Fixtures after saving.
                           </p>
                           {asksLocation && (
-                            <label className="form-field">
-                              <span>Where are these fields? · optional</span>
-                              <input
-                                aria-label="Where are these fields?"
-                                maxLength={150}
-                                value={input.location}
-                                onChange={(e) =>
-                                  update({ location: e.target.value })
-                                }
-                                placeholder="e.g. Brooklyn Bridge Park Pier 5"
-                              />
-                              <small>
-                                The league only lists field numbers. Adding the
-                                park or venue gives your team a map and
-                                directions.
-                              </small>
-                            </label>
+                            <SeasonLocationField
+                              label="Where are these fields?"
+                              imported
+                              value={input.location}
+                              onChange={(location) => update({ location })}
+                            />
                           )}
                           <div className="season-preview-table">
                             <table>

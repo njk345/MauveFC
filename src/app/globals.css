@@ -4301,6 +4301,10 @@ footer {
   font-size: .875rem;
   line-height: 1.55;
 }
+.season-location-field { min-width: 0; }
+.season-location-preview { margin: .75rem 0 1rem; }
+.season-location-preview iframe { display: block; width: 100%; height: 190px; border: 1px solid var(--line); border-radius: 8px; background: #ece8e4; }
+.season-location-preview small { display: block; margin-top: .4rem; font-size: .875rem; line-height: 1.6; color: var(--muted); }
 .season-map-link {
   margin-top: .6rem;
   min-height: 36px;

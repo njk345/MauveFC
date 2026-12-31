@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
 import { editableSeasonDetails, seasonYears } from "@/features/seasons/details";
+import { SeasonLocationField } from "./season-location-field";
 import type { Season, SeasonDetails } from "@/lib/types";
 
 export function SeasonPropertiesForm({ season }: { season: Season }) {
@@ -56,18 +57,6 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           />
         </label>
         <label className="form-field">
-          <span>Where you play · optional</span>
-          <input
-            aria-label="Where you play"
-            maxLength={150}
-            value={input.location}
-            onChange={(e) => update({ location: e.target.value })}
-          />
-          <small>
-            Used for the map and directions when a game only says “Field 2”.
-          </small>
-        </label>
-        <label className="form-field">
           <span>Team name for this season</span>
           <input
             required
@@ -88,6 +77,31 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
             onChange={(e) => update({ format: e.target.value })}
           />
           <small id="season-format-hint">Sets the default lineup size, such as 5v5 or 7v7.</small>
+        </label>
+        <label className="form-field">
+          <span>Time zone</span>
+          <input
+            required
+            list="season-time-zones"
+            value={input.timeZone}
+            onChange={(e) => update({ timeZone: e.target.value })}
+          />
+          <datalist id="season-time-zones">
+            {[
+              "America/New_York",
+              "America/Chicago",
+              "America/Denver",
+              "America/Los_Angeles",
+              "Europe/London",
+              "Etc/UTC",
+            ].map((zone) => (
+              <option key={zone} value={zone} />
+            ))}
+          </datalist>
+          <small>
+            Used for display and future league refreshes. Saving does not
+            reschedule fixtures.
+          </small>
         </label>
         <label className="form-field">
           <span>Year</span>
@@ -127,31 +141,6 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           </small>
         </label>
         <label className="form-field">
-          <span>Time zone</span>
-          <input
-            required
-            list="season-time-zones"
-            value={input.timeZone}
-            onChange={(e) => update({ timeZone: e.target.value })}
-          />
-          <datalist id="season-time-zones">
-            {[
-              "America/New_York",
-              "America/Chicago",
-              "America/Denver",
-              "America/Los_Angeles",
-              "Europe/London",
-              "Etc/UTC",
-            ].map((zone) => (
-              <option key={zone} value={zone} />
-            ))}
-          </datalist>
-          <small>
-            Used for display and future league refreshes. Saving does not
-            reschedule fixtures.
-          </small>
-        </label>
-        <label className="form-field">
           <span>League website · optional</span>
           <input
             type="url"
@@ -160,6 +149,11 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
             onChange={(e) => update({ leagueWebsite: e.target.value })}
           />
         </label>
+        <SeasonLocationField
+          imported={season.source === "leagueapps"}
+          value={input.location}
+          onChange={(location) => update({ location })}
+        />
       </fieldset>
       {error && (
         <div className="form-errors" role="alert">
