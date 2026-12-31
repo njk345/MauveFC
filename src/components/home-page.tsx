@@ -16,6 +16,7 @@ import { HomeSeasonFinish } from "./season-finish";
 import { HomeSeasonField } from "./home-season-field";
 import { ResultDecision } from "./result-decision";
 import { PlayoffBadge } from "./playoff-celebration";
+import { PlayoffPrompt } from "./playoff-prompt";
 import { usePrototype } from "./prototype-provider";
 
 export function HomePage() {
@@ -65,6 +66,9 @@ export function HomePage() {
         <ResultDecision result={latest.result} />
         <Link className="text-link" href="/results/">All results</Link>
       </div>
+      {season.completed && !latest.playoffRound && (
+        <PlayoffPrompt key={latest.id} match={latest} />
+      )}
     </article>
   );
 

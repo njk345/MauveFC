@@ -29,7 +29,7 @@ def verify_season(page):
     form = page.locator('.season-setup-form')
     form.get_by_label('Team name this season', exact=True).fill('Test Team')
     form.get_by_label('League name', exact=True).fill('Test League')
-    form.get_by_label('League location', exact=True).fill('Test Pitch')
+    form.get_by_label('Where you play', exact=True).fill('Test Pitch')
     form.get_by_role('button', name='Continue', exact=True).click()
     standings = form.get_by_role('combobox', name='Construct manual standings', exact=True)
     standings.select_option('yes')

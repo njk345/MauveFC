@@ -1,5 +1,6 @@
 """Result deciders and season finishes; all services intercepted, no production writes."""
 import copy
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from stats_view_browser import BASE, API, data, S, match, new_context, errors, card
@@ -129,6 +130,20 @@ with sync_playwright() as p:
         expect(page.get_by_label('Season finish')).to_contain_text('5th place.')
         completed_home_layout(page, '.home-season-finish', width)
         layout(page,width);page.screenshot(path=f'artifacts/season-placing-{width}.png',full_page=True)
+    # The last game of a finished season can be marked as a playoff from Home.
+    def save_fixture(route):
+        if route.request.method=='OPTIONS':respond_to(route,None);return
+        value=route.request.post_data_json['p_fixture'];assert value['id']==F and value['status']=='completed' and value['revision']==final['revision']
+        final['playoffRound']=value['playoffRound'];final['revision']+=1;respond_to(route,F)
+    respond_to=lambda route,payload:route.fulfill(status=200,content_type='application/json',headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body=json.dumps(payload))
+    context.route(API+'/rest/v1/rpc/save_fixture',save_fixture)
+    page.set_viewport_size(dict(width=390,height=1000));prompt=page.get_by_role('group',name='Was this a playoff game?',exact=True);expect(prompt).to_be_visible()
+    page.screenshot(path='artifacts/playoff-prompt-390.png',full_page=True)
+    prompt.get_by_role('button',name='Semifinal',exact=True).click();expect(page.get_by_label('Season finish')).to_contain_text('Semifinalists.');expect(prompt).to_have_count(0);assert final['playoffRound']=='semifinals'
+    final['playoffRound']=None;page.reload(wait_until='networkidle');prompt.get_by_role('button',name='No, regular season',exact=True).click();expect(prompt).to_have_count(0)
+    page.reload(wait_until='networkidle');expect(page.get_by_label('Season finish')).to_be_visible();expect(prompt).to_have_count(0)
+    for kind in ['player',None]:
+        other,visitor,_,_=new_context(browser,kind,390);visitor.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(visitor.get_by_label('Season finish')).to_be_visible();expect(visitor.locator('.playoff-prompt')).to_have_count(0);other.close()
     page.goto(BASE+'/captain/season/',wait_until='networkidle');page.get_by_role('checkbox',name='Season complete',exact=True).uncheck();page.get_by_role('button',name='Save season status',exact=True).click();expect(page.locator('.season-status-heading').get_by_text('In progress', exact=True)).to_be_visible()
     page.goto(BASE+'/mauve-fc/',wait_until='networkidle');expect(page.get_by_label('Season finish')).to_have_count(0);expect(page.get_by_role('heading',name='Next match',exact=True)).to_be_visible()
     # Completing again captures the latest league position.

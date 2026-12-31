@@ -4,6 +4,19 @@ type FieldLocation = { name: string; query: string; detail?: string };
 const numberedField = /^(?:field|pitch|court)\s*(?:\d+|[a-z])$/i;
 const unknownVenue = /^(?:venue\s+)?(?:tbc|tbd|to be (?:confirmed|announced|determined)|unknown|[—-])?$/i;
 
+export function fieldMapUrl(query: string) {
+  return `https://www.google.com/maps?${new URLSearchParams({ q: query, output: "embed" })}`;
+}
+
+/** A map needs the season's own location when games list only a field number. */
+export function needsSeasonLocation(venues: string[]) {
+  const names = venues.map((venue) => venue.trim());
+  return (
+    names.some((name) => numberedField.test(name)) ||
+    names.every((name) => unknownVenue.test(name))
+  );
+}
+
 export function seasonFieldLocation(
   location: string | undefined,
   matches: Match[],

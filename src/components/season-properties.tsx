@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
-import { editableSeasonDetails } from "@/features/seasons/details";
+import { editableSeasonDetails, seasonYears } from "@/features/seasons/details";
+import { SeasonLocationField } from "./season-location-field";
 import type { Season, SeasonDetails } from "@/lib/types";
 
 export function SeasonPropertiesForm({ season }: { season: Season }) {
@@ -56,14 +57,6 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           />
         </label>
         <label className="form-field">
-          <span>League location · optional</span>
-          <input
-            maxLength={150}
-            value={input.location}
-            onChange={(e) => update({ location: e.target.value })}
-          />
-        </label>
-        <label className="form-field">
           <span>Team name for this season</span>
           <input
             required
@@ -86,15 +79,40 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           <small id="season-format-hint">Sets the default lineup size, such as 5v5 or 7v7.</small>
         </label>
         <label className="form-field">
-          <span>Year</span>
+          <span>Time zone</span>
           <input
             required
-            type="number"
-            min={1900}
-            max={2100}
-            value={input.year}
-            onChange={(e) => update({ year: e.target.valueAsNumber })}
+            list="season-time-zones"
+            value={input.timeZone}
+            onChange={(e) => update({ timeZone: e.target.value })}
           />
+          <datalist id="season-time-zones">
+            {[
+              "America/New_York",
+              "America/Chicago",
+              "America/Denver",
+              "America/Los_Angeles",
+              "Europe/London",
+              "Etc/UTC",
+            ].map((zone) => (
+              <option key={zone} value={zone} />
+            ))}
+          </datalist>
+          <small>
+            Used for display and future league refreshes. Saving does not
+            reschedule fixtures.
+          </small>
+        </label>
+        <label className="form-field">
+          <span>Year</span>
+          <select
+            value={input.year}
+            onChange={(e) => update({ year: Number(e.target.value) })}
+          >
+            {seasonYears(input.year).map((year) => (
+              <option key={year}>{year}</option>
+            ))}
+          </select>
         </label>
         <label className="form-field">
           <span>Season of year</span>
@@ -123,31 +141,6 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           </small>
         </label>
         <label className="form-field">
-          <span>Time zone</span>
-          <input
-            required
-            list="season-time-zones"
-            value={input.timeZone}
-            onChange={(e) => update({ timeZone: e.target.value })}
-          />
-          <datalist id="season-time-zones">
-            {[
-              "America/New_York",
-              "America/Chicago",
-              "America/Denver",
-              "America/Los_Angeles",
-              "Europe/London",
-              "Etc/UTC",
-            ].map((zone) => (
-              <option key={zone} value={zone} />
-            ))}
-          </datalist>
-          <small>
-            Used for display and future league refreshes. Saving does not
-            reschedule fixtures.
-          </small>
-        </label>
-        <label className="form-field">
           <span>League website · optional</span>
           <input
             type="url"
@@ -156,6 +149,11 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
             onChange={(e) => update({ leagueWebsite: e.target.value })}
           />
         </label>
+        <SeasonLocationField
+          imported={season.source === "leagueapps"}
+          value={input.location}
+          onChange={(location) => update({ location })}
+        />
       </fieldset>
       {error && (
         <div className="form-errors" role="alert">
