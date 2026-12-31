@@ -21,7 +21,11 @@ See the [approved multi-organization roadmap](docs/multi-organization-roadmap.md
 - results from other teams' games in the league (no stats)
 - get rid of "All seasons" option in Players tab? redundant with club directory
 - Show confetti every time for champs season, even when navigating between two seasons where both champions (replay it)
-
+- The confetti graphic should follow color scheme of team, not just Mauve
+- Some other graphics such as formation builder should follow team color schemes
+- Should be more obvious how to designate a final match as a playoff game (maybe prompt on last match of completed season home page, if not already a playoffs)
+- in season builder, make the year selector a dropdown not the stupid up and down buttons
+- what is the point of the team name and website link when building season from a LeagueApps link? it's confusing people will try to enter the full league link in the first page website box. And they will select team name from dropdown on next page so what's the point. Also, what is the league location text-box used for? It already grabs location / google maps from the website. 
 
 ## Later ideas
 
