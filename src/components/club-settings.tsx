@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Copy } from "lucide-react";
 import { mauveSlug } from "@/lib/club-path";
-import { setClubPublished, updateClub } from "@/lib/supabase/repository";
+import { findClub, setClubPublished, updateClub } from "@/lib/supabase/repository";
+import { saveMauveColor } from "@/lib/mauve-color";
 import { useAuth } from "./auth/auth-provider";
 import { ClubForm } from "./club-form";
 import { useClub } from "./club-provider";
@@ -13,7 +14,7 @@ export function ClubSettings() {
   const auth = useAuth(),
     { setNotice } = usePrototype(),
     club = useClub(),
-    // Mauve FC's name, colors and public pages are built into the site.
+    // Mauve FC's name, address, crest and public pages are built into the site.
     builtIn = club?.slug === mauveSlug,
     [published, setPublished] = useState(club?.published ?? false),
     [busy, setBusy] = useState(false),
@@ -89,10 +90,26 @@ export function ClubSettings() {
       <section className="management-form">
         <h2>Name and look</h2>
         {builtIn ? (
-          <p>
-            {club.name}’s name, crest, colors and public pages are built into
-            the site, so they change with a site update.
-          </p>
+          <>
+            <p>
+              {club.name}’s name, link and crest shape are built into the site,
+              so they change with a site update. You can change its color here.
+            </p>
+            <ClubForm
+              key={club.color}
+              colorOnly
+              initial={club}
+              submitLabel="Save color"
+              onSave={async ({ color }) => {
+                // Saving sends every detail, so keep the stored name and link.
+                const stored = await findClub(club.slug);
+                if (!stored) throw new Error("The club could not be loaded. Please try again.");
+                await updateClub({ ...stored, color });
+                saveMauveColor(color);
+                window.location.reload();
+              }}
+            />
+          </>
         ) : (
           <ClubForm
             initial={club}

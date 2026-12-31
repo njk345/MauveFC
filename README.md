@@ -1,6 +1,10 @@
-# Mauve FC
+# Sunday Club and Mauve FC
 
-A mobile-first club website prototype, built from [the architecture sketch](docs/architecture.md) with Next.js App Router, React, and TypeScript.
+Mobile-first websites for recreational soccer clubs, live at [sundayclub.app](https://sundayclub.app). Mauve FC is the first club, at [/mauve-fc](https://sundayclub.app/mauve-fc/). Built with Next.js App Router, React, TypeScript and Supabase.
+
+- **Clubs.** People the operator invites can start a club with its own address, color, seasons and privacy setting. Members of several clubs switch between them. New clubs start private.
+- **Roles.** Owners run the whole club, captains run the seasons they’re chosen for, and teammates see the seasons they play in. See [team accounts](docs/team-accounts.md).
+- **What’s next.** See the [roadmap](docs/multi-organization-roadmap.md) and [to-do list](todo.md). The [architecture](docs/architecture.md) explains the design.
 
 ## Run locally
 
@@ -13,7 +17,9 @@ npm run dev
 
 Open http://localhost:3000. `npm run build:preview` generates the static prototype in `out/`; serve it with `python -m http.server 3000 --directory out`.
 
-## Explore the prototype
+## Explore the demo
+
+Demo mode shows Mauve FC with made-up data. Other clubs need live mode.
 
 - **Home:** compact club banner, next fixture, points and season record, illustrative standings snapshot, recent form, latest result, and top scorers. The standings are a fixed fictional matchday-six snapshot; the club record continues to reflect browser-local result edits.
 - **Schedule:** upcoming/all filters, postponed fixture handling, match details, and `.ics` calendar downloads with New York display times.
@@ -26,12 +32,12 @@ Use the header to switch between fictional Fall and Summer 2026 seasons. All fix
 
 ## Data and boundaries
 
-The hosted site is connected to the real Supabase club, and its first captain has verified sign-in. Local demo mode keeps the openly accessible sample workspace. The application now also includes a Supabase-backed live mode with email-link sign-in, captain authorization, persistent fixtures/roster, private drafts, and transactional result publishing. See [backend setup](docs/backend-setup.md) for provisioning and activation. Browser-local edits are not shared with other visitors or devices. Demo mode requires no Supabase configuration. Live mode requires the public project settings documented in the setup guide.
+The hosted site reads real clubs from Supabase. Local demo mode keeps the openly accessible sample workspace. Live mode has password and email-link sign-in, owner and captain authorization, persistent fixtures/roster, private drafts, and transactional result publishing. See [backend setup](docs/backend-setup.md) for provisioning and activation. Browser-local edits are not shared with other visitors or devices. Demo mode requires no Supabase configuration. Live mode requires the public project settings documented in the setup guide.
 
 Sample data lives in `src/lib/sample-data.ts`. Shared queries in `src/features/stats/queries.ts` derive statistics only from published results. The editor distinguishes official/on-field scores, handles forfeits without inventing appearances, tracks capture completeness, and validates attribution. Publication and correction replace the full match result in a single state update; a local before/after edit history is retained for the demo.
 
-The hosted site imports real fixtures, final scores and the full league standings
-for **It’s Coming Home (Lilac)**, program `5162244`, team `8032635`. Public
+Each season can import real fixtures, final scores and the full league standings
+from its LeagueApps team. Public
 LeagueApps schedule/results widgets supply all match data; calendar subscriptions
 are not used. Updates run hourly with a protected captain refresh action. Captain
 results, player details and fixture overrides survive imports; conflicting league
@@ -92,7 +98,7 @@ captain drafts, official lineups, member suggestions and image exports. Guests
 contribute once to season player stats, with the normal profile-privacy rules.
 Official team goals still come from match results; assists sum recorded players.
 
-**Players → Club directory** is available to signed-in team members. It includes
+Season profiles cover the season chosen in the header. **Players → Club directory** is available to signed-in team members. It includes
 current and past roster players and guests, with roster-season history, guest
 assignments and recorded appearances. Existing roster players already share this
 directory. Unused game assignments can be removed while keeping the person’s
@@ -124,6 +130,8 @@ played score cannot be published before kickoff.
 Players list with photos, and captain phone menu for each role.
 `python tests/page_headings_browser.py` checks that every page has one plain title
 with its slogan underneath, on phone and desktop.
+`python tests/club_colors_browser.py` checks each club’s colors in the confetti, formation
+and saved lineup image. It needs a host that answers unknown addresses with `404.html`.
 `python tests/member_players_browser.py` checks private roster/profile access,
 directory filters, public visibility, retries, sign-out races and revocation at
 desktop and mobile widths using intercepted services.
@@ -143,8 +151,9 @@ include playoff results, appearances, goals and assists with the usual privacy
 rules. Team goals still come from official results, and team assists from the
 recorded player stats.
 
-A published Finals win adds a trophy, a brief confetti burst and a league-champions
-banner on Home for that season. Reduced-motion preferences keep the trophies
+A published Finals win adds a trophy, a brief confetti burst in the club’s colors and
+a league-champions banner on Home for that season. The burst replays when you switch
+between championship seasons. Reduced-motion preferences keep the trophies
 without animation. Correcting the result or removing the Finals designation
 automatically removes the celebration when it no longer applies.
 

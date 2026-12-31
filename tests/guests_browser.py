@@ -55,6 +55,7 @@ def new_context(browser,kind='captain',width=390):
         req=route.request;path=req.url.split(API)[-1].split('?')[0];body=req.post_data_json if req.post_data else {};payload=None;status=200
         if req.method=='OPTIONS':pass
         elif path=='/auth/v1/user':payload=user if kind else None
+        elif path.endswith('/find_club'): payload=None
         elif path.endswith('/get_team_access'):payload=dict(member=kind in ['captain','player'],role=kind,playerId=ids[0] if kind else None)
         elif path.endswith('/get_public_club'):payload=public()
         elif path.endswith('/get_captain_club'):assert kind=='captain';payload=data

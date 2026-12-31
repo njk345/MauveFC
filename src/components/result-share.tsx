@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { Share2 } from "lucide-react";
 import { canShareImage, shareCancelled } from "@/lib/image-sharing";
+import { useClub } from "./club-provider";
 import { createResultImage, type ResultCard } from "@/lib/result-image";
 
 export function ResultShare({ card, disabled = false }: { card: ResultCard; disabled?: boolean }) {
-  const input = JSON.stringify(card);
+  // The image is drawn in the club's color, so a new color needs a new image.
+  const color = useClub()?.color;
+  const input = JSON.stringify({ ...card, color });
   const [prepared, setPrepared] = useState<{ input: string; file?: File }>();
   const [attempt, setAttempt] = useState(0);
   const [sharing, setSharing] = useState(false);

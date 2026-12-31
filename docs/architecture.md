@@ -1,13 +1,14 @@
 # Mauve FC — architecture sketch
 
-Mauve FC currently runs as one club with multiple seasons on Next.js and Supabase,
-published on Sites. Home-screen installation launches the private Team area,
+Mauve FC is one of the clubs on Sunday Club, which runs many clubs with multiple
+seasons each on Next.js and Supabase, published on Sites at `sundayclub.app`. Home-screen installation launches the private Team area,
 requires connectivity and never creates an offline cache of team data.
 See [installation details](home-screen-installation.md), [team accounts](team-accounts.md)
 and [backend setup](backend-setup.md).
 
+This sketch began as a design for Mauve alone. Its rules apply to every club.
 The [next milestones](#next-milestones) describe the approved multi-organization
-design. The [roadmap](multi-organization-roadmap.md) tracks the rollout and checks
+design and which parts are live. The [roadmap](multi-organization-roadmap.md) tracks the rollout and checks
 that must pass before the pilot expands.
 
 ## Product shape
@@ -41,9 +42,9 @@ Confirmed product decisions:
 - LeagueApps program URL:
   https://nycsoccer.leagueapps.com/leagues/soccer/5162244-thurs-7-v-7-coed--bbp-group-b
 
-### Current single-club scope
+### Scope of each club
 
-- One configured club with multiple seasons and playing formats.
+- One team with multiple seasons and playing formats.
 - Published results and approved player stats are public; accounts and RSVPs are private.
 - Captains maintain results and stats; players need no account just to have a profile.
 - Start with simple match totals rather than requiring live event tracking.
@@ -87,7 +88,7 @@ These are conceptual entities, not a finalized SQL schema.
 
 | Entity | Responsibility |
 | --- | --- |
-| `clubs` | Mauve FC identity and default timezone |
+| `clubs` | Each club’s name, address, color, publication setting and default timezone |
 | `club_memberships` | Auth user, club, role: owner or player; optional player link |
 | `private.season_captains` | Who captains each season; owners manage every season without a row |
 | `players` | Stable player identity and public profile; independent of login |
@@ -180,6 +181,17 @@ Store kickoff instants in UTC and preserve the source timezone. Display in
 `America/New_York` by default, including daylight saving changes. Do not invent
 a kickoff instant when a postponed fixture's new time is still unknown.
 
+## Club colors
+
+Each club picks one of the colors in `clubColors`. `globals.css` holds its dark, middle
+and light shades under `[data-club]`, and mixes the numbered `--tint-…` shades from them.
+Mauve’s tints are fixed values. Use a tint, `--shirt` or `--pitch` in new styles instead
+of a literal purple, and `clubPalette()` when drawing an image, so every club gets its own.
+
+Mauve’s name, address and crest are built into the site, but its color is looked up like
+any other club’s. Owners change it in **Captain → Club**. The browser remembers it, so
+later pages open in the right color. The install icon stays mauve.
+
 ## Statistics and read paths
 
 Compute records, goals, assists, appearances, form, and season totals from
@@ -244,7 +256,7 @@ including navigation within the Results editor and reopening a saved match URL.
 Captain fixture edits create an explicit metadata override; restoring league
 fixture details in the captain tools resumes automatic metadata updates.
 
-`pg_cron` refreshes hourly at minute 17, using `pg_net`. Captain-only
+`pg_cron` refreshes each current season about hourly, spread across the hour, using `pg_net`. Captain-only
 `request_league_sync` dispatches the same importer, rate-limited to five minutes.
 A source row lock prevents overlapping jobs. Each request carries a private,
 random, single-use job capability that expires after ten minutes. The function
@@ -314,7 +326,7 @@ Keep a safe export/backup path for results and stats before real team data accum
 
 ## Current Mauve FC baseline
 
-The original prototype, result-entry flow, LeagueApps integration and team features are in place. Carry these workflows into the multi-club pilot.
+The original prototype, result-entry flow, LeagueApps integration and team features are in place. Every club uses the same workflows.
 
 - **Seasons and matches.** [Season management](season-management.md) covers manual tables, historical imports, previewing a division and team, roster carryover and season-specific refresh. Preserve the distinction between official results, captain overrides and feed standings. Check playoffs, removed fixtures and restored games.
 - **Archive.** Compare one, selected or all seasons. Count club players and guests once across seasons, preserve missing values and use published results. Keep profile charts, position history and captain CSV exports subject to the viewer’s permissions.
@@ -323,7 +335,7 @@ The original prototype, result-entry flow, LeagueApps integration and team featu
 
 ## Next milestones
 
-The [multi-organization roadmap](multi-organization-roadmap.md) is the approved sequence and defines the acceptance checks. The changes below are planned. [Team accounts](team-accounts.md) describes the current single-club behavior.
+The [multi-organization roadmap](multi-organization-roadmap.md) is the approved sequence and defines the acceptance checks. Phases 1A and 1B are live, and [team accounts](team-accounts.md) describes how they work. The later phases are planned.
 
 | Phase | Architecture change |
 | --- | --- |
@@ -336,7 +348,9 @@ The [multi-organization roadmap](multi-organization-roadmap.md) is the approved 
 | 4 | Open self-service registration, selected personal team handoffs and support tools. Measure retention and operating costs. |
 | 5 | Test peak traffic and recovery at thousands to tens of thousands of clubs. Scale reads, storage and workers based on measurements. |
 
-### Planned access model
+### Access model
+
+Organization, season and public access are live. Several teams per club and personal organizations are planned.
 
 Clubs start with one team, and support for several comes later. In the full model, a standard organization contains teams. Each season belongs to a team and keeps its competition, historical name and roster. Give Mauve a default team and hide the team selector for single-team clubs. A recurring team can change names or enter simultaneous competitions.
 
@@ -354,6 +368,6 @@ Use local player IDs for club totals. Build My Career only from the account hold
 
 ### Rollout checks
 
-The existing app selects a club at build time and checks club-level access. Its current invitation lookup can claim multiple pending invitations for a verified email. Phase 1 replaces those assumptions. Exercise the [two-club acceptance test](multi-organization-roadmap.md#two-club-acceptance-test) on the database, API and phone UI, including revoked access, late responses and legacy links.
+Clubs are found by their address, access is checked per season, and each invitation is accepted on its own. When changing access, exercise the [two-club acceptance test](multi-organization-roadmap.md#two-club-acceptance-test) on the database, API and phone UI, including revoked access, late responses and legacy links.
 
 Use the [backlog](../todo.md) for follow-up ideas. Enhanced RSVP reminders, messaging and automated recap writing remain outside the initial multi-organization rollout.

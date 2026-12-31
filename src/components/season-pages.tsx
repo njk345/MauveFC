@@ -449,14 +449,12 @@ export function PlayersPage() {
     [search, setSearch] = useState(""),
     [position, setPosition] = useState("All positions"),
     roster = playerStats(
-      view === "all" ? matches : matches.filter((m) => m.seasonId === seasonId),
-      view === "all"
-        ? players
-        : players.filter((p) =>
-            seasonRoster.some(
-              (sr) => sr.seasonId === seasonId && sr.playerId === p.id,
-            ),
-          ),
+      matches.filter((m) => m.seasonId === seasonId),
+      players.filter((p) =>
+        seasonRoster.some(
+          (sr) => sr.seasonId === seasonId && sr.playerId === p.id,
+        ),
+      ),
     ).sort((a, b) => a.number - b.number),
     filtered = roster.filter(
       (p) =>
@@ -475,24 +473,16 @@ export function PlayersPage() {
           </Link>
         )}
       </div>
-      <div className="tabs player-directory-tabs" aria-label="Player views">
-        <button
-          type="button"
-          className={view === "season" ? "selected" : ""}
-          aria-pressed={view === "season"}
-          onClick={() => setView("season")}
-        >
-          Season profiles
-        </button>
-        <button
-          type="button"
-          className={view === "all" ? "selected" : ""}
-          aria-pressed={view === "all"}
-          onClick={() => setView("all")}
-        >
-          All profiles
-        </button>
-        {profiles.teamView && (
+      {profiles.teamView && (
+        <div className="tabs player-directory-tabs" aria-label="Player views">
+          <button
+            type="button"
+            className={view === "season" ? "selected" : ""}
+            aria-pressed={view === "season"}
+            onClick={() => setView("season")}
+          >
+            Season profiles
+          </button>
           <button
             type="button"
             className={view === "directory" ? "selected" : ""}
@@ -501,8 +491,8 @@ export function PlayersPage() {
           >
             Club directory
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {profiles.teamView && view === "directory" ? (
         <PlayerDirectory key={auth.user?.id} matches={matches} />
       ) : profiles.loading ? (
@@ -594,9 +584,7 @@ export function PlayersPage() {
           )}
           <p className="muted coverage-note">
             {profiles.teamView && "Private team view · "}
-            {view === "all"
-              ? "Career totals from all published results."
-              : "Totals from the selected season’s published results."}
+            Totals from the selected season’s published results.
           </p>
         </>
       )}

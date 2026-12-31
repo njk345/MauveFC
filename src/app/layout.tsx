@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/site-shell";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { configured, liveMode } from "@/lib/supabase/config";
+import { mauveColorScript } from "@/lib/mauve-color";
 import { readPublicClub } from "@/lib/supabase/repository";
 import { connection } from "next/server";
 import { ClubProvider } from "@/components/club-provider";
@@ -44,8 +45,9 @@ export default async function RootLayout({
       }
   }
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: mauveColorScript }} />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

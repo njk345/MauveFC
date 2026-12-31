@@ -52,6 +52,7 @@ def context_for(browser, kind='captain', width=1440):
         status, payload = 200, None
         if req.method == 'OPTIONS': pass
         elif path == '/auth/v1/user': payload = user if kind else None
+        elif path.endswith('/find_club'): payload=None
         elif path.endswith('/get_team_access'): payload = dict(member=bool(kind), role=kind, playerId=ids[0] if kind else None)
         elif path.endswith('/get_public_club'): payload = public()
         elif path.endswith('/get_season_stats'):

@@ -47,14 +47,14 @@ export function Crest({
       />
       <path
         d="M9 9h42v28c0 11-11 19-21 24C20 56 9 48 9 37V9Z"
-        stroke="var(--crest-line,#c1a1bf)"
+        stroke="var(--crest-line)"
       />
       {initials ? (
         <text
           x="30"
           y="41"
           textAnchor="middle"
-          fill="var(--crest-line,#c1a1bf)"
+          fill="var(--crest-line)"
           fontFamily="var(--display)"
           fontWeight="700"
           fontSize={initials.length > 2 ? 19 : 25}
@@ -64,12 +64,12 @@ export function Crest({
       ) : (
         <path
           d="M17 43V23l13 11 13-11v20h-7v-7l-6 5-6-5v7h-7Z"
-          fill="var(--crest-line,#c1a1bf)"
+          fill="var(--crest-line)"
         />
       )}
       <path
         d="M19 17h22M25 49h10"
-        stroke="var(--crest-line,#c1a1bf)"
+        stroke="var(--crest-line)"
         strokeWidth="2"
       />
     </svg>
@@ -116,19 +116,19 @@ export function Jersey({
           y2="210"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#bd92b8" />
-          <stop offset="1" stopColor="#785170" />
+          <stop stopColor="var(--tint-68)" />
+          <stop offset="1" stopColor="var(--tint-50)" />
         </linearGradient>
       </defs>
-      <ellipse cx="110" cy="204" rx="65" ry="7" fill="#42233f" opacity=".08" />
+      <ellipse cx="110" cy="204" rx="65" ry="7" fill="var(--plum)" opacity=".08" />
       <path
         d="m67 30-40 24-16 44 38 14 15-27v112h92V85l15 27 38-14-16-44-40-24-21 10h-44L67 30Z"
         fill={`url(#shirt-${number})`}
       />
-      <path d="m88 30 22 13 22-13-7 20H95l-7-20Z" fill="#3a2238" />
+      <path d="m88 30 22 13 22-13-7 20H95l-7-20Z" fill="var(--plum)" />
       <path
         d="M67 30 52 71M153 30l15 41M64 185h92"
-        stroke="#e3c9dd"
+        stroke="var(--tint-85)"
         strokeWidth="3"
         opacity=".5"
       />
@@ -143,7 +143,7 @@ export function Jersey({
       >
         {number}
       </text>
-      <path d="M137 61h11v9l-5.5 5-5.5-5v-9Z" fill="#ead9e7" />
+      <path d="M137 61h11v9l-5.5 5-5.5-5v-9Z" fill="var(--tint-92)" />
     </svg>
   );
 }

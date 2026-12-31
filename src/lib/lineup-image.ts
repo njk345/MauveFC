@@ -6,6 +6,7 @@ import {
 } from "./lineup-sheet";
 import type { LineupPayload, Match, Player } from "./types";
 import { date, time } from "./format";
+import { clubPalette } from "./club-colors";
 import { positionPitchBoxes } from "./lineup-layout";
 
 // Render in the signed-in browser only. Row heights include every position sub.
@@ -20,6 +21,7 @@ export async function createLineupImage(
   canvas.width = 1200;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Image export is unavailable in this browser.");
+  const colors = clubPalette();
   const firstNames = payload.firstNamesOnly ?? false;
   const hideNumbers = payload.hideNumbers ?? false;
   const nameTop = hideNumbers ? 36 : 110;
@@ -130,18 +132,18 @@ export async function createLineupImage(
   };
   ctx.fillStyle = "#faf8f2";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  fitText(teamName, 75, 40, "#38273f");
-  text(label.toUpperCase(), 60, 118, 19, "#806481");
-  fitText(`vs ${match.opponent}`, 180, 36, "#38273f");
+  fitText(teamName, 75, 40, colors.ink);
+  text(label.toUpperCase(), 60, 118, 19, colors.label);
+  fitText(`vs ${match.opponent}`, 180, 36, colors.ink);
   text(
     `MD ${match.round} · ${date(match.kickoff, "long")} · ${time(match.kickoff)}`,
     60,
     222,
     22,
-    "#715e74",
+    colors.detail,
   );
-  box(px, py, pw, ph, "#44344f", 20);
-  ctx.strokeStyle = "#b8a9bc";
+  box(px, py, pw, ph, colors.pitch, 20);
+  ctx.strokeStyle = colors.pitchLine;
   ctx.lineWidth = 2;
   ctx.strokeRect(px + 24, py + 24, pw - 48, ph - 48);
   ctx.beginPath();
@@ -179,17 +181,17 @@ export async function createLineupImage(
         x,
         top + 20,
         20,
-        "#ded5e1",
+        colors.pitchLabel,
         "center",
       );
       if (!hideNumbers) {
-        box(x - 31, top + 36, 62, 58, "#e3edb8", 12);
+        box(x - 31, top + 36, 62, 58, colors.shirt, 12);
         text(
           String(cell.player?.number ?? "—"),
           x,
           top + 76,
           31,
-          "#38273f",
+          colors.ink,
           "center",
         );
       }
@@ -198,14 +200,14 @@ export async function createLineupImage(
         top + nameTop,
         row.width,
         cell.nameHeight,
-        hideNumbers ? "#e3edb8" : "#faf8f2",
+        hideNumbers ? colors.shirt : "#faf8f2",
       );
       cell.nameLines.forEach((line, i) =>
-        text(line, x, top + nameTop + 34 + i * 30, 24, "#38273f", "center"),
+        text(line, x, top + nameTop + 34 + i * 30, 24, colors.ink, "center"),
       );
       let subTop = top + nameTop + cell.nameHeight + 8;
       for (const sub of cell.subs) {
-        box(x - row.width / 2, subTop, row.width, sub.height, "#65516c", 9);
+        box(x - row.width / 2, subTop, row.width, sub.height, colors.substitute, 9);
         sub.lines.forEach((line, i) =>
           text(line, x, subTop + 28 + i * 26, 20, "#fff8ff", "center"),
         );
@@ -214,12 +216,12 @@ export async function createLineupImage(
     }
   }
   const count = payload.starters.length;
-  text(`${count}V${count} · FORMATION ${payload.formation}`, 60, py + ph + 50, 22, "#806481");
-  text("SUBSTITUTES", 60, py + ph + 100, 20, "#806481");
+  text(`${count}V${count} · FORMATION ${payload.formation}`, 60, py + ph + 50, 22, colors.label);
+  text("SUBSTITUTES", 60, py + ph + 100, 20, colors.label);
   benchLines.forEach((line, i) =>
-    text(line, 60, py + ph + 144 + i * 36, 24, "#38273f"),
+    text(line, 60, py + ph + 144 + i * 36, 24, colors.ink),
   );
-  fitText(`TEAM LINEUP · ${teamName}`, canvas.height - 40, 17, "#806481");
+  fitText(`TEAM LINEUP · ${teamName}`, canvas.height - 40, 17, colors.label);
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>

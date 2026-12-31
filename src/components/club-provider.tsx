@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/club-path";
 import { configured, mauveClubId, setClubId } from "@/lib/supabase/config";
 import { findClub } from "@/lib/supabase/repository";
+import { savedMauveColor, saveMauveColor } from "@/lib/mauve-color";
 import type { Club } from "@/lib/types";
 import { SundayMark } from "./brand";
 
@@ -66,8 +68,31 @@ export function ClubProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [other, attempt]);
+  // Mauve FC's pages are built ahead, so only its color is looked up. This
+  // browser remembers it, so the next page opens in the right color.
+  const [mauveColor, setMauveColor] = useState(mauveClub.color),
+    onMauve = slug === mauveSlug;
+  useBrowserLayoutEffect(() => setMauveColor(savedMauveColor()), []);
+  useEffect(() => {
+    if (!onMauve || !configured) return;
+    let active = true;
+    void findClub(mauveSlug).then(
+      (found) => {
+        if (!active || !found?.color) return;
+        saveMauveColor(found.color);
+        setMauveColor(found.color);
+      },
+      () => {
+        /* Keep the color we have. */
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [onMauve]);
+  const mauve = useMemo(() => ({ ...mauveClub, color: mauveColor }), [mauveColor]);
   const found = lookup?.slug === other ? lookup : null;
-  const club = other ? found?.club ?? null : slug ? mauveClub : null;
+  const club = other ? found?.club ?? null : slug ? mauve : null;
   if (typeof window !== "undefined") {
     // Requests and links outside React read these, so set them before the
     // pages below render. A server render always describes Mauve FC.
