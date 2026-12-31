@@ -33,8 +33,11 @@ new season in the existing header selector. Its selection persists in this
 browser; visitors otherwise start with the latest season, sorted by year and
 Winter/Spring/Summer/Fall rather than alphabetically.
 
-Capture year, term, historical team name, league name/location, optional league
-website, playing format and local time zone. A season label can override the
+Capture year, term, league name, playing format and local time zone. Manual
+seasons also take the historical team name, an optional location and an optional
+league website. Imports read the team name, website and fields from LeagueApps,
+and ask for a location only when the league lists bare field numbers such as
+“Field 3”. That location is the map and calendar fallback for those games. A season label can override the
 normal “Fall 2024 · League name” label. Mark a historical season complete during
 setup or close it later. The club brand and player identities remain stable;
 fixture/result displays use that season's team name.

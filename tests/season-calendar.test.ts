@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { seasonFieldLocation } from "../src/features/seasons/field-location";
+import { needsSeasonLocation, seasonFieldLocation } from "../src/features/seasons/field-location";
+import { seasonYears } from "../src/features/seasons/details";
 import { seasonCalendar, type CalendarSnapshot } from "../supabase/functions/season-calendar/calendar";
 import type { Match } from "../src/lib/types";
 
@@ -124,4 +125,17 @@ test("the map follows a next match, otherwise uses an archive venue and avoids a
     seasonFieldLocation("", [fixture], undefined, "https://nycsoccer.leagueapps.com/leagues/5162244/schedule")!.query,
     /Brooklyn Bridge Park Pier 5 Soccer Fields/,
   );
+});
+
+test("imports ask for a location only when games list bare field numbers", () => {
+  assert.equal(needsSeasonLocation(["Field 3", "Field 2"]), true);
+  assert.equal(needsSeasonLocation(["TBD", ""]), true);
+  assert.equal(needsSeasonLocation(["Pier 5 (BBP) (Brooklyn Field (BBP-1))", "TBD"]), false);
+});
+
+test("the year dropdown runs newest first and keeps an older saved year", () => {
+  const now = new Date("2026-12-31T12:00:00Z");
+  assert.deepEqual(seasonYears(2026, now).slice(0, 2), [2027, 2026]);
+  assert.equal(seasonYears(2026, now).at(-1), 1990);
+  assert.equal(seasonYears(1984, now).at(-1), 1984);
 });

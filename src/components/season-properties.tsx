@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Save, Trash2 } from "lucide-react";
 import { usePrototype } from "./prototype-provider";
-import { editableSeasonDetails } from "@/features/seasons/details";
+import { editableSeasonDetails, seasonYears } from "@/features/seasons/details";
 import type { Season, SeasonDetails } from "@/lib/types";
 
 export function SeasonPropertiesForm({ season }: { season: Season }) {
@@ -56,12 +56,16 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
           />
         </label>
         <label className="form-field">
-          <span>League location · optional</span>
+          <span>Where you play · optional</span>
           <input
+            aria-label="Where you play"
             maxLength={150}
             value={input.location}
             onChange={(e) => update({ location: e.target.value })}
           />
+          <small>
+            Used for the map and directions when a game only says “Field 2”.
+          </small>
         </label>
         <label className="form-field">
           <span>Team name for this season</span>
@@ -87,14 +91,14 @@ export function SeasonPropertiesForm({ season }: { season: Season }) {
         </label>
         <label className="form-field">
           <span>Year</span>
-          <input
-            required
-            type="number"
-            min={1900}
-            max={2100}
+          <select
             value={input.year}
-            onChange={(e) => update({ year: e.target.valueAsNumber })}
-          />
+            onChange={(e) => update({ year: Number(e.target.value) })}
+          >
+            {seasonYears(input.year).map((year) => (
+              <option key={year}>{year}</option>
+            ))}
+          </select>
         </label>
         <label className="form-field">
           <span>Season of year</span>

@@ -14,6 +14,8 @@ import type {
   SeasonImportTeamChoice,
   SeasonSetupInput,
 } from "@/lib/types";
+import { needsSeasonLocation } from "@/features/seasons/field-location";
+import { seasonYears } from "@/features/seasons/details";
 import { PageHeading } from "./page-heading";
 
 const terms = ["Winter", "Spring", "Summer", "Fall"] as const;
@@ -42,9 +44,7 @@ export function SeasonSetup({
     [savedId, setSavedId] = useState("");
   const [captains, setCaptains] = useState<PlayerAccount[]>([]);
   const request = useRef(0);
-  const autofilledTeamName = useRef("");
   function start() {
-    autofilledTeamName.current = "";
     onOpenChange?.(true);
     const year = Number(
       new Intl.DateTimeFormat("en-US", {
@@ -109,22 +109,7 @@ export function SeasonSetup({
       const result = await previewSeasonImport(link, teamId, input.timeZone);
       if (current !== request.current) return;
       if (result.phase === "choose-team") setChoices(result);
-      else {
-        setPreview(result);
-        const previousAutoName = autofilledTeamName.current;
-        setInput(
-          (previous) =>
-            previous && {
-              ...previous,
-              teamName:
-                !previous.teamName || previous.teamName === previousAutoName
-                  ? result.teamName
-                  : previous.teamName,
-              leagueWebsite: previous.leagueWebsite || result.source.origin,
-            },
-        );
-        autofilledTeamName.current = result.teamName;
-      }
+      else setPreview(result);
     } catch (e) {
       if (current === request.current)
         setError(
@@ -134,6 +119,18 @@ export function SeasonSetup({
       if (current === request.current) setLoadingPreview(false);
     }
   }
+  const asksLocation =
+    !!preview && needsSeasonLocation(preview.games.map((game) => game.venue));
+  // An import takes its team, website and fields from the league pages.
+  const details: SeasonSetupInput | null =
+    input && preview
+      ? {
+          ...input,
+          teamName: preview.teamName,
+          leagueWebsite: preview.source.origin,
+          location: asksLocation ? input.location : "",
+        }
+      : input;
   function next(event: React.FormEvent) {
     event.preventDefault();
     if (!input) return;
@@ -175,11 +172,11 @@ export function SeasonSetup({
     setNotice("Season saved. The season selector now shows your new season.");
   }
   async function save() {
-    if (!input || busy) return;
+    if (!details || busy) return;
     setBusy(true);
     setError("");
     try {
-      const id = await createClubSeason(input, preview?.previewId);
+      const id = await createClubSeason(details, preview?.previewId);
       setSavedId(id);
       await finishSelection(id);
     } catch (e) {
@@ -212,7 +209,7 @@ export function SeasonSetup({
             <CheckCircle2 size={26} />
             <h2>Your season is saved.</h2>
             <p>
-              {input.term} {input.year} · {input.teamName || preview?.teamName}
+              {input.term} {input.year} · {details?.teamName}
             </p>
             {error ? (
               <>
@@ -247,6 +244,11 @@ export function SeasonSetup({
                     ? "Add fixtures and results"
                     : "Add player stats"}
                 </Link>
+                {input.source === "leagueapps" && (
+                  <Link className="button secondary" href="/captain/fixtures/">
+                    Mark playoff games
+                  </Link>
+                )}
                 <Link className="button secondary" href="/">
                   View season
                 </Link>
@@ -324,23 +326,29 @@ export function SeasonSetup({
                       </label>
                     ))}
                   </div>
+                  {input.source === "leagueapps" && (
+                    <p className="season-help">
+                      You’ll paste the league link and choose your team on the
+                      next page.
+                    </p>
+                  )}
                   <div className="season-setup-fields">
                     <label className="form-field">
                       <span>Year</span>
-                      <input
-                        required
-                        type="number"
-                        min={1900}
-                        max={2100}
+                      <select
                         value={input.year}
                         onChange={(e) =>
                           update({
-                            year: e.target.valueAsNumber,
+                            year: Number(e.target.value),
                             completed:
-                              e.target.valueAsNumber < new Date().getFullYear(),
+                              Number(e.target.value) < new Date().getFullYear(),
                           })
                         }
-                      />
+                      >
+                        {seasonYears(input.year).map((year) => (
+                          <option key={year}>{year}</option>
+                        ))}
+                      </select>
                     </label>
                     <label className="form-field">
                       <span>Season</span>
@@ -357,21 +365,18 @@ export function SeasonSetup({
                         ))}
                       </select>
                     </label>
-                    <label className="form-field">
-                      <span>
-                        Team name this season
-                        {input.source === "leagueapps"
-                          ? " · optional until preview"
-                          : ""}
-                      </span>
-                      <input
-                        required={input.source === "manual"}
-                        maxLength={100}
-                        value={input.teamName}
-                        onChange={(e) => update({ teamName: e.target.value })}
-                        placeholder="The name the team played under"
-                      />
-                    </label>
+                    {input.source === "manual" && (
+                      <label className="form-field">
+                        <span>Team name this season</span>
+                        <input
+                          required
+                          maxLength={100}
+                          value={input.teamName}
+                          onChange={(e) => update({ teamName: e.target.value })}
+                          placeholder="The name the team played under"
+                        />
+                      </label>
+                    )}
                     <label className="form-field">
                       <span>League name</span>
                       <input
@@ -384,28 +389,40 @@ export function SeasonSetup({
                         placeholder="e.g. NYC Soccer or NYC Footy"
                       />
                     </label>
-                    <label className="form-field">
-                      <span>League location</span>
-                      <input
-                        required
-                        maxLength={150}
-                        value={input.location}
-                        onChange={(e) => update({ location: e.target.value })}
-                        placeholder="e.g. Brooklyn, New York"
-                      />
-                    </label>
-                    <label className="form-field">
-                      <span>League website · optional</span>
-                      <input
-                        type="url"
-                        maxLength={500}
-                        value={input.leagueWebsite}
-                        onChange={(e) =>
-                          update({ leagueWebsite: e.target.value })
-                        }
-                        placeholder="https://…"
-                      />
-                    </label>
+                    {input.source === "manual" && (
+                      <>
+                        <label className="form-field">
+                          <span>Where you play · optional</span>
+                          <input
+                            aria-label="Where you play"
+                            maxLength={150}
+                            value={input.location}
+                            onChange={(e) =>
+                              update({ location: e.target.value })
+                            }
+                            placeholder="e.g. Brooklyn Bridge Park Pier 5"
+                          />
+                          <small>
+                            Used for the map and directions when a game only
+                            says “Field 2”.
+                          </small>
+                        </label>
+                        <label className="form-field">
+                          <span>League website · optional</span>
+                          <input
+                            aria-label="League website"
+                            type="url"
+                            maxLength={500}
+                            value={input.leagueWebsite}
+                            onChange={(e) =>
+                              update({ leagueWebsite: e.target.value })
+                            }
+                            placeholder="https://…"
+                          />
+                          <small>A link for captains in Season settings.</small>
+                        </label>
+                      </>
+                    )}
                     <label className="form-field">
                       <span>Playing format</span>
                       <select
@@ -614,9 +631,28 @@ export function SeasonSetup({
                           </p>
                           <p>
                             Player appearances, goals and assists remain
-                            unrecorded until you add them. Review playoff
-                            designations after importing.
+                            unrecorded until you add them. If any of these were
+                            playoff games, mark them in Fixtures after saving.
                           </p>
+                          {asksLocation && (
+                            <label className="form-field">
+                              <span>Where are these fields? · optional</span>
+                              <input
+                                aria-label="Where are these fields?"
+                                maxLength={150}
+                                value={input.location}
+                                onChange={(e) =>
+                                  update({ location: e.target.value })
+                                }
+                                placeholder="e.g. Brooklyn Bridge Park Pier 5"
+                              />
+                              <small>
+                                The league only lists field numbers. Adding the
+                                park or venue gives your team a map and
+                                directions.
+                              </small>
+                            </label>
+                          )}
                           <div className="season-preview-table">
                             <table>
                               <caption>Fixtures to import</caption>
@@ -786,8 +822,13 @@ export function SeasonSetup({
                         input.name ||
                           `${input.term} ${input.year} · ${input.competition}`,
                       ],
-                      ["Team", input.teamName || preview?.teamName || ""],
-                      ["League", `${input.competition} · ${input.location}`],
+                      ["Team", details?.teamName || ""],
+                      [
+                        "League",
+                        [input.competition, details?.location.trim()]
+                          .filter(Boolean)
+                          .join(" · "),
+                      ],
                       [
                         "Source",
                         input.source === "manual"

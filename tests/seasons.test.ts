@@ -201,6 +201,24 @@ test("seasons isolate fixtures, manual standings, league sources and historical 
       assert.equal((await cap()).seasons.length, 1);
       await assert.rejects(
         create(
+          input("66666666-6666-4666-8666-666666666663", "manual", {
+            competition: " ",
+          }),
+        ),
+        /league name/,
+      );
+      const noLocation = "66666666-6666-4666-8666-666666666662";
+      await create(input(noLocation, "manual", { location: "" }));
+      const saved = (await cap()).seasons.find((s: any) => s.id === noLocation);
+      assert.equal(saved.location, "");
+      await rpc("delete_club_season", [
+        noLocation,
+        saved.settingsRevision,
+        saved.name,
+      ]);
+      assert.equal((await cap()).seasons.length, 1);
+      await assert.rejects(
+        create(
           input("66666666-6666-4666-8666-666666666665", "manual", {
             manualStandings: true,
             teams: ["Sunday Side"],

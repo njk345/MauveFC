@@ -124,7 +124,7 @@ if __name__ == '__main__':
         expect(page.get_by_role('button', name='Delete season')).to_be_visible()
         page.get_by_role('button', name='Add a season').click()
         form = page.locator('.season-setup-form')
-        for field, value in [('Team name this season', 'Test Team'), ('League name', 'Test League'), ('League location', 'Test Pitch')]:
+        for field, value in [('Team name this season', 'Test Team'), ('League name', 'Test League'), ('Where you play', 'Test Pitch')]:
             form.get_by_label(field, exact=True).fill(value)
         form.get_by_role('button', name='Continue', exact=True).click()
         forward = form.locator('.season-roster-choice').filter(has_text='Bring captains forward')

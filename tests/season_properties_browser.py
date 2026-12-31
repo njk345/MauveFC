@@ -58,10 +58,10 @@ def setup(browser, width=1440, role='captain'):
 
 def fill(form):
     form.get_by_label('League name',exact=True).fill('Updated league')
-    form.get_by_label('League location · optional',exact=True).fill('New York')
+    form.get_by_label('Where you play',exact=True).fill('New York')
     form.get_by_label('Team name for this season',exact=True).fill('Winter Mauve')
     form.get_by_label('Playing format',exact=True).fill('8v8 coed')
-    form.get_by_label('Year',exact=True).fill('2027')
+    form.get_by_role('combobox',name='Year',exact=True).select_option('2027')
     form.get_by_role('combobox',name='Season of year',exact=True).select_option('Winter')
     form.get_by_role('combobox',name=re.compile('^Time zone')).fill('America/Los_Angeles')
     form.get_by_label('League website · optional',exact=True).fill('https://example.test/league')
