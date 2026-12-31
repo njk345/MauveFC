@@ -4193,11 +4193,11 @@ footer {
   border-top: 1px solid #dcd4dc;
 }
 .home-result-actions > .text-link { margin-left: auto; }
-.playoff-prompt { margin-top: .9rem; padding: .85rem 1rem; border-radius: 8px; background: #f5eff3; color: #493443; font-size: .875rem; }
-.playoff-prompt p { margin: .2rem 0 .7rem; line-height: 1.5; color: #705568; }
+.playoff-prompt { margin-top: .9rem; padding: .85rem 1rem; border-radius: 8px; background: var(--tint-95, #f5eff3); color: var(--tint-35, #493443); font-size: .875rem; }
+.playoff-prompt p { margin: .2rem 0 .7rem; line-height: 1.5; color: var(--tint-49, #705568); }
 .playoff-prompt > div { display: flex; flex-wrap: wrap; gap: .5rem; }
-.playoff-prompt button { min-height: 44px; padding: .4rem .85rem; border: 1px solid #cbbac6; border-radius: 8px; background: #fffdf9; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.playoff-prompt button:hover { border-color: #815573; }
+.playoff-prompt button { min-height: 44px; padding: .4rem .85rem; border: 1px solid var(--tint-81, #cbbac6); border-radius: 8px; background: #fffdf9; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.playoff-prompt button:hover { border-color: var(--tint-50, #815573); }
 .playoff-prompt button:disabled { opacity: .6; cursor: default; }
 .home-empty-fixture,
 .home-scorers { border: 1px solid var(--line); background: #fcfbf7; }
