@@ -23,6 +23,7 @@ import type {
   CaptainPlayerDetails,
   PreferredPosition,
   PlayerLineupRole,
+  MyCareer,
   MyPlayerProfile,
   PlayerProfileExtras,
   PlayerProfileInput,
@@ -181,6 +182,12 @@ export const setClubPublished = (published: boolean) =>
     p_club_id: clubId,
     p_published: published,
   });
+/** The database works out whose career this is from the sign-in alone. */
+export async function readMyCareer(): Promise<MyCareer> {
+  const { data, error } = await getBrowserClient().rpc("get_my_career");
+  if (error) throw new Error("We couldn’t load your career. Please try again.");
+  return data as MyCareer;
+}
 export async function readSiteAdmin(): Promise<SiteAdmin> {
   const { data, error } = await getBrowserClient().rpc("get_site_admin");
   if (error) throw new Error("Site settings could not be loaded.");

@@ -176,6 +176,45 @@ export type SiteAdmin = {
   importsPaused: boolean;
   invites: { email: string; generation: string; expired: boolean }[];
 };
+/** One person's numbers. A false `Known` means nobody recorded that number. */
+export type CareerNumbers = {
+  appearances: number;
+  goals: number;
+  assists: number;
+  appearancesKnown: boolean;
+  goalsKnown: boolean;
+  assistsKnown: boolean;
+  /** Results of the matches this person played in. */
+  wins: number;
+  draws: number;
+  losses: number;
+};
+/** Everything on My Career. Only the signed-in account can read its own. */
+export type MyCareer = {
+  clubs: (Pick<Club, "id" | "name" | "slug" | "color"> & {
+    owner: boolean;
+    /** Null until the account is linked to a player in this club. */
+    playerId: string | null;
+  })[];
+  seasons: (CareerNumbers & {
+    clubId: string;
+    season: Season;
+    rostered: boolean;
+  })[];
+  upcoming: {
+    id: string;
+    clubId: string;
+    teamName: string;
+    opponent: string;
+    kickoff: string | null;
+    timeZone: string;
+    venue: string;
+    /** Guests don't RSVP. */
+    canRsvp: boolean;
+    response: RsvpResponse | null;
+    needsConfirmation: boolean;
+  }[];
+};
 export type PlayerInvitation = {
   clubId: string;
   clubName: string;

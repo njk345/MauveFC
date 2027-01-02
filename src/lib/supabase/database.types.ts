@@ -557,6 +557,7 @@ export type Database = {
       set_club_published: { Args: { p_club_id: string; p_published: boolean }; Returns: undefined }
       prepare_club_founder_invite: { Args: { p_email: string }; Returns: Json }
       cancel_club_founder_invite: { Args: { p_email: string; p_generation: string }; Returns: undefined }
+      get_my_career: { Args: never; Returns: Json }
       get_site_admin: { Args: never; Returns: Json }
       set_imports_paused: { Args: { p_paused: boolean }; Returns: undefined }
       imports_paused: { Args: never; Returns: boolean }

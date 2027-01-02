@@ -6454,3 +6454,20 @@ html:not([data-club="mauve"]) .button:not(.secondary,.light):hover {background:v
 
 /* Dark panels follow the club's color. Mauve FC keeps its own shades. */
 html:not([data-club="mauve"]) :is(.matchday-fixture,.archive-records,.position-detail) {background:var(--plum);}
+
+/* My Career: one person's numbers from every club. */
+.account-links {display:flex;align-items:center;gap:1.1rem;}
+.club-switcher > span > a {margin-left:1rem;color:var(--plum);font-weight:600;}
+.career-page .form-field {max-width:20rem;margin-bottom:1.75rem;}
+.career-page .career-sum {margin:0 0 2.5rem;flex-wrap:wrap;}
+.career-page .career-sum span {font-size:.75rem;letter-spacing:0;}
+.career-unlinked {max-width:62ch;margin-bottom:1rem;font-size:.9rem;color:var(--muted);}
+.career-unlinked a {color:var(--plum);font-weight:600;text-decoration:underline;}
+.career-upcoming {margin-bottom:2.5rem;}
+.career-upcoming h2 {font-family:var(--display);font-size:clamp(1.6rem,3vw,2.15rem);}
+.career-upcoming ul {margin:1rem 0;padding:0;list-style:none;border-top:1px solid var(--line);}
+.career-upcoming li a {display:grid;grid-template-columns:9.5rem minmax(0,1fr) auto;align-items:center;gap:.25rem 1.25rem;padding:.85rem 0;border-bottom:1px solid var(--line);color:var(--plum);}
+.career-upcoming small {display:block;margin-top:.2rem;font-size:.8125rem;color:var(--muted);}
+.career-upcoming strong {overflow-wrap:anywhere;}
+.career-rsvp {font-size:.8125rem;font-weight:600;}
+@media(max-width:600px){.account-links {gap:.8rem;}.club-switcher > span > a {display:none;}.career-upcoming li a {grid-template-columns:5.5rem minmax(0,1fr) auto;gap:.25rem .8rem;}.career-page .career-sum {gap:1.25rem 1.75rem;}}

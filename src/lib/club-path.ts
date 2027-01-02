@@ -73,6 +73,6 @@ export function isBuiltPage(pathname: string) {
   const slug = clubSlugIn(pathname);
   const page = clubPagePath(pathname).replace(/^\/|\/$/g, "");
   if (slug) return slug === mauveSlug && clubPages.includes(page);
-  return page === "login" || page === "new" ||
+  return page === "login" || page === "new" || page === "me" ||
     (clubPages.includes(page) && page !== "captain/club");
 }
