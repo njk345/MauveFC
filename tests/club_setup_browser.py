@@ -60,6 +60,7 @@ def world(**changes):
     """One person's view. `mine` lists the ids of the clubs they belong to."""
     return dict(signed_in=True, operator=False, can_start=False, mine=[], invitations=[],
                 old={}, calls=[], paused=False, founders=[], fail=False,
+                career=dict(clubs=[], seasons=[], upcoming=[]),
                 clubs=[club(MAUVE, "Mauve FC", "mauve-fc", "mauve", True)],
                 data={MAUVE: snapshot(1, "Mauve FC", "Mauve Rivals")}) | changes
 
@@ -134,6 +135,8 @@ def open_world(browser, w, width=390):
             if body["p_accept"]:
                 w["mine"].append(asked)
             w["invitations"] = [i for i in w["invitations"] if i["clubId"] != asked]
+        elif name == "get_my_career":
+            status, out = (500, dict(message="down")) if w["fail"] else (200, w["career"])
         elif name == "get_site_admin":
             out = dict(importsPaused=w["paused"], invites=w["founders"])
         elif name == "set_imports_paused":

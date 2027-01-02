@@ -161,6 +161,25 @@ member-authorized RPC. The owner's read and write RPCs resolve the player from
 the signed-in club membership. Saving checks the current profile version so a
 concurrent captain or member edit cannot silently overwrite changes.
 
+## My Career
+
+`sundayclub.app/me` adds up one person's matches, goals, assists and results
+across every club they belong to, and lists their upcoming matches. Only that
+person can open it. It's linked from the Team page, the club menu, the phone
+menu and the footer.
+
+- `get_my_career()` takes no arguments. It starts from the signed-in account's
+  memberships and counts only the player linked to each one, never a matching
+  name or email. Season numbers follow the same rules as the club's Stats page.
+- Results count only for published matches the person played in. RSVPs and
+  lineups don't count as appearances.
+- An owner without a linked player sees a prompt to link one. Leaving a club
+  takes its seasons out of My Career, and the club keeps its own records.
+
+Built in `20270102213000_my_career.sql`. Apply it before publishing the page.
+`tests/my-career.test.ts` covers the numbers and privacy, and
+`tests/my_career_browser.py` the screens.
+
 ## Matches and lineups
 
 The Team tab opens the **Matchday hub**, with the next scheduled fixture

@@ -12,8 +12,20 @@ const metrics = [
 
 export type CareerSeason = {
   season: Season;
-  stats: ReturnType<typeof playerStats>[number];
+  stats: Pick<
+    ReturnType<typeof playerStats>[number],
+    | "appearances"
+    | "goals"
+    | "assists"
+    | "appearancesKnown"
+    | "goalsKnown"
+    | "assistsKnown"
+  >;
   rostered: boolean;
+  /** Where seasons from several clubs are listed together. */
+  clubName?: string;
+  /** Wins, draws and losses in matches played, such as "3W 1D 2L". */
+  record?: string;
 };
 
 export function PlayerCareer({ records }: { records: CareerSeason[] }) {
@@ -49,14 +61,16 @@ export function PlayerCareer({ records }: { records: CareerSeason[] }) {
       {records.length ? (
         <>
           <ol>
-            {records.map(({ season, stats, rostered }) => (
+            {records.map(({ season, stats, rostered, clubName, record }) => (
               <li key={season.id}>
                 <div className="career-season-name">
                   <h3>{seasonSelectorLabel(season)}</h3>
                   <p>
                     {[
-                      season.teamName,
+                      clubName,
+                      season.teamName !== clubName && season.teamName,
                       rostered ? "Season roster" : "Match history",
+                      record,
                     ]
                       .filter(Boolean)
                       .join(" · ")}

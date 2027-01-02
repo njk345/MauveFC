@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { playerHref } from "@/lib/player-link";
 import { positionGroupLabel } from "@/lib/player-positions";
 import {
-  CalendarDays, Clock3, KeyRound, LockKeyhole, LogOut, MapPin, RefreshCw, UserRound, Users,
+  CalendarDays, ChartNoAxesColumn, Clock3, KeyRound, LockKeyhole, LogOut, MapPin, RefreshCw, UserRound, Users,
 } from "lucide-react";
 import { useAuth } from "./auth/auth-provider";
 import { usePrototype } from "./prototype-provider";
@@ -281,6 +281,7 @@ function TeamWorkspace() {
           {auth.playerId && (
             <Link className="text-link" href="/players/me/"><UserRound size={15} /> My profile</Link>
           )}
+          <a className="text-link" href="/me/"><ChartNoAxesColumn size={15} /> My Career</a>
           <Link className="text-link" href="/login/?account=password"><KeyRound size={14} /> Password</Link>
           <button
             className="text-link"

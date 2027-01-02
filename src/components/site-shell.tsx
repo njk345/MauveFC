@@ -70,12 +70,16 @@ function SharedShell({ children }: { children: ReactNode }) {
             <span>SUNDAY CLUB</span>
           </a>
           {signOut && (
-            <button
-              className="text-link"
-              onClick={() => void auth.signOut().catch((e) => setNotice(e.message))}
-            >
-              Sign out
-            </button>
+            <nav className="account-links" aria-label="Your account">
+              <a className="text-link" href="/?clubs">Clubs</a>
+              <a className="text-link" href="/me/">My Career</a>
+              <button
+                className="text-link"
+                onClick={() => void auth.signOut().catch((e) => setNotice(e.message))}
+              >
+                Sign out
+              </button>
+            </nav>
           )}
         </div>
       </header>
@@ -125,6 +129,7 @@ function ClubSwitcher() {
             : auth.member
               ? "Member"
               : "Visitor"}
+        <a href="/me/">My Career</a>
       </span>
     </div>
   );
@@ -254,6 +259,11 @@ function ClubShell({ children }: { children: ReactNode }) {
                 <ArrowUpRight size={17} />
               </Link>
             ))}
+            {auth.user && (
+              <a href="/me/">
+                My Career <ArrowUpRight size={17} />
+              </a>
+            )}
             {!teamOnly && (
               <Link onClick={() => setMenu(false)} href="/captain/">
                 Captain’s area <ShieldCheck size={17} />
@@ -325,6 +335,11 @@ function ClubShell({ children }: { children: ReactNode }) {
             {leagueWebsite && (
               <a href={leagueWebsite} target="_blank" rel="noreferrer">
                 Our league <ArrowUpRight size={14} />
+              </a>
+            )}
+            {auth.user && (
+              <a href="/me/">
+                My Career <ArrowUpRight size={14} />
               </a>
             )}
             {!teamOnly && (

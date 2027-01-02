@@ -151,6 +151,8 @@ Repeat with stale tabs, a delayed write, swapped resource IDs, cached pages, dir
 
 ## Phase 1C · My Teams and My Career
 
+**Approved January 2, 2027.** My Career and upcoming matches come first, then My Teams. My Teams keeps the two levels below, one-off seasons and recurring teams, and works like a normal club season: league imports, roster, teammate stats, standings and formations. It leaves out invitations, RSVPs, MVP voting, lineup suggestions, captains, public pages and calendar links. Each private team is stored as its own hidden club with one member, which keeps player lists separate without a team layer.
+
 ### Private personal organizations
 
 Give every account one permanently private **My Teams** space alongside its clubs. The account holder has full management tools there. Disable invitations, other administrators, public pages and public feeds. Tracking a real team privately grants no authority over that team.

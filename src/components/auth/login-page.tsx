@@ -29,10 +29,12 @@ export function LoginPage() {
     [passwordSaved, setPasswordSaved] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [cooldown, setCooldown] = useState(false);
+    [cooldown, setCooldown] = useState(false),
+    [toCareer, setToCareer] = useState(false);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const match = query.get("match");
+    setToCareer(query.get("page") === "career");
     // The club that sent this person here, checked before it goes in a link.
     const club = clubSlugIn(`/${query.get("club") ?? ""}/`);
     if (club) setReturnSlug(club);
@@ -67,6 +69,7 @@ export function LoginPage() {
     else router.push(address);
   }
   async function openWorkspace() {
+    if (toCareer) return openPage("/me/");
     const { data, error } = await getBrowserClient().rpc("get_team_access", {
       p_club_id: null,
     });
